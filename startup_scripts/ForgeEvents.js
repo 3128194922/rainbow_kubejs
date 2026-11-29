@@ -88,7 +88,8 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingChangeTargetEv
         //    }
         //}
 
-        if(entity_B.isLiving() && entity_B.isPlayer() && entity_B.hasEffect('rainbow:invisible'))
+        if(entity_B.isLiving() && entity_B.isPlayer()
+            && (entity_B.hasEffect('wildscapes:intangibility') || entity_B.hasEffect('rainbow:invisible')))
         {
             event.setNewTarget(null) // 取消仇恨
         }

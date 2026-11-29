@@ -36,6 +36,18 @@ const TRUE_DAMAGE_TYPE_IDS = [
     'rainbow:unholy_cross',
     'rainbow:ancient_skull'
 ];
+// 雷电伤害统一显示为浅蓝色，与 electric_compat 的电系判定保持一致。
+const LIGHTNING_DAMAGE_TYPES = {
+    'lightningBolt': true, 'lightning_bolt': true,
+    'cataclysm.lightning': true, 'cataclysm:lightning': true,
+    'cataclysm.storm_bringer': true, 'cataclysm:storm_bringer': true,
+    'cataclysm:player_ceraunus': true,
+    'cataclysm.emp': true, 'cataclysm:emp': true,
+    'clanginghowl.lightning': true, 'clanginghowl:lightning': true,
+    'death.attack.mysticartifacts.lightning_bottle_chain': true,
+    'mysticartifacts:lightning_bottle_chain': true,
+    'lightning_bottle_chain': true
+};
 const MELEE_DAMAGE_TYPES = {
     'player_attack': true, 'mob_attack': true, 'mob_attack_no_player': true
 };
@@ -158,6 +170,19 @@ function getDamageType(source) {
     return '';
 }
 
+// 优先使用 #minecraft:is_lightning 标签，再用 message_id 兜底模组自定义电系伤害。
+function isLightningDamage(source, damageType) {
+    try {
+        if (typeof DamageTypeTags !== 'undefined' && DamageTypeTags != null
+                && source != null && source.is(DamageTypeTags.IS_LIGHTNING)) {
+            return true;
+        }
+    } catch (e) {
+        console.log('[ParticleJS] 判定雷电伤害标签失败: ' + e);
+    }
+    return LIGHTNING_DAMAGE_TYPES[damageType] === true;
+}
+
 // KubeJS6/Rhino 不支持 java() 全局（new java.lang.Float 会在事件回调中抛 "'java()' is no longer supported"）。
 // 当前 amount 已来自 LivingDamageEvent#getAmount() 的 float，继续用 JS toFixed(1) 保留一位小数。
 function formatDamageIndicatorAmount(amount) {
@@ -267,7 +292,10 @@ function spawnDamageIndicator(entity, difference, source) {
         let damageType = getDamageType(source);
         let textColor = 0xFF0000;
         let outlineColor = 0x330000;
-        if (TRUE_DAMAGE_TYPES[damageType] === true || isTrueDamageTypeId(source)) {
+        if (isLightningDamage(source, damageType)) {
+            textColor = 0x87CEFA;
+            outlineColor = 0x123B5A;
+        } else if (TRUE_DAMAGE_TYPES[damageType] === true || isTrueDamageTypeId(source)) {
             textColor = 0xFFFFFF;
             outlineColor = 0x333333;
         } else if (MAGIC_DAMAGE_TYPES[damageType] === true) {

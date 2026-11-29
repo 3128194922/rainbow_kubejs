@@ -22,6 +22,11 @@
 // 隐匿状态 NBT 键名（布尔）。与旧 StealthAPI 数据键一致，卸载 mod 后旧存档仍兼容
 const STEALTH_KEY = 'isStealth';
 
+// 潜行流派统一使用的隐匿 buff：与 wildscapes:illusionist_necklace 相同的虚化效果。
+// 旧存档/旧技能可能仍带 rainbow:invisible，读取时同时兼容，后续统一写入新 ID。
+const STEALTH_BUFF_ID = 'wildscapes:intangibility';
+const LEGACY_STEALTH_BUFF_ID = 'rainbow:invisible';
+
 // 被索敌识破后保持隐匿 false 的时长（tick）。5 秒 = 100 tick：
 // 期间即使怪物消失也不会提前恢复，保证"被识破后持续暴露"的手感。
 const STEALTH_BREAK_TICKS = 100;
@@ -139,7 +144,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingChangeTargetEv
         if (lvl !== null && lvl !== undefined && lvl.isClientSide()) return;
 
         // 无法被索敌期间拒绝新目标，并作废此前暴露恢复令牌，保持真正脱索。
-        if (target.hasEffect('rainbow:invisible')) {
+        if (target.hasEffect(STEALTH_BUFF_ID) || target.hasEffect(LEGACY_STEALTH_BUFF_ID)) {
             event.setNewTarget(null);
             delete stealthRecoverToken[String(target.getUuid())];
             global.setStealthState(target, true);
@@ -158,7 +163,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingChangeTargetEv
 global.forceStealthDisengage = function (player, ticks) {
     try {
         if (player == null || player.level.isClientSide()) return;
-        player.potionEffects.add('rainbow:invisible', ticks, 0, false, true);
+        player.potionEffects.add(STEALTH_BUFF_ID, ticks, 0, false, true);
         delete stealthRecoverToken[String(player.getUuid())];
         global.setStealthState(player, true);
         for (let mob of player.level.getEntitiesWithin(player.boundingBox.inflate(36))) {

@@ -27,6 +27,12 @@ const STEALTH_KEY = 'isStealth';
 const STEALTH_BUFF_ID = 'wildscapes:intangibility';
 const LEGACY_STEALTH_BUFF_ID = 'rainbow:invisible';
 
+// 幻术师项链：手持项链蹲下攻击后进入冷却，避免“攻击不断、隐身不断”。
+// 冷却期间 Wildscapes 的 Intangibility.isActive 会被 Hotai 补丁判为 false，
+// 虚化效果立即失效；冷却结束后仍需保持蹲下+持有项链才会重新生效。
+const ILLUSIONIST_NECKLACE_ID = 'wildscapes:illusionist_necklace';
+const NECKLACE_ATTACK_COOLDOWN_TICKS = 100; // 5 秒
+
 // 被索敌识破后保持隐匿 false 的时长（tick）。5 秒 = 100 tick：
 // 期间即使怪物消失也不会提前恢复，保证"被识破后持续暴露"的手感。
 const STEALTH_BREAK_TICKS = 100;
@@ -182,3 +188,31 @@ global.forceStealthDisengage = function (player, ticks) {
         }
     } catch (e) { console.log('[强制脱索] 清除仇恨失败: ' + e); }
 };
+
+// ==========================================
+// 幻术师项链：手持项链蹲下攻击 -> 物品进入冷却（避免无限隐身）
+// ==========================================
+// 只处理服务端；AttackEntityEvent 在 Player#attack 里触发，正好是“造成近战攻击”的时机。
+// 冷却由 Hotai 补丁在 Intangibility.isActive 中读取，因此冷却期间虚化直接失效。
+ForgeEvents.onEvent('net.minecraftforge.event.entity.player.AttackEntityEvent', event => {
+    try {
+        let player = event.getEntity();
+        if (player === null || player === undefined) return;
+        let level = player.getLevel();
+        if (level !== null && level !== undefined && level.isClientSide()) return;
+
+        // 必须处于蹲下状态，且主手或副手持有项链。
+        if (!player.isCrouching()) return;
+        let main = player.getMainHandItem();
+        let off = player.getOffHandItem();
+        let holdsNecklace = (main !== null && main !== undefined && String(main.id) === ILLUSIONIST_NECKLACE_ID)
+            || (off !== null && off !== undefined && String(off.id) === ILLUSIONIST_NECKLACE_ID);
+        if (!holdsNecklace) return;
+
+        // 已在冷却中就不要反复刷新，避免高攻速把冷却越拖越长。
+        if (player.cooldowns.isOnCooldown(ILLUSIONIST_NECKLACE_ID)) return;
+        player.cooldowns.addCooldown(ILLUSIONIST_NECKLACE_ID, NECKLACE_ATTACK_COOLDOWN_TICKS);
+    } catch (e) {
+        console.log('[stealth_system] 项链攻击冷却处理失败: ' + e);
+    }
+});

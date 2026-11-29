@@ -1,0 +1,111 @@
+#Enable shield auto-release on attack
+enabled = true
+#Holding down the attack button keeps attacking continuously
+holdAttackButton = true
+#Automatically raise shield when sneaking, allowing right-click on main hand items
+sneakAutoShield = true
+#Override the vanilla hardcoded 5-tick shield raise delay
+shieldDelayOverride = true
+#Shield raise delay in ticks (0 = instant block, 5 = vanilla)
+#Range: 0 ~ 5
+shieldRaiseDelay = 0
+#Enable shield parry: a block landed within the parry window after raising the shield
+parryEnabled = true
+#Parry window in ticks after raising the shield where a parry can trigger (10 = half second)
+#Range: 1 ~ 40
+parryWindowTicks = 10
+#Shield parry cooldown in seconds (3 = 3 seconds). Custom cooldown, not tied to item cooldowns.
+#Range: 0.05 ~ 60.0
+parryCooldownSeconds = 3.0
+#Parry knockback multiplier (damage / collision volume * this)
+#Range: 0.0 ~ 100.0
+parryKnockbackMul = 1.0
+#Minimum horizontal knockback velocity applied to the attacker
+#Range: 0.0 ~ 100.0
+parryKnockbackMin = 0.4
+#Maximum horizontal knockback velocity applied to the attacker
+#Range: 0.0 ~ 100.0
+parryKnockbackMax = 4.0
+#Vertical impulse applied to the attacker on a parry
+#Range: 0.0 ~ 10.0
+parryKnockUp = 0.35
+#Anvil sound volume played on a successful parry
+#Range: 0.0 ~ 5.0
+parrySoundVolume = 1.0
+#Attacking will no longer stop the player from sprinting or swimming
+#Ported from Combat Nouveau's sprint attacks feature
+sprintAttacks = true
+#Enable cone-shaped melee range: one swing also hits extra targets inside the cone,
+#and hold-to-attack picks the nearest entity inside the cone when the crosshair is not on one
+coneAttackEnabled = true
+#Cone half-angle to each side, in degrees
+#Range: 1.0 ~ 89.0
+coneHorizontalAngle = 35.0
+#Cone half-angle up and down, in degrees (tighter than horizontal by design)
+#Range: 1.0 ~ 89.0
+coneVerticalAngle = 30.0
+#Maximum bodies one swing can hit, including the aimed one
+#Range: 1 ~ 10
+coneMaxTargets = 3
+#Damage multiplier for the extra cone targets (1.0 = same as the aimed target)
+#Swords add +0.1 per Sweeping Edge level (0.4 -> 0.5 / 0.6 / 0.7)
+#Range: 0.0 ~ 1.0
+coneDamageMultiplier = 0.4
+#Shake the attacker's camera when an attack lands
+attackShakeEnabled = true
+#Camera shake amplitude in degrees at point blank
+#Range: 0.0 ~ 10.0
+attackShakeDegrees = 1.6
+#Camera shake duration in ticks
+#Range: 1 ~ 40
+attackShakeTicks = 5
+#Camera shake reach in blocks; amplitude falls off with the square of the distance
+#Range: 1.0 ~ 128.0
+attackShakeReach = 16.0
+#Enable charged attacks for items tagged shiledattack:charge_attack:
+#hold the left button to charge, release to strike
+chargeAttackEnabled = true
+#Ticks the button must be held before the swing counts as charged
+#Range: 1 ~ 20
+chargeMinHoldTicks = 4
+#Ticks of holding needed for a full charge
+#Range: 5 ~ 200
+chargeFullTicks = 20
+#Extra damage multiplier at full charge (1.0 = double damage, 0.0 = no bonus)
+#Range: 0.0 ~ 10.0
+chargeDamageBonus = 1.0
+#Light tier (shiledattack:charge_attack/light): ticks needed for a full charge
+#Range: 2 ~ 400
+chargeLightFullTicks = 12
+#Light tier: extra damage multiplier at full charge
+#Range: 0.0 ~ 10.0
+chargeLightBonus = 0.5
+#Heavy tier (shiledattack:charge_attack/heavy): ticks needed for a full charge
+#Range: 2 ~ 400
+chargeHeavyFullTicks = 32
+#Heavy tier: extra damage multiplier at full charge
+#Range: 0.0 ~ 10.0
+chargeHeavyBonus = 1.8
+#Allow charged attacks to land a falling critical (jump attack) like vanilla
+#Requires: falling, not flying/riding/swimming/levitating, target is a living entity
+chargeCriticalEnabled = true
+#Damage multiplier applied on a charged falling critical
+#Range: 1.0 ~ 10.0
+chargeCriticalMultiplier = 1.5
+#Camera shake multiplier for charged attacks at full charge (1.0 = same as a normal hit)
+#Range: 1.0 ~ 6.0
+chargeShakeMultiplier = 1.8
+#Enable dual wield follow-up: when the main hand item is tagged
+#shiledattack:dual_wield, one attack also strikes with the offhand weapon
+dualWieldEnabled = true
+#Ticks between the main hand hit and the offhand follow-up hit
+#Vanilla animates only one arm at a time, so the offhand swing starts
+#when the main hand swing finishes: 6 keeps both animations complete.
+#Lower values cut the main hand animation short; 0 lands both in one tick
+#Range: 0 ~ 20
+dualWieldOffhandDelayTicks = 6
+#Let the crosshair target entities behind grass and similar plants
+#when the held item is tagged shiledattack:attack_through_plants
+#Only entity targeting changes; block breaking still works as vanilla
+piercePlantsEnabled = true
+

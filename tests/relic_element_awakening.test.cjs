@@ -190,6 +190,6 @@ test('KubeJS 侧不再保留旧套装引擎入口', () => {
   assert.doesNotMatch(source, /PlayerEvents\.tick/);
   assert.doesNotMatch(source, /isPhaseActive/);
   assert.doesNotMatch(source, /applyAttribute/);
-  assert.ok(fs.existsSync(path.join(root, 'server_scripts/set_system/SetEffect.legacy.js.disabled')));
-  assert.ok(fs.existsSync(path.join(root, 'client_scripts/set_system/SetTooltip.legacy.js.disabled')));
+  assert.ok(!fs.existsSync(path.join(root, 'server_scripts/set_system/SetEffect.legacy.js.disabled')));
+  assert.ok(!fs.existsSync(path.join(root, 'client_scripts/set_system/SetTooltip.legacy.js.disabled')));
 });

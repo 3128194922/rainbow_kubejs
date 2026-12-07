@@ -402,7 +402,7 @@ test('blood moon uses the shared global conversion bridge', () => {
   assert.equal(calls.converted.length, 1);
 });
 
-test('legacy KubeJS mini-boss implementation is disabled', () => {
+test('legacy KubeJS mini-boss implementation is removed', () => {
   for (const relative of [
     'server_scripts/mini_boss_system/main.js',
     'server_scripts/mini_boss_system/IA.js',
@@ -411,7 +411,7 @@ test('legacy KubeJS mini-boss implementation is disabled', () => {
     'startup_scripts/mini_boss_system/damage.js',
   ]) {
     assert.equal(fs.existsSync(path.join(root, relative)), false, relative + ' must not be loaded');
-    assert.equal(fs.existsSync(path.join(root, relative + '.disabled')), true, relative + '.disabled must exist');
+    assert.equal(fs.existsSync(path.join(root, relative + '.disabled')), false, relative + '.disabled must be removed');
   }
   assert.equal(fs.existsSync(path.join(root, 'server_scripts/mini_boss_system/loot.js')), true,
     'KubeJS loot.js must stay active');

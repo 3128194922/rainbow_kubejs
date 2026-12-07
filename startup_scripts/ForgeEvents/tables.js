@@ -21,7 +21,8 @@ const FORGE_VOID_TRANSMUTE_RECIPES = {
 };
 
 const FORGE_ATTACK_WEAPON_CODES = {
-    "rainbow:terasword": 1
+    // 泰拉刃注册已停用，攻击分发表项随之停用。
+    // "rainbow:terasword": 1
     // 先驱者动力剑已整项注释停用；原映射为 "rainbow:power_sword": 2
 };
 

@@ -575,6 +575,8 @@ ItemEvents.tooltip((event) => {
                 text.add(1, Text.gold("基因: ").append(Text.yellow(`${geneId}`)));
             }
 
+            // 基因效果系统已删除，GeneEffectMap 不再定义；以下分支永远不会执行。
+            /*
             // 显示基因属性效果
             if (global.GeneEffectMap && global.GeneEffectMap[geneId]) {
                 let effect = global.GeneEffectMap[geneId];
@@ -583,6 +585,7 @@ ItemEvents.tooltip((event) => {
             } else if (geneId) {
                 text.add(1, Text.gray("该基因无特殊效果"));
             }
+            */
         }
     });
     event.addAdvanced('rainbow:365_exe', (item, advanced, text) => {

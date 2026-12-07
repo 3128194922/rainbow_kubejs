@@ -8,10 +8,13 @@
 
 // 注册物品模型属性，用于在客户端渲染时改变物品模型
 ItemEvents.modelProperties(event => {
+    // 泰拉刃注册已停用，模型属性随之停用；保留原实现作为对照。
+    /*
     // 泰拉刃：根据 NBT 中的 power 值改变模型
     event.register("rainbow:terasword", "powers", (itemStack, level, entity, seed) => {
         return itemStack.nbt.getDouble("power") >= 1.0 ? 1.0 : 0.0;
     });
+    */
     // 先驱者动力剑已整项注释停用；模型属性随物品注册一并停用。
     /*event.register("rainbow:power_sword", "decomposition_field", (itemStack, level, entity, seed) => {
         try {

@@ -17,6 +17,8 @@ const DODGE_AFTERIMAGE_MAX_ALPHA = 0.42
 const DODGE_AFTERIMAGE_MIRAGE_SCALE = 0.98
 // 客户端追踪范围（格）
 const DODGE_AFTERIMAGE_TRACK_RANGE = 64
+// 玩家本人第一人称是否可见（Dyeing TrailData.firstPersonVisible）
+const DODGE_AFTERIMAGE_FIRST_PERSON_VISIBLE = false
 // 事件未提供有效翻滚时长时的回退值（当前服务端 roll_duration = 8）
 const DODGE_AFTERIMAGE_DEFAULT_ROLL_TICKS = 8
 // 翻滚结束后额外保留的 tick，避免残影瞬间消失
@@ -66,6 +68,7 @@ global.playDodgeAfterimage = function (player, rollDurationTicks) {
             max_alpha: DODGE_AFTERIMAGE_MAX_ALPHA,
             mirage_scale: DODGE_AFTERIMAGE_MIRAGE_SCALE,
             track_range: DODGE_AFTERIMAGE_TRACK_RANGE,
+            first_person: DODGE_AFTERIMAGE_FIRST_PERSON_VISIBLE,
             duration_ticks: duration
         })
         return true

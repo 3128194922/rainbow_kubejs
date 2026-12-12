@@ -17,6 +17,8 @@ const SUPER_HORMONE_AFTERIMAGE_MAX_ALPHA = 0.35
 const SUPER_HORMONE_AFTERIMAGE_MIRAGE_SCALE = 1.0
 // 客户端追踪范围（格）
 const SUPER_HORMONE_AFTERIMAGE_TRACK_RANGE = 64
+// 玩家本人第一人称是否可见（Dyeing TrailData.firstPersonVisible）
+const SUPER_HORMONE_AFTERIMAGE_FIRST_PERSON_VISIBLE = false
 // 技能结束后额外保留的 tick，让最后一帧残影自然消散
 const SUPER_HORMONE_AFTERIMAGE_LINGER_TICKS = 10
 // 技能持续 tick 的回退值（当前 Skillwheel 固定 200）
@@ -50,6 +52,7 @@ global.applySuperHormoneAfterimage = function (player, durationTicks) {
             max_alpha: SUPER_HORMONE_AFTERIMAGE_MAX_ALPHA,
             mirage_scale: SUPER_HORMONE_AFTERIMAGE_MIRAGE_SCALE,
             track_range: SUPER_HORMONE_AFTERIMAGE_TRACK_RANGE,
+            first_person: SUPER_HORMONE_AFTERIMAGE_FIRST_PERSON_VISIBLE,
             duration_ticks: duration + SUPER_HORMONE_AFTERIMAGE_LINGER_TICKS
         })
         // 只在 trail 写入成功后标记结束时间，避免 Dyeing 失败时误屏蔽翻滚残影

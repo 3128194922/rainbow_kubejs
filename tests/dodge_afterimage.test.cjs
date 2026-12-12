@@ -69,6 +69,7 @@ test('applies a trail afterimage with the roll duration plus linger ticks', () =
   assert.equal(call.args.lifetime, 10);
   assert.equal(call.args.render_delay, 2);
   assert.equal(call.args.track_range, 64);
+  assert.equal(call.args.first_person, false);
 });
 
 test('falls back to the server roll duration when the event value is invalid', () => {

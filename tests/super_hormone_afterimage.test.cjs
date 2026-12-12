@@ -52,6 +52,7 @@ test('applies a golden trail for the whole super hormone duration', () => {
   assert.equal(call.args.color, 'FFE000');
   assert.equal(call.args.duration_ticks, 210);
   assert.equal(call.args.max_alpha, 0.35);
+  assert.equal(call.args.first_person, false);
   assert.equal(stored.get('rainbow:super_hormone_afterimage_until'), 1200);
 });
 

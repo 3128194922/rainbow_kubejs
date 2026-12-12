@@ -13,6 +13,8 @@ const CombatRollAttributes = Java.tryLoadClass('net.combatroll.api.EntityAttribu
 // 且放行列表只能由 mod jar 的 kubejs.classfilter.txt 提供，脚本无法读取配置文件
 const ImageButton = Java.loadClass("net.minecraft.client.gui.components.ImageButton")
 const ResourceLocation = Java.loadClass("net.minecraft.resources.ResourceLocation")
+// 创造背包首次打开预建（creative_prewarm）
+const CreativeModeInventoryScreen = Java.loadClass("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen")
 const MobEffectUtil = Java.loadClass('net.minecraft.world.effect.MobEffectUtil')
 const LivingEntity = Java.loadClass('net.minecraft.world.entity.LivingEntity')
 const GLFW = Java.loadClass('org.lwjgl.glfw.GLFW')

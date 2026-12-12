@@ -11,6 +11,9 @@ parallelSearchBuild = true
 #This is usually the single slowest part of JEI startup because it runs
 #every mod's tooltip code once per item. Errors are isolated per item.
 #Disable this first if you see startup crashes mentioning tooltips.
+#Rainbow Power: keep this off. With ~9.9k ingredients the tooltip prefix
+#build blocks the render thread for 3-5 s on first world join; name/mod/tag
+#search still works. See Docs/FirstInventoryFastJEI.md.
 parallelTooltipScan = false
 #Worker thread count for parallel work. 0 = auto (cpu cores - 2, minimum 2).
 #Range: 0 ~ 64

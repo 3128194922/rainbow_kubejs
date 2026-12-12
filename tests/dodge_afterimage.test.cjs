@@ -67,7 +67,7 @@ test('applies a trail afterimage with the roll duration plus linger ticks', () =
   assert.equal(call.args.color, '8FE9FF');
   assert.equal(call.args.duration_ticks, 10);
   assert.equal(call.args.lifetime, 10);
-  assert.equal(call.args.render_delay, 1);
+  assert.equal(call.args.render_delay, 2);
   assert.equal(call.args.track_range, 64);
 });
 

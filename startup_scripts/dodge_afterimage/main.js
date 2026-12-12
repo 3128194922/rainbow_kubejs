@@ -9,8 +9,8 @@ const DODGE_AFTERIMAGE_COLOR = '8FE9FF'
 const DODGE_AFTERIMAGE_LIFETIME_TICKS = 10
 // 最多同时回放的快照数
 const DODGE_AFTERIMAGE_RENDER_SNAPSHOTS = 10
-// 回放延迟快照数，让残影落在玩家身后
-const DODGE_AFTERIMAGE_RENDER_DELAY = 1
+// 回放延迟快照数：跳过最新 2 个快照，让残影整体落在玩家身后
+const DODGE_AFTERIMAGE_RENDER_DELAY = 2
 // 残影主体最大透明度
 const DODGE_AFTERIMAGE_MAX_ALPHA = 0.42
 // 残影模型缩放

@@ -59,9 +59,13 @@ StartupEvents.registry('particle_type', event => {
             .pipeline('custom')
             ["text(java.lang.String)"]('')
             .renderType('text')
-            .lifetime(28, 34)
+            .lifetime(35)
             .scale(1.7)
-            .gravity(0.35)
+            // 参照 DuMmmMmmy 假人伤害数字：无下坠重力，缓慢向上漂浮并淡出。
+            .gravity(0)
+            .friction(0.9)
+            .velocity(0, 0.1, 0)
+            .behavior('fade')
             .textOutline(true);
 
         // 暴击使用独立文本粒子类型放大字号，保持普通伤害与其他提示的尺寸不变。
@@ -69,9 +73,12 @@ StartupEvents.registry('particle_type', event => {
             .pipeline('custom')
             ["text(java.lang.String)"]('')
             .renderType('text')
-            .lifetime(28, 34)
+            .lifetime(35)
             .scale(2.4)
-            .gravity(0.35)
+            .gravity(0)
+            .friction(0.9)
+            .velocity(0, 0.1, 0)
+            .behavior('fade')
             .textOutline(true);
 
         // 武士刀命中切割动画，复用 EEEAB 生物的六帧贴图。

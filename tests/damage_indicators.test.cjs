@@ -57,6 +57,16 @@ test('普通命中只生成一个伤害文本粒子，坐标来自受击目标',
     assert.deepEqual([h.particles[0].x, h.particles[0].y, h.particles[0].z], [20, 65.6, 30]);
 });
 
+test('普通与暴击伤害数字都使用无重力上浮淡出参数', () => {
+    const source = fs.readFileSync(
+        path.join(__dirname, '..', 'startup_scripts', 'damage_indicators', 'main.js'),
+        'utf8'
+    );
+    for (const snippet of ['.lifetime(35)', '.gravity(0)', '.friction(0.9)', '.velocity(0, 0.1, 0)', ".behavior('fade')"]) {
+        assert.ok(source.split(snippet).length - 1 >= 2, '缺少两份粒子定义：' + snippet);
+    }
+});
+
 test('伤害数字按一位小数显示，与假人显示一致', () => {
     const h = harness();
     h.damage(h.entity('victim'), source(), 7.04);

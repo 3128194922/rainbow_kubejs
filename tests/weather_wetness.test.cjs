@@ -147,7 +147,7 @@ test('雨天但头顶有遮挡时不附着潮湿', () => {
 
     assert.equal(target.applied.length, 0);
     assert.equal(level.rainAtCalls, 1);
-    assert.equal(target.fluidCalls, 1);
+    assert.equal(target.fluidCalls, 0);
 });
 
 test('水中实体不访问雨天和自定义流体判定', () => {
@@ -164,7 +164,7 @@ test('水中实体不访问雨天和自定义流体判定', () => {
     assert.equal(target.fluidCalls, 0);
 });
 
-test('岩浆和 Forge 自定义流体都算液体', () => {
+test('岩浆和 Forge 自定义流体不再触发潮湿', () => {
     const h = createHarness();
     const level = makeLevel({ raining: false });
     const lavaTarget = makeEntity(level, { lava: true });
@@ -174,10 +174,10 @@ test('岩浆和 Forge 自定义流体都算液体', () => {
 
     h.runTicks(5, 1);
 
-    assert.equal(lavaTarget.applied.length, 1);
-    assert.equal(fluidTarget.applied.length, 1);
+    assert.equal(lavaTarget.applied.length, 0);
+    assert.equal(fluidTarget.applied.length, 0);
     assert.equal(lavaTarget.fluidCalls, 0);
-    assert.equal(fluidTarget.fluidCalls, 1);
+    assert.equal(fluidTarget.fluidCalls, 0);
 });
 
 test('非生物、死亡实体和干燥遮雨实体不附着潮湿', () => {

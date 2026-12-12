@@ -1,10 +1,10 @@
 // priority: 1000
 // ==========================================
-// 潮湿效果：雨天暴露或处于液体中的生物获得 3 秒 cataclysm:wetness。
+// 潮湿效果：雨天暴露或处于水中的生物获得 3 秒 cataclysm:wetness。
 // 性能策略：
 // 1. 每 2 秒开启一轮刷新；已有剩余超过 40 tick 时不重复 addEffect。
 // 2. 每轮实体快照分成 4 片，连续 4 tick 处理，削平单 tick 尖峰。
-// 3. 判断顺序为水 -> 岩浆 -> 雨天（按方块位置缓存）-> 自定义流体。
+// 3. 判断顺序为水 -> 雨天（按方块位置缓存）；岩浆和自定义流体不再触发。
 // ==========================================
 
 const WETNESS_EFFECT_ID = 'cataclysm:wetness';
@@ -17,8 +17,6 @@ const WETNESS_REFRESH_THRESHOLD_TICKS = WETNESS_INTERVAL_TICKS;
 // 效果对象只在首次 tick 时查询，避免反复访问注册表。
 let wetnessEffectCache = null;
 let wetnessEffectResolved = false;
-// isInFluidType 在异常或不支持时关闭，缺口退回水/岩浆/雨天判定，避免刷错误日志。
-let wetnessFluidTypeDisabled = false;
 // 每轮刷新的实体快照与分片游标；下一轮开始前保持为空闲。
 let wetnessNextCycleTick = -1;
 let wetnessCandidates = [];
@@ -54,9 +52,8 @@ function wetnessCollectCandidates(server) {
 }
 
 function wetnessIsWet(entity, rainCache) {
-    // 水/岩浆优先，命中后不再访问雨天或自定义流体判定。
+    // 只有水触发液体分支；岩浆和其他自定义流体不再触发。
     if (entity.isInWater()) return true;
-    if (entity.isInLava()) return true;
 
     // 雨天按维度 + 方块坐标缓存；同一轮分片共享，避免密集实体重复查高度图。
     let level = entity.level;
@@ -71,14 +68,7 @@ function wetnessIsWet(entity, rainCache) {
         if (cached) return true;
     }
 
-    if (wetnessFluidTypeDisabled) return false;
-    try {
-        return entity.isInFluidType();
-    } catch (error) {
-        wetnessFluidTypeDisabled = true;
-        console.log('[潮湿] isInFluidType 不可用，退回水/岩浆/雨天判定: ' + error);
-        return false;
-    }
+    return false;
 }
 
 function wetnessApply(entity, effect) {

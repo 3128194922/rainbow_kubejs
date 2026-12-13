@@ -27,6 +27,11 @@ function makePlayer(yawDegrees) {
   return {
     level: { isClientSide: () => false },
     blockPosition: () => ({}),
+    isPlayer: () => true,
+    messages: [],
+    tell(message) {
+      this.messages.push(message);
+    },
     getLookAngle: () => ({
       x: () => lookX,
       z: () => lookZ,
@@ -35,11 +40,13 @@ function makePlayer(yawDegrees) {
 }
 
 function loadScript(wind) {
+  const windState = { current: wind };
   const captured = {
     itemId: null,
     capability: null,
     modifyAttribute: null,
     curioTick: null,
+    onUnequip: null,
   };
 
   let builder = null;
@@ -49,6 +56,7 @@ function loadScript(wind) {
       return (...args) => {
         if (prop === 'modifyAttribute') captured.modifyAttribute = args[0];
         if (prop === 'curioTick') captured.curioTick = args[0];
+        if (prop === 'onUnequip') captured.onUnequip = args[0];
         if (prop === 'canUnequip') captured.canUnequip = args[0];
         return builder;
       };
@@ -57,7 +65,7 @@ function loadScript(wind) {
 
   const context = vm.createContext({
     console,
-    LivingWindApi: { getAt: () => wind },
+    LivingWindApi: { getAt: () => windState.current },
     everyTicks: () => true,
     canUnequipNotOnCooldown: () => true,
     CuriosJSCapabilityBuilder: { create: () => builder },
@@ -78,7 +86,7 @@ function loadScript(wind) {
   });
 
   vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
-  return { context, captured };
+  return { context, captured, windState };
 }
 
 test('风暴精华挂到 cataclysm:essence_of_the_storm 并注册动态属性与 tick', () => {
@@ -144,19 +152,50 @@ test('非顺风或非 head 栏位不附加属性', () => {
   assert.equal(modifiers.length, 0);
 });
 
-test('curioTick 翻转 update 触发 Curios 重算', () => {
+test('顺风加成生效时给玩家 tell，且持续顺风不重复刷屏', () => {
   const { captured } = loadScript(makeWind(0.5, 0));
+  const player = makePlayer(0);
+  const nbt = new Map();
   const stack = {
+    id: 'cataclysm:essence_of_the_storm',
     nbt: {
-      value: false,
-      getBoolean() { return this.value; },
-      putBoolean(key, value) {
-        assert.equal(key, 'update');
-        this.value = value;
-      },
+      getBoolean(key) { return nbt.get(key) === true; },
+      putBoolean(key, value) { nbt.set(key, value); },
     },
   };
 
-  captured.curioTick({ entity: () => makePlayer(0) }, stack);
-  assert.equal(stack.nbt.value, true);
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.messages.length, 1);
+  assert.match(player.messages[0], /顺风加成生效/);
+  assert.equal(nbt.get('EssenceStormBuffActive'), true);
+
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.messages.length, 1);
+});
+
+test('风停后再次顺风会重新提示，卸下时清理激活标记', () => {
+  const { captured, windState } = loadScript(makeWind(0.5, 0));
+  const player = makePlayer(0);
+  const nbt = new Map();
+  const stack = {
+    id: 'cataclysm:essence_of_the_storm',
+    nbt: {
+      getBoolean(key) { return nbt.get(key) === true; },
+      putBoolean(key, value) { nbt.set(key, value); },
+    },
+  };
+
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.messages.length, 1);
+
+  windState.current = makeWind(0, 0);
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(nbt.get('EssenceStormBuffActive'), false);
+
+  windState.current = makeWind(0.5, 0);
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.messages.length, 2);
+
+  captured.onUnequip({ entity: () => player }, stack, null);
+  assert.equal(nbt.get('EssenceStormBuffActive'), false);
 });

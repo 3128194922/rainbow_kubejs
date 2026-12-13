@@ -11,6 +11,7 @@ const ESSENCE_OF_THE_STORM_SLOT = 'head'
 const ESSENCE_OF_THE_STORM_ALIGN_COS = 0.7071067811865476
 const ESSENCE_OF_THE_STORM_MIN_WIND = 0.01
 const ESSENCE_OF_THE_STORM_ATTR_INTERVAL = 5
+const ESSENCE_OF_THE_STORM_ACTIVE_KEY = 'EssenceStormBuffActive'
 
 // 读取玩家所在位置的风快照；客户端/无 Living Wind 时返回 null
 function essenceOfTheStormGetWind(player) {
@@ -77,14 +78,44 @@ function essenceOfTheStormTick(slotContext, stack) {
     try {
         let player = slotContext.entity()
         if (player == null || player.level == null) return
+        if (!player.isPlayer()) return
         if (player.level.isClientSide()) return
         if (!everyTicks(player, ESSENCE_OF_THE_STORM_ATTR_INTERVAL)) return
         if (stack == null) return
 
         if (stack.nbt == null) stack.nbt = {}
-        stack.nbt.putBoolean('update', !stack.nbt.getBoolean('update'))
+
+        let wind = essenceOfTheStormGetWind(player)
+        let active = essenceOfTheStormIsAligned(player, wind)
+        let wasActive = stack.nbt.getBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY)
+
+        if (active !== wasActive) {
+            stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
+            stack.nbt.putBoolean('update', !stack.nbt.getBoolean('update'))
+            if (active) {
+                player.tell('§e[风暴精华] 顺风加成生效：移动速度 +10%，弹射物速度 +10%')
+            }
+        }
     } catch (e) {
         console.log('[风暴精华] 刷新属性失败: ' + e)
+    }
+}
+
+// onUnequip 的两个 stack 参数顺序随 KubeJS-Curios 版本变化，按物品 ID 取回本体
+function essenceOfTheStormPickStack(firstStack, secondStack) {
+    if (firstStack != null && firstStack.id === ESSENCE_OF_THE_STORM_ITEM_ID) return firstStack
+    if (secondStack != null && secondStack.id === ESSENCE_OF_THE_STORM_ITEM_ID) return secondStack
+    return null
+}
+
+// 卸下时清掉激活标记，重新佩戴且仍顺风时能再次提示
+function essenceOfTheStormOnUnequip(slotContext, firstStack, secondStack) {
+    try {
+        let stack = essenceOfTheStormPickStack(firstStack, secondStack)
+        if (stack == null || stack.nbt == null) return
+        stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, false)
+    } catch (e) {
+        console.log('[风暴精华] 清理激活标记失败: ' + e)
     }
 }
 
@@ -95,6 +126,7 @@ ItemEvents.modification(event => {
                 .canUnequip(canUnequipNotOnCooldown)
                 .modifyAttribute(essenceOfTheStormModifyAttributes)
                 .curioTick(essenceOfTheStormTick)
+                .onUnequip(essenceOfTheStormOnUnequip)
         )
     })
 })

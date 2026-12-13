@@ -26,9 +26,9 @@ function makePlayer(options = {}) {
         return cooldowns.get(String(id)) || 0;
       },
     },
-    messages: [],
-    tell(message) {
-      this.messages.push(message);
+    statusMessages: [],
+    setStatusMessage(message) {
+      this.statusMessages.push(message);
     },
   };
 }
@@ -86,7 +86,7 @@ test('风暴精华注册到 Skillwheel，并把视角 yaw 写入风向', () => {
   assert.equal(calls.sync.length, 1);
   assert.equal(calls.sync[0][0], level);
   assert.equal(player.cooldowns.remaining('cataclysm:essence_of_the_storm'), 600);
-  assert.match(player.messages[0], /风向已锁定/);
+  assert.match(player.statusMessages[0], /风向已锁定/);
 });
 
 test('冷却期间重复触发不会再次改变风向', () => {
@@ -98,7 +98,7 @@ test('冷却期间重复触发不会再次改变风向', () => {
   captured.handler({}, player, {}, false, 0, false);
 
   assert.equal(calls.pushDirection.length, 1);
-  assert.equal(player.messages.length, 1);
+  assert.equal(player.statusMessages.length, 1);
 });
 
 test('客户端侧不执行风向修改', () => {
@@ -107,7 +107,7 @@ test('客户端侧不执行风向修改', () => {
 
   captured.handler({}, player, {}, false, 0, false);
   assert.equal(calls.pushDirection.length, 0);
-  assert.equal(player.messages.length, 0);
+  assert.equal(player.statusMessages.length, 0);
 });
 
 test('缺少 Living Wind 时提示而不是抛错', () => {
@@ -115,8 +115,8 @@ test('缺少 Living Wind 时提示而不是抛错', () => {
   const player = makePlayer();
 
   captured.handler({}, player, {}, false, 0, false);
-  assert.equal(player.messages.length, 1);
-  assert.match(player.messages[0], /未找到 Living Wind/);
+  assert.equal(player.statusMessages.length, 1);
+  assert.match(player.statusMessages[0], /未找到 Living Wind/);
 });
 
 test('风暴精华已加入 Curios 头部与 Skillwheel 标签', () => {

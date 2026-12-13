@@ -14,14 +14,14 @@ registerSkill(ESSENCE_OF_THE_STORM_SKILL_ID, (event, player, itemStack, isSubmen
         if (player.cooldowns.isOnCooldown(ESSENCE_OF_THE_STORM_SKILL_ID)) return
 
         if (LivingWindSavedData == null || LivingWindApi == null) {
-            player.tell('§c[风暴精华] 未找到 Living Wind，无法改变风向')
+            player.setStatusMessage('§c[风暴精华] 未找到 Living Wind，无法改变风向')
             return
         }
 
         let level = player.level
         let windData = LivingWindSavedData.get(level)
         if (windData == null) {
-            player.tell('§c[风暴精华] 当前维度无法改变风向')
+            player.setStatusMessage('§c[风暴精华] 当前维度无法改变风向')
             return
         }
 
@@ -43,9 +43,9 @@ registerSkill(ESSENCE_OF_THE_STORM_SKILL_ID, (event, player, itemStack, isSubmen
         }
 
         player.cooldowns.addCooldown(ESSENCE_OF_THE_STORM_SKILL_ID, ESSENCE_OF_THE_STORM_SKILL_COOLDOWN)
-        player.tell('§e[风暴精华] 风向已锁定为你的视角方向，持续 30 秒')
+        player.setStatusMessage('§e[风暴精华] 风向已锁定为你的视角方向，持续 30 秒')
     } catch (e) {
         console.log('[风暴精华] 主动技能执行失败: ' + e)
-        player.tell('§c[风暴精华] 改变风向失败')
+        player.setStatusMessage('§c[风暴精华] 改变风向失败')
     }
 })

@@ -1291,7 +1291,7 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
 
                 // 玩家只保留 140 的冰霜 HUD/短 DoT，不进入硬控。
                 if (entity.isPlayer()) {
-                    entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), 140));
+                    entity.setTicksFrozen(140);
                     affectedCount++;
                     return;
                 }

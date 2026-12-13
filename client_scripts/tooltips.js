@@ -264,6 +264,17 @@ ItemEvents.tooltip((event) => {
             text.add(7, Text.gray("  冷却 30 秒"));
         }
     })
+    // 风之翼：背部 Curios 饰品；背风翻滚不消耗翻滚充能（饥饿回补，客户端充能回补）
+    event.addAdvanced('rainbow:wind_wing', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于背部，展开一对风翼"));
+            text.add(2, Text.aqua("▸ 翻滚方向与风向同向 45° 内时："));
+            text.add(3, Text.aqua("  本次翻滚不消耗充能"));
+            text.add(4, Text.darkGray("御风而行，背风者不倦"));
+        }
+    })
     event.addAdvanced('rainbow:big_stomach', (item, advanced, text) => {
       text.add(1, Text.gray("按[SHIFT]查看详细"));
       if (event.shift) {

@@ -150,6 +150,8 @@ const MysticArtifactsConfig = Java.tryLoadClass('com.uniye.mysticartifacts.Confi
 
 // Living Wind 风向 API：风暴精华根据当前风向与玩家视角夹角决定是否附加属性。
 const LivingWindApi = Java.tryLoadClass('com.macatmovie.livingwind.api.WindApi')
+// 风之翼：读取 CombatRoll 服务端配置中的翻滚饥饿消耗。
+const CombatRoll = Java.tryLoadClass('net.combatroll.CombatRoll')
 
 global.COLORS = {
     白: [1.00, 1.00, 1.00],

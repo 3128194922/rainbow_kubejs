@@ -16,5 +16,10 @@ global._VERSION_CHECKS = [
         modId: 'entityjs',
         expectedVersion: '0.6.6-1.20.1',
         warningText: '依赖 EntityJS 版本不匹配: 当前 §e{current}§r，期望 §a{expected}§r。精英怪系统将无法正常工作！'
+    },
+    {
+        modId: 'jei',
+        expectedVersion: '15.56.0.205',
+        warningText: '依赖 Just Enough Items 版本不匹配: 当前 §e{current}§r，期望 §a{expected}§r。配方查询与相关界面可能无法正常工作！'
     }
 ]

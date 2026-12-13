@@ -755,7 +755,7 @@ ParticleJS 文本粒子与伤害飘字基础设施（priority 4000），注册�
 > 检测：[startup_scripts/version_check/](startup_scripts/version_check/)
 > 播报：[server_scripts/version_check/main.js](server_scripts/version_check/main.js)
 
-启动时按 `global._VERSION_CHECKS` 配置表检测模组版本（当前要求 `entityjs 0.6.6-1.20.1`），不匹配或缺失时写入 `global._VERSION_WARNINGS`，玩家登录时逐条红色播报。
+启动时按 `global._VERSION_CHECKS` 配置表检测模组版本（当前要求 `entityjs 0.6.6-1.20.1`、`jei 15.56.0.205`），不匹配或缺失时写入 `global._VERSION_WARNINGS`，玩家登录时逐条红色播报。
 
 ### 信标光束能量注入系统
 

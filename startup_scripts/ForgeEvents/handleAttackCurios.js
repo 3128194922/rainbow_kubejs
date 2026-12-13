@@ -118,24 +118,10 @@ function handleAttackCurios(event, entity, target, context) {
             if (Math.random() < chance) {
                 let uuid = target.uuid.toString();
                 let paintId = "gold_glove_effect";
-                // 附着金块材质（静态UV）
-                entity.server.runCommandSilent("/dyeing uv add static " + paintId + " " + uuid + " minecraft:textures/block/raw_gold_block.png 1.0 false false 8.0 8.0");
-
-                // 冻结生物
-                if (global.freezeEntity) {
-                    global.freezeEntity(target);
+                // 冻结成功后才附着金块 UV；解冻与移除由 freezeEntityForTicks 统一计时。
+                if (global.freezeEntityForTicks && global.freezeEntityForTicks(target, 60, paintId)) {
+                    entity.server.runCommandSilent("/dyeing uv add static " + paintId + " " + uuid + " minecraft:textures/block/raw_gold_block.png 1.0 false false 8.0 8.0");
                 }
-                // 3秒（60tick）后解冻并移除UV
-                entity.server.scheduleInTicks(60, function() {
-                    try {
-                        if (global.unfreezeEntity) {
-                            global.unfreezeEntity(target);
-                        }
-                        entity.server.runCommandSilent("/dyeing uv remove " + uuid + " " + paintId);
-                    } catch (err) {
-                        console.log("[点金手套] 解冻/移除错误: " + err);
-                    }
-                });
             }
         } catch (err) {
             console.log("[点金手套] 错误: " + err);

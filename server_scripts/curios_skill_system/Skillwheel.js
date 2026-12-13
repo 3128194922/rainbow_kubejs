@@ -1252,9 +1252,8 @@ registerSkill('windswept:dream_catcher', (event, player, itemStack, isSubmenu, s
 });
 
 // --- 冰灯 ---
-// 主动技能：冻结半径4格内除施法者外的所有实体15秒，冷却15秒。
+// 主动技能：按目标碰撞体积阈值填满 TicksFrozen 并立即结算，冷却15秒。
 const ICE_LANTERN_RADIUS = 4;
-const ICE_LANTERN_FREEZE_TICKS = 15 * 200;
 const ICE_LANTERN_COOLDOWN_TICKS = SecoundToTick(15);
 
 registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {
@@ -1282,7 +1281,6 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
         global.perfTime('skill-ice_lantern-entityScan', () => {
         player.level.getEntitiesWithin(area).forEach(entity => {
             try {
-                // 玩家自身判定统一走 getId()（移除冗余的 entity == player 包装比较）
                 if (!entity || entity.getId() === playerId) return;
 
                 let dx = entity.getX() - centerX;
@@ -1291,8 +1289,20 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
                 let distanceSquared = dx * dx + dy * dy + dz * dz;
                 if (distanceSquared > radiusSquared) return;
 
-                // 不缩短目标已有的更长原版冻结时间。
-                entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), ICE_LANTERN_FREEZE_TICKS));
+                // 玩家只保留 140 的冰霜 HUD/短 DoT，不进入硬控。
+                if (entity.isPlayer()) {
+                    entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), 140));
+                    affectedCount++;
+                    return;
+                }
+
+                // 免疫/抗性/Boss 直接跳过；其余按各自体积阈值填满并立即结算。
+                if (global.canFreezeEntity && !global.canFreezeEntity(entity)) return;
+                if (global.freezeThreshold) {
+                    let threshold = global.freezeThreshold(entity);
+                    entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), threshold));
+                }
+                if (global.tryTriggerFreeze) global.tryTriggerFreeze(entity);
                 affectedCount++;
             } catch (targetError) {
                 console.log('[冰灯] 设置实体冻结时间失败: ' + targetError);

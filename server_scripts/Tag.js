@@ -186,6 +186,22 @@ ServerEvents.tags("item", event => {
     //event.add("rainbow:heart", ['rainbow:drowned_heart', 'rainbow:frozen_heart', 'rainbow:gritty_heart', 'rainbow:gunk_heart', 'rainbow:rotten_heart'])
 })
 
+ServerEvents.tags("entity_type", event => {
+    // 冻结硬控显式免疫：原版 freeze_immune / 霜冻抗性另由 freeze_util 处理。
+    event.add('rainbow:freeze_resistant', [
+        'minecraft:ender_dragon',
+        'minecraft:elder_guardian',
+        'minecraft:warden',
+        'mutantmore:mutant_frozen_zombie',
+        'mutantmore:mutant_jungle_zombie',
+        'mutantmore:mutant_hoglin',
+        'mutantmore:mutant_husk',
+        'mutantmore:mutant_wither_skeleton',
+        'mutantmore:mutant_blaze',
+        'mutantmore:mutant_shulker'
+    ])
+})
+
 ServerEvents.tags("block", event => {
     // 骑乘存储箱子
     event.add("create:chest_mounted_storage", ['quark:acacia_chest', 'quark:jungle_chest', 'quark:birch_chest', 'quark:spruce_chest', 'quark:oak_chest', 'quark:blossom_chest', 'quark:azalea_chest', 'quark:ancient_chest', 'quark:prismarine_chest', 'quark:purpur_chest', 'quark:nether_brick_chest', 'quark:cherry_chest', 'quark:bamboo_chest', 'quark:mangrove_chest', 'quark:warped_chest', 'quark:crimson_chest', 'quark:dark_oak_chest', 'createutilities:void_chest'])

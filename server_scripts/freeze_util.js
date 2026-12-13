@@ -1,17 +1,71 @@
 // priority: 100
 // 冻结工具函数 — FreezableMob 统一由 server_scripts/CONST.js 提供。
+// 设计前提：原版 TicksFrozen 是唯一积累值；阈值由实体碰撞箱体积动态决定，不封顶；
+// 硬控时长与阈值成正比；免疫、抗性、UV、定时器统一收口在本文件。
 
-// 冻结实体指定时间（tick），到期自动解冻
-global.freezeEntityForTicks = function (entity, ticks) {
-  if (!(entity instanceof FreezableMob)) return false
-  if (entity.isDeadOrDying()) return false
-  if (entity.tide$isFrozen()) return false
-  entity.tide$setFrozen(true)
-  entity.level.server.scheduleInTicks(ticks, function() {
-    if (!entity.isDeadOrDying()) {
-      entity.tide$setFrozen(false)
+const FREEZE_PAINT_ID = 'freeze_ice'
+const FREEZE_GEN_TAG = 'RainbowFreezeGen'
+const FREEZE_STUN_DIVISOR = 6
+const FREEZE_PLAYER_CAP = 140
+
+function freezeTags() {
+  if (global.__freezeTags == null) {
+    global.__freezeTags = {
+      immune: TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation('minecraft', 'freeze_immune_entity_types')),
+      boss: TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation('forge', 'bosses')),
+      resistant: TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation('rainbow', 'freeze_resistant'))
     }
-  })
+  }
+  return global.__freezeTags
+}
+
+// 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick；不封顶。
+global.freezeThreshold = function (entity) {
+  let aabb = entity.getBoundingBox()
+  let volume = aabb.getXsize() * aabb.getYsize() * aabb.getZsize() * 3
+  volume = Math.round(volume)
+  if (volume < 1) volume = 1
+  return Math.floor(volume * 60)
+}
+
+// 硬控时长与阈值成正比，保持原有 1/6 比例。
+global.freezeStunTicks = function (threshold) {
+  return Math.max(1, Math.floor(threshold / FREEZE_STUN_DIVISOR))
+}
+
+// 统一免疫/抗性判定：原版 canFreeze（冻结免疫实体 + 皮革甲）、
+// Windswept/Alex's Mobs Delight 的霜冻抗性、Boss 标签、自定义抗性标签、迷你 Boss。
+global.canFreezeEntity = function (entity) {
+  if (entity == null) return false
+  if (!(entity instanceof LivingEntity)) return false
+  if (entity.isDeadOrDying()) return false
+
+  let vanillaCanFreeze = true
+  try {
+    vanillaCanFreeze = entity.canFreeze()
+  } catch (ignored) {
+    vanillaCanFreeze = true
+  }
+  if (!vanillaCanFreeze) return false
+
+  let slots = ['head', 'chest', 'legs', 'feet']
+  for (let slot of slots) {
+    try {
+      let stack = entity.getItemBySlot(slot)
+      if (stack != null && stack.hasTag('minecraft:freeze_immune_wearables')) return false
+    } catch (ignored) {}
+  }
+
+  if (entity.hasEffect('windswept:frost_resistance')) return false
+  if (entity.hasEffect('alexsmobsdelight:frost_resistance')) return false
+
+  let type = entity.getType()
+  let tags = freezeTags()
+  if (type.is(tags.immune)) return false
+  if (type.is(tags.boss)) return false
+  if (type.is(tags.resistant)) return false
+
+  if (entity.persistentData != null && entity.persistentData.getBoolean('isMiniBoss')) return false
   return true
 }
 
@@ -19,11 +73,38 @@ global.isFrozen = function (entity) {
   return entity instanceof FreezableMob && entity.tide$isFrozen()
 }
 
+// 只置位，不负责计时；计时统一走 freezeEntityForTicks。
 global.freezeEntity = function (entity) {
+  if (!global.canFreezeEntity(entity)) return false
   if (!(entity instanceof FreezableMob)) return false
-  if (entity.isDeadOrDying()) return false
-  if (entity.tide$isFrozen()) return false
   entity.tide$setFrozen(true)
+  return true
+}
+
+// 冻结实体指定时间（tick），带 generation token：
+// 旧定时器不会解冻新冻结，也不会误删新 UV。
+global.freezeEntityForTicks = function (entity, ticks, paintId) {
+  if (!global.canFreezeEntity(entity)) return false
+  if (!(entity instanceof FreezableMob)) return false
+  if (entity.level == null || entity.level.server == null) return false
+
+  let duration = Math.max(1, Math.floor(ticks))
+  let gen = entity.persistentData.getInt(FREEZE_GEN_TAG) + 1
+  entity.persistentData.putInt(FREEZE_GEN_TAG, gen)
+  entity.tide$setFrozen(true)
+
+  let server = entity.level.server
+  server.scheduleInTicks(duration, function () {
+    if (entity.persistentData.getInt(FREEZE_GEN_TAG) !== gen) return
+    entity.tide$setFrozen(false)
+    if (paintId != null) {
+      try {
+        server.runCommandSilent('/dyeing uv remove ' + entity.uuid.toString() + ' ' + paintId)
+      } catch (e) {
+        console.log('[冻结] 解冻移除 UV 失败: ' + e)
+      }
+    }
+  })
   return true
 }
 
@@ -45,37 +126,109 @@ global.toggleFreeze = function (entity) {
   }
 }
 
-// 火焰融冰：有火焰伤害时削减冻结积累；已完全冻结则立即解冻并移除蓝冰 UV。
-global.meltFreeze = function (entity) {
+global.applyIceUV = function (entity) {
+  let server = entity.level != null ? entity.level.server : null
+  if (server == null) return false
+  server.runCommandSilent(
+    '/dyeing uv add static ' + FREEZE_PAINT_ID + ' ' + entity.uuid.toString()
+    + ' minecraft:textures/block/blue_ice.png 1.0 false false 8.0 8.0'
+  )
+  return true
+}
+
+global.removeIceUV = function (entity) {
+  let server = entity.level != null ? entity.level.server : null
+  if (server == null) return false
+  server.runCommandSilent('/dyeing uv remove ' + entity.uuid.toString() + ' ' + FREEZE_PAINT_ID)
+  return true
+}
+
+global.playFreezeFeedback = function (entity) {
+  let server = entity.level != null ? entity.level.server : null
+  if (server == null) return
+  try {
+    let x = entity.getX()
+    let y = entity.getY() + entity.getBbHeight() * 0.5
+    let z = entity.getZ()
+    server.runCommandSilent('/playsound minecraft:entity.player.hurt_freeze player @a ' + x + ' ' + y + ' ' + z + ' 0.7 1.0')
+    server.runCommandSilent('/particle minecraft:snowflake ' + x + ' ' + y + ' ' + z + ' 0.35 0.35 0.35 0.02 10')
+  } catch (e) {
+    console.log('[冻结] 播放冻结反馈失败: ' + e)
+  }
+}
+
+global.playBreakFeedback = function (entity) {
+  let server = entity.level != null ? entity.level.server : null
+  if (server == null) return
+  try {
+    let x = entity.getX()
+    let y = entity.getY() + entity.getBbHeight() * 0.5
+    let z = entity.getZ()
+    server.runCommandSilent('/playsound minecraft:block.glass.break player @a ' + x + ' ' + y + ' ' + z + ' 0.7 1.2')
+    server.runCommandSilent('/particle minecraft:snowflake ' + x + ' ' + y + ' ' + z + ' 0.45 0.45 0.45 0.08 18')
+  } catch (e) {
+    console.log('[冻结] 播放破冰反馈失败: ' + e)
+  }
+}
+
+// 阈值满足后触发：保留当前 TicksFrozen（火焰按 -50% 处理），
+// 已冻结时不重复触发，避免同一次攻击刷新硬控。
+global.tryTriggerFreeze = function (entity) {
+  if (!global.canFreezeEntity(entity)) return false
   if (!(entity instanceof FreezableMob)) return false
-  if (entity.isDeadOrDying()) return false
+  if (entity.tide$isFrozen()) return false
 
-  let changed = false
-  let wasFrozen = entity.tide$isFrozen()
+  let threshold = global.freezeThreshold(entity)
   let frozenTicks = entity.getTicksFrozen()
+  if (frozenTicks < threshold) return false
+
+  global.extinguishEntityFire(entity)
+  let stun = global.freezeStunTicks(threshold)
+  if (!global.freezeEntityForTicks(entity, stun, FREEZE_PAINT_ID)) return false
+  global.applyIceUV(entity)
+  global.playFreezeFeedback(entity)
+  return true
+}
+
+// 火焰融冰：未冻结时当前积累 ×0.5；已冻结时解冻 + 当前积累 ×0.5，无额外伤害。
+// 玩家也走这里（玩家不是 FreezableMob，只处理 TicksFrozen）。
+global.meltFreeze = function (entity) {
+  if (entity == null || entity.isDeadOrDying()) return false
+
+  let wasFrozen = entity instanceof FreezableMob && entity.tide$isFrozen()
+  let current = entity.getTicksFrozen()
 
   if (wasFrozen) {
-    entity.tide$setFrozen(false)
-    entity.setTicksFrozen(0)
-    changed = true
-  } else if (frozenTicks > 0) {
-    // 每次火焰命中融化约 2 秒的冻结积累，不直接清空高额冻结值。
-    entity.setTicksFrozen(Math.max(0, frozenTicks - 40))
-    changed = true
-  }
-
-  if (wasFrozen) {
-    try {
-      let server = entity.level.server
-      if (server != null) {
-        server.runCommandSilent('/dyeing uv remove ' + entity.uuid.toString() + ' freeze_ice')
-      }
-    } catch (e) {
-      console.log('[冻结] 火焰融冰移除 UV 失败: ' + e)
+    if (entity.persistentData != null) {
+      entity.persistentData.putInt(FREEZE_GEN_TAG, entity.persistentData.getInt(FREEZE_GEN_TAG) + 1)
     }
+    entity.tide$setFrozen(false)
+    entity.setTicksFrozen(Math.floor(current * 0.5))
+    global.removeIceUV(entity)
+    return true
   }
 
-  return changed
+  if (current > 0) {
+    entity.setTicksFrozen(Math.floor(current * 0.5))
+    return true
+  }
+  return false
+}
+
+// 破冰：清除冻结与积累，用于 shiledattack 蓄力攻击。
+global.breakFreeze = function (entity) {
+  if (entity == null || entity.isDeadOrDying()) return false
+  if (!(entity instanceof FreezableMob)) return false
+  if (!entity.tide$isFrozen()) return false
+
+  if (entity.persistentData != null) {
+    entity.persistentData.putInt(FREEZE_GEN_TAG, entity.persistentData.getInt(FREEZE_GEN_TAG) + 1)
+  }
+  entity.tide$setFrozen(false)
+  entity.setTicksFrozen(0)
+  global.removeIceUV(entity)
+  global.playBreakFeedback(entity)
+  return true
 }
 
 // 冰熄灭火：同时清理原版燃烧与 MoreFire 自定义火焰状态。

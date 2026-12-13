@@ -12,17 +12,40 @@ function read(relative) {
     return fs.readFileSync(path.join(ROOT, relative), 'utf8');
 }
 
-class FakeFreezable {
+class ResourceLocation {
+    constructor(namespace, path) {
+        this.namespace = namespace;
+        this.path = path;
+    }
+
+    toString() {
+        return this.namespace + ':' + this.path;
+    }
+}
+
+class LivingEntity {}
+
+class FakeFreezable extends LivingEntity {
     constructor() {
+        super();
         this.frozen = false;
         this.ticksFrozen = 0;
         this.fireTicks = 100;
         this.commands = [];
+        this.scheduled = [];
+        this.tagIds = new Set();
         this.uuid = { toString: () => 'test-uuid' };
+        this.persistentData = {
+            values: {},
+            getInt(key) { return this.values[key] || 0; },
+            putInt(key, value) { this.values[key] = value; },
+            getBoolean(key) { return this.values[key] === true; },
+            putBoolean(key, value) { this.values[key] = value; }
+        };
         this.level = {
             server: {
                 runCommandSilent: command => this.commands.push(command),
-                scheduleInTicks: () => {}
+                scheduleInTicks: (ticks, callback) => this.scheduled.push({ ticks, callback })
             }
         };
     }
@@ -34,6 +57,21 @@ class FakeFreezable {
     getTicksFrozen() { return this.ticksFrozen; }
     setTicksFrozen(value) { this.ticksFrozen = value; }
     setRemainingFireTicks(value) { this.fireTicks = value; }
+    canFreeze() { return true; }
+    hasEffect() { return false; }
+    getItemBySlot() { return { hasTag: () => false }; }
+    getType() { return { is: tag => this.tagIds.has(tag.id) }; }
+    getBoundingBox() {
+        return {
+            getXsize: () => 0.6,
+            getYsize: () => 1.8,
+            getZsize: () => 0.6
+        };
+    }
+    getX() { return 0; }
+    getY() { return 0; }
+    getZ() { return 0; }
+    getBbHeight() { return 1.8; }
 }
 
 function freezeHarness() {
@@ -41,8 +79,12 @@ function freezeHarness() {
     const context = vm.createContext({
         console,
         global: {},
+        LivingEntity,
         FreezableMob: FakeFreezable,
-        MoreFire: { clearFire: entity => moreFireClears.push(entity) }
+        MoreFire: { clearFire: entity => moreFireClears.push(entity) },
+        TagKey: { create: (registry, location) => ({ id: location.toString() }) },
+        Registries: { ENTITY_TYPE: 'entity_type', ITEM: 'item' },
+        ResourceLocation
     });
     vm.runInContext(read('server_scripts/freeze_util.js'), context, { filename: 'freeze_util.js' });
     return { context, moreFireClears };
@@ -120,20 +162,20 @@ function livingEntity(h, attackResult = true) {
     return entity;
 }
 
-test('meltFreeze 削减冻结积累；完全冻结时解冻并移除蓝冰 UV', () => {
+test('meltFreeze 未冻结时当前积累 ×0.5；已冻结时解冻并移除蓝冰 UV', () => {
     const h = freezeHarness();
     const entity = new FakeFreezable();
     entity.ticksFrozen = 100;
 
     assert.equal(h.context.global.meltFreeze(entity), true);
-    assert.equal(entity.ticksFrozen, 60);
+    assert.equal(entity.ticksFrozen, 50);
     assert.equal(entity.frozen, false);
     assert.equal(entity.commands.length, 0);
 
     entity.ticksFrozen = 500;
     entity.frozen = true;
     assert.equal(h.context.global.meltFreeze(entity), true);
-    assert.equal(entity.ticksFrozen, 0);
+    assert.equal(entity.ticksFrozen, 250);
     assert.equal(entity.frozen, false);
     assert.deepEqual(entity.commands, ['/dyeing uv remove test-uuid freeze_ice']);
 });
@@ -195,13 +237,21 @@ test('未带 is_fire 且目标未感电时保留原伤害，但会融化冻结',
     assert.equal(h.meltCalls, 1);
 });
 
-test('handleFreezeEffects：火焰伤害优先融冰并跳过冻结触发', () => {
-    let meltCalls = 0;
+function freezeEffectHarness() {
+    const calls = { melt: 0, trigger: 0, canFreeze: 0 };
     const context = vm.createContext({
         console,
         global: {
             meltFreeze: () => {
-                meltCalls++;
+                calls.melt++;
+                return true;
+            },
+            canFreezeEntity: () => {
+                calls.canFreeze++;
+                return true;
+            },
+            tryTriggerFreeze: () => {
+                calls.trigger++;
                 return true;
             }
         },
@@ -211,36 +261,47 @@ test('handleFreezeEffects：火焰伤害优先融冰并跳过冻结触发', () =
     vm.runInContext(read('startup_scripts/ForgeEvents/handleFreezeEffects.js'), context, {
         filename: 'handleFreezeEffects.js'
     });
+    return { context, calls };
+}
 
-    const victim = new FakeFreezable();
-    context.handleFreezeEffects(null, null, victim, { is: tag => tag.id === 'minecraft:is_fire' });
-    assert.equal(meltCalls, 1);
+function hurtEvent(amount = 4, canceled = false) {
+    return {
+        isCanceled: () => canceled,
+        getAmount: () => amount
+    };
+}
+
+function freezeVictim(isPlayer = false) {
+    const entity = new FakeFreezable();
+    entity.isPlayer = () => isPlayer;
+    return entity;
+}
+
+test('handleFreezeEffects：火焰伤害优先融冰并跳过冻结触发', () => {
+    const h = freezeEffectHarness();
+    h.context.handleFreezeEffects(hurtEvent(), null, freezeVictim(), { is: tag => tag.id === 'minecraft:is_fire' });
+    assert.equal(h.calls.melt, 1);
+    assert.equal(h.calls.trigger, 0);
 });
 
-test('handleFreezeEffects：冻结触发时熄灭火', () => {
-    let extinguishCalls = 0;
-    const context = vm.createContext({
-        console,
-        global: {
-            freezeEntity: () => false,
-            extinguishEntityFire: () => {
-                extinguishCalls++;
-                return true;
-            }
-        },
-        DamageTypeTags: { IS_FIRE: { id: 'minecraft:is_fire' } },
-        FreezableMob: FakeFreezable
-    });
-    vm.runInContext(read('startup_scripts/ForgeEvents/handleFreezeEffects.js'), context, {
-        filename: 'handleFreezeEffects.js'
-    });
+test('handleFreezeEffects：非火焰伤害调用 tryTriggerFreeze', () => {
+    const h = freezeEffectHarness();
+    h.context.handleFreezeEffects(hurtEvent(), null, freezeVictim(), { is: () => false });
+    assert.equal(h.calls.trigger, 1);
+});
 
-    const victim = new FakeFreezable();
-    victim.ticksFrozen = 1000;
-    victim.getBoundingBox = () => ({ getXsize: () => 0.6, getYsize: () => 1.8, getZsize: () => 0.6 });
-    victim.level.server = { runCommandSilent: () => {}, scheduleInTicks: () => {} };
-    context.handleFreezeEffects(null, null, victim, { is: () => false });
-    assert.equal(extinguishCalls, 1);
+test('handleFreezeEffects：玩家只融冰不硬控', () => {
+    const h = freezeEffectHarness();
+    h.context.handleFreezeEffects(hurtEvent(), null, freezeVictim(true), { is: () => false });
+    assert.equal(h.calls.trigger, 0);
+});
+
+test('handleFreezeEffects：0 伤害或已取消不处理', () => {
+    const h = freezeEffectHarness();
+    h.context.handleFreezeEffects(hurtEvent(0), null, freezeVictim(), { is: () => false });
+    h.context.handleFreezeEffects(hurtEvent(4, true), null, freezeVictim(), { is: () => false });
+    assert.equal(h.calls.melt, 0);
+    assert.equal(h.calls.trigger, 0);
 });
 
 test('morefire_compat 为 MoreFire.list() 中全部火焰设置 minecraft:in_fire', () => {
@@ -284,4 +345,134 @@ test('morefire_compat 为 MoreFire.list() 中全部火焰设置 minecraft:in_fir
     for (const id of ids) {
         assert.equal(fires.get(id).damageType, 'minecraft:in_fire', id);
     }
+});
+
+test('freezeThreshold / freezeStunTicks 保持体积×60 与 1/6 比例', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    assert.equal(h.context.global.freezeThreshold(entity), 120);
+    assert.equal(h.context.global.freezeStunTicks(120), 20);
+
+    entity.getBoundingBox = () => ({ getXsize: () => 1, getYsize: () => 2, getZsize: () => 1 });
+    assert.equal(h.context.global.freezeThreshold(entity), 360);
+    assert.equal(h.context.global.freezeStunTicks(360), 60);
+
+    entity.getBoundingBox = () => ({ getXsize: () => 3, getYsize: () => 3, getZsize: () => 3 });
+    assert.equal(h.context.global.freezeThreshold(entity), 4860);
+    assert.equal(h.context.global.freezeStunTicks(4860), 810);
+});
+
+test('canFreezeEntity 覆盖 canFreeze / 霜冻抗性 / 免疫 tag / Boss / 迷你Boss', () => {
+    const h = freezeHarness();
+    let entity = new FakeFreezable();
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
+
+    entity.canFreeze = () => false;
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.hasEffect = id => id === 'windswept:frost_resistance';
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.hasEffect = id => id === 'alexsmobsdelight:frost_resistance';
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.tagIds.add('minecraft:freeze_immune_entity_types');
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.tagIds.add('forge:bosses');
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.tagIds.add('rainbow:freeze_resistant');
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.persistentData.putBoolean('isMiniBoss', true);
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+});
+
+test('tryTriggerFreeze：140/200 不触发，300/600/700/3000 触发', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    entity.getBoundingBox = () => ({ getXsize: () => 1, getYsize: () => 1.67, getZsize: () => 1 });
+    assert.equal(h.context.global.freezeThreshold(entity), 300);
+
+    const sources = [140, 200, 300, 600, 700, 3000];
+    const expected = [false, false, true, true, true, true];
+    for (let i = 0; i < sources.length; i++) {
+        entity.frozen = false;
+        entity.ticksFrozen = sources[i];
+        entity.commands = [];
+        entity.scheduled = [];
+        const result = h.context.global.tryTriggerFreeze(entity);
+        assert.equal(result, expected[i], 'source ' + sources[i]);
+        assert.equal(entity.frozen, expected[i], 'frozen ' + sources[i]);
+        if (expected[i]) {
+            assert.ok(entity.commands.some(c => c.indexOf('/dyeing uv add static freeze_ice') === 0));
+        } else {
+            assert.equal(entity.commands.length, 0);
+        }
+    }
+});
+
+test('tryTriggerFreeze：非 FreezableMob 不添加 UV', () => {
+    const h = freezeHarness();
+    const plain = new LivingEntity();
+    plain.isDeadOrDying = () => false;
+    plain.canFreeze = () => true;
+    plain.hasEffect = () => false;
+    plain.getItemBySlot = () => ({ hasTag: () => false });
+    plain.getType = () => ({ is: () => false });
+    plain.persistentData = null;
+    plain.getTicksFrozen = () => 9999;
+    plain.setTicksFrozen = () => {};
+    plain.getBoundingBox = () => ({ getXsize: () => 1, getYsize: () => 1, getZsize: () => 1 });
+    plain.commands = [];
+    plain.level = { server: { runCommandSilent: c => plain.commands.push(c), scheduleInTicks: () => {} } };
+
+    assert.equal(h.context.global.tryTriggerFreeze(plain), false);
+    assert.equal(plain.commands.length, 0);
+});
+
+test('freezeEntityForTicks 旧定时器不会解冻新冻结或误删新 UV', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    assert.equal(h.context.global.freezeEntityForTicks(entity, 20, 'freeze_ice'), true);
+    assert.equal(h.context.global.freezeEntityForTicks(entity, 20, 'freeze_ice'), true);
+    assert.equal(entity.scheduled.length, 2);
+
+    entity.scheduled[0].callback();
+    assert.equal(entity.frozen, true);
+    assert.equal(entity.commands.length, 0);
+
+    entity.scheduled[1].callback();
+    assert.equal(entity.frozen, false);
+    assert.deepEqual(entity.commands, ['/dyeing uv remove test-uuid freeze_ice']);
+});
+
+test('meltFreeze 对玩家也按当前积累 ×0.5', () => {
+    const h = freezeHarness();
+    const player = new FakeFreezable();
+    player.isPlayer = () => true;
+    player.ticksFrozen = 300;
+
+    assert.equal(h.context.global.meltFreeze(player), true);
+    assert.equal(player.ticksFrozen, 150);
+});
+
+test('breakFreeze 清除冻结与积累并移除 UV', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    entity.frozen = true;
+    entity.ticksFrozen = 500;
+
+    assert.equal(h.context.global.breakFreeze(entity), true);
+    assert.equal(entity.frozen, false);
+    assert.equal(entity.ticksFrozen, 0);
+    assert.ok(entity.commands.includes('/dyeing uv remove test-uuid freeze_ice'));
+    assert.ok(entity.commands.some(c => c.indexOf('/playsound minecraft:block.glass.break') === 0));
 });

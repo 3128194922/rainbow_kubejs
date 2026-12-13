@@ -17,6 +17,7 @@ const SNOWSTRIDER_SPEED_UUID = UUID.fromString('7f0c5a1e-3b7e-4a5c-9d2b-6e8f1a2b
 const FROSTWEAVE_LAST_TICKS_TAG = 'FrostweaveLastTicks'
 const THERMAL_WARD_LAST_TICKS_TAG = 'ThermalWardLastTicks'
 const FROST_CURIO_DEBUG = true
+const FrostMineTeamUtil = Java.tryLoadClass('com.xiaohunao.mine_team.common.util.TeamUtil')
 
 function frostCurioCanEquip(slotContext, stack) {
     try {
@@ -88,9 +89,19 @@ function frostCurioIsFriendly(target, player) {
     if (target == null || player == null) return true
     if (target.getId() === player.getId()) return true
     if (!target.isLiving() || !target.isAlive()) return true
-    if (target.isPlayer()) return true
 
     try {
+        if (FrostMineTeamUtil != null) {
+            if (FrostMineTeamUtil.isSameTeam(player, target)) return true
+            if (FrostMineTeamUtil.isOwnedBy(target, player.getUuid())) return true
+        }
+    } catch (e) {
+        // MineTeam 缺失或目标没有队伍时继续用原版队伍/owner 兜底。
+    }
+
+    try {
+        if (player.team != null && target.team != null
+            && String(player.team.name) === String(target.team.name)) return true
         let playerUuid = player.getUuid().toString()
         if (target.persistentData != null && String(target.persistentData.OwnerName) === playerUuid) return true
         if (target.owner != null && target.owner.getId() === player.getId()) return true
@@ -156,9 +167,11 @@ global.frostCurioPlayerHurt = function (event, attacker, victim, context) {
     }
 }
 
-function frostCurioCrownPulse(player) {
+function frostCurioCrownTick(slotContext, stack) {
     try {
+        let player = slotContext.entity()
         if (player == null || !player.isPlayer() || player.level.isClientSide()) return
+        if (!everyTicks(player, 40)) return
 
         // 王冠持续给佩戴者粉雪行走与霜抗；不覆盖本包自定义硬控免疫。
         frostCurioGiveFrostResistance(player, 60)
@@ -174,7 +187,6 @@ function frostCurioCrownPulse(player) {
         }
 
         let hasAmulet = hasCurios(player, FROSTHEART_AMULET_ID)
-        let amount = global.frostCurioBuildupAmount(60, hasAmulet)
         let radiusSquared = radius * radius
         let playerUuid = player.getUuid().toString()
         let targets = player.level.getEntitiesWithin(player.getBoundingBox().inflate(radius))
@@ -194,13 +206,27 @@ function frostCurioCrownPulse(player) {
                 let dz = target.getZ() - player.getZ()
                 if (dx * dx + dy * dy + dz * dz > radiusSquared) return
                 if (target.persistentData != null && String(target.persistentData.OwnerName) === playerUuid) return
+
+                // 玩家只写 140 的冰霜 HUD/短 DoT，不进入失能硬控。
+                if (target.isPlayer()) {
+                    target.setTicksFrozen(140)
+                    affectedCount++
+                    return
+                }
+
                 if (global.canFreezeEntity && !global.canFreezeEntity(target)) {
                     immuneCount++
                     return
                 }
-                if (global.frostCurioApplyBuildup(target, amount) > 0) {
-                    affectedCount++
-                    if (global.frostCurioTryFreeze(player, target, hasAmulet)) frozeCount++
+
+                // AABB 内非友方生物：直接填满当前体积阈值并结算硬控。
+                let threshold = global.freezeThreshold ? global.freezeThreshold(target) : 140
+                target.setTicksFrozen(Math.max(target.getTicksFrozen(), threshold))
+                affectedCount++
+                let froze = global.tryTriggerFreeze ? global.tryTriggerFreeze(target) : false
+                if (froze) {
+                    frozeCount++
+                    if (hasAmulet) frostCurioGiveFrostResistance(player, 100)
                 }
             } catch (targetError) {
                 console.log('[永冻王冠] 处理目标失败: ' + targetError)
@@ -215,8 +241,6 @@ function frostCurioCrownPulse(player) {
         console.log('[永冻王冠] 光环失败: ' + e)
     }
 }
-
-global.frostCurioCrownPulse = frostCurioCrownPulse
 
 function frostCurioCloakTick(slotContext, stack) {
     try {
@@ -356,6 +380,7 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
                 .canEquip(frostCurioCanEquip)
+                .curioTick(frostCurioCrownTick)
         )
 
     event.create(PERMAFROST_CROWN_ID)

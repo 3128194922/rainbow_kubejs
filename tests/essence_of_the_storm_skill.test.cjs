@@ -13,7 +13,7 @@ function makePlayer(options = {}) {
     yaw: options.yaw == null ? 45 : options.yaw,
     level: {
       isClientSide: () => options.clientSide === true,
-      getGameTime: () => 1234,
+      getTime: () => 1234,
     },
     cooldowns: {
       isOnCooldown(id) {
@@ -41,7 +41,7 @@ function loadScript(options = {}) {
     sync: [],
   };
   const snapshot = { directionDegrees: () => 45 };
-  const level = options.level || { isClientSide: () => false, getGameTime: () => 1234 };
+  const level = options.level || { isClientSide: () => false, getTime: () => 1234 };
 
   const windData = {
     commandPushDirection(degrees, gameTime) {

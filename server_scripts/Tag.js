@@ -9,6 +9,71 @@ ServerEvents.tags("item", event => {
         event.add("rainbow:food",food)
     })
 
+    // 武器标签：供“非武器近战给目标 1 秒无敌帧”机制读取。
+    // weaponlist 由 CONST.js 扫描注册表生成；再合并原版/Forge/Common 武器标签和特殊远程武器，
+    // 避免只靠类或攻击力识别时漏掉枪械、弓弩、法杖类物品。
+    let weaponValues = [];
+    if (global.weaponlist != null) {
+        global.weaponlist.forEach(weaponId => {
+            weaponValues.push(weaponId);
+        });
+    }
+    weaponValues.push(
+        '#minecraft:swords',
+        '#minecraft:axes',
+        '#forge:tools/swords',
+        '#forge:tools/axe',
+        '#forge:tools/axes',
+        '#forge:tools/tridents',
+        '#forge:tools/knives',
+        '#forge:tools/bows',
+        '#forge:tools/bush_hammer',
+        '#c:tools/knives',
+        '#c:tools/bow',
+        '#irons_artifice:guns',
+        '#netherexp:shotguns',
+        'minecraft:trident',
+        'minecraft:bow',
+        'minecraft:crossbow',
+        'minecraft:mace',
+        // 远程/特殊武器：没有主手攻击力或不是原版武器类，需要显式加入。
+        'tkgun:portable_launcher',
+        'tkgun:auto_portable_launcher',
+        'tkgun:bowgun',
+        'tkgun:abyssal_ancient_cannon',
+        'tkgun:veritas_et_justitia',
+        'tkgun:hunter_spear',
+        'tkgun:mechanician_hunter_spear',
+        'tkgun:kinetic_sword',
+        'tkgun:thunder_hammer',
+        'quark:pickarang',
+        'quark:flamerang',
+        'royalvariations:royal_bow',
+        'royalvariations:royal_staff',
+        'tide:starlight_bow',
+        'alexsmobsdelight:banana_bow',
+        'mutantmore:adaptive_crossbow',
+        'hedges_bestiary:endgelic_judgement',
+        'hedges_bestiary:murklevolence',
+        'cataclysm:cursed_bow',
+        'cataclysm:wither_assault_shoulder_weapon',
+        'cataclysm:void_assault_shoulder_weapon',
+        'cataclysm:laser_gatling',
+        'cataclysm:astrape',
+        'cataclysm:ceraunus',
+        'cataclysm:gauntlet_of_guard',
+        'cataclysm:gauntlet_of_bulwark',
+        'cataclysm:gauntlet_of_maelstrom',
+        'cataclysm:wrath_of_the_desert',
+        'cataclysm:the_immolator',
+        'mysticartifacts:eldritch_pan',
+        'mysticartifacts:death_scythe',
+        'mysticartifacts:flag_spear',
+        'scepterofdominion:dominion_scepter',
+        'scepterofdominion:scepter_of_dominion'
+    );
+    event.add('rainbow:weapons', weaponValues);
+
     event.add('shiledattack:charge_attack',['minecraft:wooden_sword']);
 
     // 饰品相关标签

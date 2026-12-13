@@ -76,6 +76,14 @@ const Projectile = Java.loadClass('net.minecraft.world.entity.projectile.Project
 
 // 第一阶段规范整理：服务端所有 Java 类统一在本文件加载，并使用无 $ 前缀变量。
 const SwordItem = Java.loadClass('net.minecraft.world.item.SwordItem')
+// 武器标签：近战武器同时覆盖斧、三叉戟，远程武器覆盖弓/弩等 ProjectileWeaponItem。
+const AxeItem = Java.loadClass('net.minecraft.world.item.AxeItem')
+const TridentItem = Java.loadClass('net.minecraft.world.item.TridentItem')
+const ProjectileWeaponItem = Java.loadClass('net.minecraft.world.item.ProjectileWeaponItem')
+// 纯挖掘工具不进入武器标签；斧已在上方单独判定。
+const PickaxeItem = Java.loadClass('net.minecraft.world.item.PickaxeItem')
+const ShovelItem = Java.loadClass('net.minecraft.world.item.ShovelItem')
+const HoeItem = Java.loadClass('net.minecraft.world.item.HoeItem')
 const EnchantmentHelper = Java.loadClass('net.minecraft.world.item.enchantment.EnchantmentHelper')
 const UUID = Java.loadClass('java.util.UUID')
 // 小宇宙物品：个人世界进入与返回 API（由 miniWorld 模组提供）
@@ -167,8 +175,50 @@ const IntegerArgumentType = Java.loadClass('com.mojang.brigadier.arguments.Integ
 
 global.foodlist = []; //食物列表初始化
 global.swordlist = []; //剑列表初始化
+global.weaponlist = []; //武器列表初始化（供 rainbow:weapons 标签使用）
 // 食物稳定下标表：保留原数组供随机选择，同时支持常数时间反查。
 global.foodlistIndex = {};
+
+/**
+ * 计算物品在主手时的攻击力：玩家基础攻击力 1 + 物品主手攻击力修饰符。
+ * 仅用于武器识别；攻击力修饰符多数为 ADDITION，按数值累加即可满足阈值判断。
+ */
+function getItemAttackDamage(itemStack) {
+    try {
+        if (itemStack == null || itemStack.isEmpty()) return 1.0;
+        let modifiers = itemStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+        if (modifiers == null) return 1.0;
+        let attackModifiers = modifiers.get(Attributes.ATTACK_DAMAGE);
+        if (attackModifiers == null) return 1.0;
+
+        let bonus = 0.0;
+        let iterator = attackModifiers.iterator();
+        while (iterator.hasNext()) {
+            let modifier = iterator.next();
+            bonus += modifier.getAmount();
+        }
+        return 1.0 + bonus;
+    } catch (e) {
+        console.log("武器标签：读取攻击力失败: " + e);
+        return 1.0;
+    }
+}
+
+/**
+ * 判断物品是否属于武器：
+ * 1. 剑/斧/三叉戟/弓弩类直接判定；
+ * 2. 其他自定义武器按主手攻击力 > 1 识别；
+ * 3. 镐/锹/锄不因攻击力被误判为武器。
+ */
+function isWeaponItem(item, itemStack) {
+    if (item == null) return false;
+    if (item instanceof SwordItem) return true;
+    if (item instanceof AxeItem) return true;
+    if (item instanceof TridentItem) return true;
+    if (item instanceof ProjectileWeaponItem) return true;
+    if (item instanceof PickaxeItem || item instanceof ShovelItem || item instanceof HoeItem) return false;
+    return getItemAttackDamage(itemStack) > 1.0;
+}
 
 // 物品同化配置
 /*global.UNIFIED_ITEMS = [
@@ -181,7 +231,8 @@ global.foodlistIndex = {};
 
 // 遍历所有物品，将可食用物品加入 global.foodlist
 Ingredient.all.itemIds.forEach(itemId => {
-    const item = Item.of(itemId).item;
+    const itemStack = Item.of(itemId);
+    const item = itemStack.item;
     if (item.foodProperties) {
         if (global.foodlistIndex[String(itemId)] === undefined) global.foodlistIndex[String(itemId)] = global.foodlist.length;
         global.foodlist.push(itemId);
@@ -190,9 +241,14 @@ Ingredient.all.itemIds.forEach(itemId => {
     if (item instanceof SwordItem) {
         global.swordlist.push(itemId);
     }
+    // 收集武器：类判定 + 自定义武器攻击力兜底。
+    if (isWeaponItem(item, itemStack)) {
+        global.weaponlist.push(itemId);
+    }
 });
 console.log(`食物列表初始化：${global.foodlist.length}`)
 console.log(`剑列表初始化：${global.swordlist.length}`)
+console.log(`武器列表初始化：${global.weaponlist.length}`)
 
 global.attributes = []; //玩家属性大全
 

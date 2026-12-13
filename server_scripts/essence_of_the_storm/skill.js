@@ -1,0 +1,42 @@
+// priority: -100
+// ==========================================
+// 🌪️ 风暴精华主动技能
+// Skillwheel 触发后，把当前维度的风向锁定为玩家当前视角方向 30 秒。
+// ==========================================
+
+const ESSENCE_OF_THE_STORM_SKILL_ID = 'cataclysm:essence_of_the_storm'
+const ESSENCE_OF_THE_STORM_SKILL_COOLDOWN = 600
+
+registerSkill(ESSENCE_OF_THE_STORM_SKILL_ID, (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {
+    try {
+        if (player == null || player.level == null) return
+        if (player.level.isClientSide()) return
+        if (player.cooldowns.isOnCooldown(ESSENCE_OF_THE_STORM_SKILL_ID)) return
+
+        if (LivingWindSavedData == null || LivingWindApi == null) {
+            player.tell('§c[风暴精华] 未找到 Living Wind，无法改变风向')
+            return
+        }
+
+        let level = player.level
+        let windData = LivingWindSavedData.get(level)
+        if (windData == null) {
+            player.tell('§c[风暴精华] 当前维度无法改变风向')
+            return
+        }
+
+        // Living Wind 的 direction 与玩家 yaw 同为 0=+Z、90=-X，可直接使用
+        windData.commandPushDirection(player.yaw, level.getGameTime())
+        // 立即刷新 effectiveDirection 并同步给客户端
+        windData.tick(level)
+        if (LivingWindNetworking != null) {
+            LivingWindNetworking.sendToLevel(level, LivingWindApi.get(level))
+        }
+
+        player.cooldowns.addCooldown(ESSENCE_OF_THE_STORM_SKILL_ID, ESSENCE_OF_THE_STORM_SKILL_COOLDOWN)
+        player.tell('§e[风暴精华] 风向已锁定为你的视角方向，持续 30 秒')
+    } catch (e) {
+        console.log('[风暴精华] 主动技能执行失败: ' + e)
+        player.tell('§c[风暴精华] 改变风向失败')
+    }
+})

@@ -260,6 +260,8 @@ ItemEvents.tooltip((event) => {
             text.add(3, Text.aqua("  移动速度 +50%"));
             text.add(4, Text.aqua("  弹射物速度 +50%"));
             text.add(5, Text.darkGray("借风而行，御风者得势"));
+            text.add(6, Text.aqua("▸ 主动：将当前风向改为你的视角方向，持续 30 秒"));
+            text.add(7, Text.gray("  冷却 30 秒"));
         }
     })
     event.addAdvanced('rainbow:big_stomach', (item, advanced, text) => {

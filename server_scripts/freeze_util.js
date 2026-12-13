@@ -19,6 +19,30 @@ function freezeTags() {
   return global.__freezeTags
 }
 
+// KubeJS 的 EntityType 在部分版本没有暴露 is(TagKey)，这里优先用 is，
+// 失败时回退到 ForgeRegistries 的 tag 集合，避免整段冻结逻辑被 TypeError 吞掉。
+function isInEntityTag(entity, tag) {
+  try {
+    let type = entity.getType()
+    if (type != null && typeof type.is === 'function') {
+      try {
+        return type.is(tag)
+      } catch (ignored) {}
+    }
+
+    let typeId = String(type)
+    let tagSet = ForgeRegistries.ENTITY_TYPES.tags().getTag(tag)
+    if (tagSet == null) return false
+    let iterator = tagSet.iterator()
+    while (iterator.hasNext()) {
+      if (String(iterator.next()) === typeId) return true
+    }
+  } catch (e) {
+    console.log('[冻结] 实体 tag 判定失败: ' + e)
+  }
+  return false
+}
+
 // 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick；不封顶。
 global.freezeThreshold = function (entity) {
   let aabb = entity.getBoundingBox()
@@ -59,11 +83,10 @@ global.canFreezeEntity = function (entity) {
   if (entity.hasEffect('windswept:frost_resistance')) return false
   if (entity.hasEffect('alexsmobsdelight:frost_resistance')) return false
 
-  let type = entity.getType()
   let tags = freezeTags()
-  if (type.is(tags.immune)) return false
-  if (type.is(tags.boss)) return false
-  if (type.is(tags.resistant)) return false
+  if (isInEntityTag(entity, tags.immune)) return false
+  if (isInEntityTag(entity, tags.boss)) return false
+  if (isInEntityTag(entity, tags.resistant)) return false
 
   if (entity.persistentData != null && entity.persistentData.getBoolean('isMiniBoss')) return false
   return true

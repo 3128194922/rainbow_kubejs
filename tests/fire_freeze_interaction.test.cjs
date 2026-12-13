@@ -84,7 +84,29 @@ function freezeHarness() {
         MoreFire: { clearFire: entity => moreFireClears.push(entity) },
         TagKey: { create: (registry, location) => ({ id: location.toString() }) },
         Registries: { ENTITY_TYPE: 'entity_type', ITEM: 'item' },
-        ResourceLocation
+        ResourceLocation,
+        ForgeRegistries: {
+            ENTITY_TYPES: {
+                tags: () => ({
+                    getTag: tag => {
+                        const ids = tag.id === 'minecraft:freeze_immune_entity_types'
+                            ? ['minecraft:polar_bear']
+                            : tag.id === 'forge:bosses'
+                                ? ['minecraft:wither']
+                                : tag.id === 'rainbow:freeze_resistant'
+                                    ? ['test:boss']
+                                    : [];
+                        let index = 0;
+                        return {
+                            iterator: () => ({
+                                hasNext: () => index < ids.length,
+                                next: () => ids[index++]
+                            })
+                        };
+                    }
+                })
+            }
+        }
     });
     vm.runInContext(read('server_scripts/freeze_util.js'), context, { filename: 'freeze_util.js' });
     return { context, moreFireClears };
@@ -392,6 +414,22 @@ test('canFreezeEntity 覆盖 canFreeze / 霜冻抗性 / 免疫 tag / Boss / 迷�
 
     entity = new FakeFreezable();
     entity.persistentData.putBoolean('isMiniBoss', true);
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+});
+
+test('canFreezeEntity 在 EntityType 没有 is() 时回退到 registry tag', () => {
+    const h = freezeHarness();
+
+    let entity = new FakeFreezable();
+    entity.getType = () => 'minecraft:polar_bear';
+    assert.equal(h.context.global.canFreezeEntity(entity), false);
+
+    entity = new FakeFreezable();
+    entity.getType = () => 'test:normal';
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
+
+    entity = new FakeFreezable();
+    entity.getType = () => 'test:boss';
     assert.equal(h.context.global.canFreezeEntity(entity), false);
 });
 

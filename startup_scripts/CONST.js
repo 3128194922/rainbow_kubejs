@@ -148,6 +148,9 @@ const PaintData = Java.loadClass('com.dyeing.data.PaintData')
 // MysticArtifacts 武士刀格挡粒子读取的完美格挡窗口配置；粒子脚本会在类缺失时回退默认值。
 const MysticArtifactsConfig = Java.tryLoadClass('com.uniye.mysticartifacts.Config')
 
+// Living Wind 风向 API：风暴精华根据当前风向与玩家视角夹角决定是否附加属性。
+const LivingWindApi = Java.tryLoadClass('com.macatmovie.livingwind.api.WindApi')
+
 global.COLORS = {
     白: [1.00, 1.00, 1.00],
     红: [1.00, 0.25, 0.25],

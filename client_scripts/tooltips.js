@@ -250,6 +250,18 @@ ItemEvents.tooltip((event) => {
     event.addAdvanced('rainbow:cactus', (item, advanced, text) => {
         text.add(1, Text.aqua("每30s恢复1饥饿值"));
     })
+    // 风暴精华：头部 Curios 饰品，视角与 Living Wind 风向夹角 ≤45° 时获得顺风加成
+    event.addAdvanced('cataclysm:essence_of_the_storm', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸ 佩戴于头部，风暴精华悬浮于脑后"));
+            text.add(2, Text.aqua("▸ 视角与风向夹角 ≤45° 时："));
+            text.add(3, Text.aqua("  移动速度 +10%"));
+            text.add(4, Text.aqua("  弹射物速度 +10%"));
+            text.add(5, Text.darkGray("顺风而行，御风者得势"));
+        }
+    })
     event.addAdvanced('rainbow:big_stomach', (item, advanced, text) => {
       text.add(1, Text.gray("按[SHIFT]查看详细"));
       if (event.shift) {

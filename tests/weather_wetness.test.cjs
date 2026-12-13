@@ -103,6 +103,7 @@ function makeEntity(level, options = {}) {
         applied,
         isLiving: () => options.living !== false,
         isAlive: () => options.alive !== false,
+        isPlayer: () => options.player === true,
         isInWater: () => options.water === true,
         isInLava: () => options.lava === true,
         isInFluidType: () => {
@@ -110,6 +111,10 @@ function makeEntity(level, options = {}) {
             return options.fluid === true;
         },
         blockPosition: () => options.pos || blockPos(),
+        getItemBySlot: slot => {
+            if (slot !== 'head') return { isEmpty: () => true };
+            return options.helmet || { isEmpty: () => true };
+        },
         getEffect: () => existing,
         addEffect: instance => applied.push(instance)
     };
@@ -244,5 +249,65 @@ test('刷新间隔为 2 秒，下一轮开始前新增实体不会被处理', ()
     assert.equal(target.applied.length, 0);
 
     h.runTicks(5, 41);
+    assert.equal(target.applied.length, 1);
+});
+
+test('雨天玩家戴头盔时不附着潮湿', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(level, {
+        player: true,
+        helmet: { isEmpty: () => false }
+    });
+    level.entities.push(target);
+    h.state.levels.push(level);
+
+    h.runTicks(5, 1);
+
+    assert.equal(target.applied.length, 0);
+    assert.equal(level.rainAtCalls, 1);
+});
+
+test('雨天玩家头部装备栏为空时正常附着潮湿', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(level, { player: true });
+    level.entities.push(target);
+    h.state.levels.push(level);
+
+    h.runTicks(5, 1);
+
+    assert.equal(target.applied.length, 1);
+    assert.equal(target.applied[0].effect, h.effect);
+});
+
+test('玩家在水中戴头盔仍附着潮湿，且不查雨天', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(level, {
+        player: true,
+        water: true,
+        helmet: { isEmpty: () => false }
+    });
+    level.entities.push(target);
+    h.state.levels.push(level);
+
+    h.runTicks(5, 1);
+
+    assert.equal(target.applied.length, 1);
+    assert.equal(level.rainAtCalls, 0);
+});
+
+test('非玩家生物头部有装备仍会被雨水打湿', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(level, {
+        helmet: { isEmpty: () => false }
+    });
+    level.entities.push(target);
+    h.state.levels.push(level);
+
+    h.runTicks(5, 1);
+
     assert.equal(target.applied.length, 1);
 });

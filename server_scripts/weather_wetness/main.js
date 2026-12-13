@@ -1,6 +1,8 @@
 // priority: 1000
 // ==========================================
 // 潮湿效果：雨天暴露或处于水中的生物获得 3 秒 cataclysm:wetness。
+// 玩家雨天戴着头部装备（头盔槽非空）时视为遮雨，不附着潮湿；
+// 入水分支优先判断，因此玩家在水中仍会湿润，不受头盔影响。
 // 性能策略：
 // 1. 每 2 秒开启一轮刷新；已有剩余超过 40 tick 时不重复 addEffect。
 // 2. 每轮实体快照分成 4 片，连续 4 tick 处理，削平单 tick 尖峰。
@@ -51,8 +53,21 @@ function wetnessCollectCandidates(server) {
     return candidates;
 }
 
+// 仅玩家受头盔遮雨规则影响；其他生物仍按雨天正常湿润。
+function wetnessPlayerHasHelmet(entity) {
+    if (!entity.isPlayer()) return false;
+    try {
+        let helmet = entity.getItemBySlot('head');
+        return helmet != null && !helmet.isEmpty();
+    } catch (error) {
+        console.log('[潮湿] 读取玩家头盔失败: ' + error);
+        return false;
+    }
+}
+
 function wetnessIsWet(entity, rainCache) {
     // 只有水触发液体分支；岩浆和其他自定义流体不再触发。
+    // 入水优先返回，保证玩家在水中即使戴头盔也会湿润。
     if (entity.isInWater()) return true;
 
     // 雨天按维度 + 方块坐标缓存；同一轮分片共享，避免密集实体重复查高度图。
@@ -65,7 +80,8 @@ function wetnessIsWet(entity, rainCache) {
             cached = level.isRainingAt(pos);
             rainCache[key] = cached;
         }
-        if (cached) return true;
+        // 玩家头部装备栏非空时视为戴头盔遮雨，不再附着潮湿。
+        if (cached) return !wetnessPlayerHasHelmet(entity);
     }
 
     return false;

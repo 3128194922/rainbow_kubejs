@@ -72,6 +72,7 @@ class FakeFreezable extends LivingEntity {
     getY() { return 0; }
     getZ() { return 0; }
     getBbHeight() { return 1.8; }
+    blockPosition() { return { asLong: () => 0 }; }
 }
 
 function freezeHarness() {
@@ -382,6 +383,47 @@ test('freezeThreshold / freezeStunTicks 保持体积×60 与 1/6 比例', () => 
     entity.getBoundingBox = () => ({ getXsize: () => 3, getYsize: () => 3, getZsize: () => 3 });
     assert.equal(h.context.global.freezeThreshold(entity), 4860);
     assert.equal(h.context.global.freezeStunTicks(4860), 810);
+});
+
+test('freezeTemperatureFactor：-1..1 映射到 0.65..1.35，缺失/NaN 回退 1', () => {
+    const h = freezeHarness();
+    const factor = h.context.global.freezeTemperatureFactor;
+    assert.equal(factor(null), 1);
+    assert.equal(factor(NaN), 1);
+    assert.equal(factor(-2), 0.65);
+    assert.equal(factor(-1), 0.65);
+    assert.equal(factor(0), 1);
+    assert.equal(factor(1), 1.35);
+    assert.equal(factor(2), 1.35);
+});
+
+test('freezeThreshold 按 Tide 原始温度缩放，stun 仍为调整后阈值的 1/6', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+
+    let rawTemp = null;
+    h.context.global.getTideRawTemperature = () => rawTemp;
+
+    assert.equal(h.context.global.freezeThreshold(entity), 120);
+
+    rawTemp = -1;
+    assert.equal(h.context.global.freezeThreshold(entity), 78);
+    assert.equal(h.context.global.freezeStunTicks(78), 13);
+
+    rawTemp = 0;
+    assert.equal(h.context.global.freezeThreshold(entity), 120);
+    assert.equal(h.context.global.freezeStunTicks(120), 20);
+
+    rawTemp = 1;
+    assert.equal(h.context.global.freezeThreshold(entity), 162);
+    assert.equal(h.context.global.freezeStunTicks(162), 27);
+});
+
+test('freezeThreshold 在 Tide 温度采样异常时回退基础阈值', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    h.context.global.getTideRawTemperature = () => { throw new Error('tide unavailable'); };
+    assert.equal(h.context.global.freezeThreshold(entity), 120);
 });
 
 test('canFreezeEntity 只保留原版细雪免疫：Boss / 霜冻抗性 / 迷你Boss 均可冻结', () => {

@@ -7,6 +7,9 @@ const FREEZE_PAINT_ID = 'freeze_ice'
 const FREEZE_GEN_TAG = 'RainbowFreezeGen'
 const FREEZE_STUN_DIVISOR = 6
 const FREEZE_PLAYER_CAP = 140
+const FREEZE_TEMP_SLOPE = 0.35
+const FREEZE_TEMP_FACTOR_MIN = 0.65
+const FREEZE_TEMP_FACTOR_MAX = 1.35
 
 function freezeTags() {
   if (global.__freezeTags == null) {
@@ -43,13 +46,35 @@ function isInEntityTag(entity, tag) {
   return false
 }
 
-// 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick；不封顶。
+// 温度系数：Tide 气候计原始温度 -1..1 线性映射到 0.65..1.35。
+// 极寒降低冻结阈值，极热提高冻结阈值；缺失 Tide 或采样失败时回退 1.0。
+global.freezeTemperatureFactor = function (temp) {
+  if (temp == null || isNaN(temp)) return 1
+  let t = Math.max(-1, Math.min(1, temp))
+  return Math.max(
+    FREEZE_TEMP_FACTOR_MIN,
+    Math.min(FREEZE_TEMP_FACTOR_MAX, 1 + t * FREEZE_TEMP_SLOPE)
+  )
+}
+
+// 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick，最后乘 Tide 温度系数；不封顶。
 global.freezeThreshold = function (entity) {
   let aabb = entity.getBoundingBox()
   let volume = aabb.getXsize() * aabb.getYsize() * aabb.getZsize() * 3
   volume = Math.round(volume)
   if (volume < 1) volume = 1
-  return Math.floor(volume * 60)
+
+  let base = volume * 60
+  let temp = null
+  try {
+    if (global.getTideRawTemperature != null) {
+      temp = global.getTideRawTemperature(entity.blockPosition(), entity.level)
+    }
+  } catch (e) {
+    temp = null
+  }
+
+  return Math.max(1, Math.round(base * global.freezeTemperatureFactor(temp)))
 }
 
 // 硬控时长与阈值成正比，保持原有 1/6 比例。

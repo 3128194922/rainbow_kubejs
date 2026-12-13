@@ -8,12 +8,44 @@
  */
 
 /**
+ * 获取 Tide Climate Gauge 使用的原始气候温度。
+ * 与 ClimateGaugeItem 一致：TideUtils.getTemperatureAt(BlockPos, ServerLevel)。
+ * 返回值范围约 -1..1，不受天气或季节影响。
+ *
+ * @param {Internal.BlockPos} pos 采样位置
+ * @param {Internal.ServerLevel} level 服务器世界等级
+ * @returns {number|null} 原始温度；Tide 缺失或采样失败时返回 null
+ */
+global.getTideRawTemperature = function (pos, level) {
+    try {
+        if (typeof TideUtils === 'undefined' || TideUtils == null) return null
+        if (typeof ServerLevel === 'undefined' || !(level instanceof ServerLevel)) return null
+
+        let temp = TideUtils.getTemperatureAt(pos, level);
+        if (isNaN(temp)) return null
+        return Math.max(-1, Math.min(1, temp));
+    } catch (e) {
+        console.error(`[TemperatureJS] 获取 Tide 原始温度失败: ${e}`);
+        return null;
+    }
+}
+
+/**
+ * 将 Tide 原始气候温度转换为摄氏度。
+ * 公式与 TideUtils.mcTempToRealTemp 的摄氏分支一致，但不读取客户端华氏配置。
+ *
+ * @param {Internal.BlockPos} pos 采样位置
+ * @param {Internal.ServerLevel} level 服务器世界等级
+ * @returns {number|null} 摄氏度；采样失败时返回 null
+ */
+global.getTideTemperatureCelsius = function (pos, level) {
+    let temp = global.getTideRawTemperature(pos, level);
+    if (temp == null) return null;
+    return 11 * Math.pow(temp - 0.23, 3) + 30 * temp + 15;
+}
+
+/**
  * 获取 Tide Mod 的 Climate Gauge (气候计) 温度
- * 
- * 逻辑分析:
- * Tide 的 ClimateGaugeItem 通过 TideUtils.getTemperatureAt 获取原版生物群系气候温度 (Climate.Sampler)，
- * 然后通过 TideUtils.mcTempToRealTemp 将 MC 的抽象温度值转换为摄氏度。
- * 转换公式约为: 11 * (mcTemp - 0.23)^3 + 30 * mcTemp + 15
  * 
  * @param {Internal.ServerPlayer} player 玩家实体
  * @param {Internal.ServerLevel} level 服务器世界等级
@@ -21,19 +53,9 @@
  */
 function getTideTemperature(player, level) {
     try {
-        // TideUtils 由 server_scripts/CONST.js 懒加载。
-        // 获取玩家位置
-        let pos = player.blockPosition();
-        
-        // 调用 TideUtils.getTemperatureAt(BlockPos pos, ServerLevel level)
-        let temp = TideUtils.getTemperatureAt(pos, level);
-        
-        // 调用 TideUtils.mcTempToRealTemp(float mcTemp) 转换为摄氏度
-        let celsius = TideUtils.mcTempToRealTemp(temp);
-        
-        // 保留一位小数 (参考 ClimateGaugeItem.getResult)
+        let celsius = global.getTideTemperatureCelsius(player.blockPosition(), level);
+        if (celsius == null) return "N/A";
         let degrees = Math.round(celsius * 10) / 10.0;
-        
         return degrees.toString();
     } catch (e) {
         console.error(`[TemperatureJS] 获取 Tide 温度失败: ${e}`);

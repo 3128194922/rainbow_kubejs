@@ -228,7 +228,7 @@ function fishingCuriosHandleTideCatch(player, context, drops) {
     }
 }
 
-ForgeEvents.onEvent('net.minecraftforge.event.entity.player.ItemFishedEvent', event => {
+global.fishingCuriosOnItemFished = function(event) {
     try {
         let player = event.getEntity()
         if (!fishingCuriosIsServer(player)) return
@@ -249,10 +249,10 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.ItemFishedEvent', ev
     } catch (error) {
         console.log('[钓鱼饰品] Tide 捕获事件处理失败: ' + error)
     }
-})
+}
 
 // Stardew 小游戏开始时：耐心/连击/宝箱磁铁/传说猎人/声呐。
-ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameStartedEvent', event => {
+global.fishingCuriosOnStardewStarted = function(event) {
     try {
         let player = event.getPlayer()
         if (!fishingCuriosIsServer(player)) return
@@ -301,10 +301,10 @@ ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameStart
     } catch (error) {
         console.log('[钓鱼饰品] Stardew 开始事件处理失败: ' + error)
     }
-})
+}
 
 // Stardew 小游戏结束：连击累计、精准/传说奖励标记、宝箱磁铁计数。
-ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameEndedEvent', event => {
+global.fishingCuriosOnStardewEnded = function(event) {
     try {
         let player = event.getPlayer()
         if (!fishingCuriosIsServer(player)) return
@@ -332,10 +332,10 @@ ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameEnded
     } catch (error) {
         console.log('[钓鱼饰品] Stardew 结束事件处理失败: ' + error)
     }
-})
+}
 
 // Stardew 奖励列表：精准/传说奖励在这里加入，保证走原版奖励发放链路。
-ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameModifyRewardsEvent', event => {
+global.fishingCuriosOnStardewModifyRewards = function(event) {
     try {
         let player = event.getPlayer()
         if (!fishingCuriosIsServer(player)) return
@@ -356,7 +356,7 @@ ForgeEvents.onEvent('com.bonker.stardewfishing.server.event.StardewMinigameModif
     } catch (error) {
         console.log('[钓鱼饰品] Stardew 奖励事件处理失败: ' + error)
     }
-})
+}
 
 // 放生护符：潜行右键 Tide 鱼，消耗一条鱼换经验，佩戴护符时收益更高。
 ItemEvents.rightClicked(event => {

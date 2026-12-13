@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $startup = Get-Content -Raw (Join-Path $root 'startup_scripts/fishing_curios/main.js')
+$events = Get-Content -Raw (Join-Path $root 'startup_scripts/fishing_curios/events.js')
 $server = Get-Content -Raw (Join-Path $root 'server_scripts/fishing_curios/main.js')
 $recipes = Get-Content -Raw (Join-Path $root 'server_scripts/fishing_curios/recipes.js')
 $tags = Get-Content -Raw (Join-Path $root 'server_scripts/Tag.js')
@@ -52,8 +53,14 @@ foreach ($event in @(
     'com.bonker.stardewfishing.server.event.StardewMinigameEndedEvent',
     'com.bonker.stardewfishing.server.event.StardewMinigameModifyRewardsEvent'
 )) {
-    if ($server -notmatch [regex]::Escape($event)) { throw "missing fishing event hook: $event" }
+    if ($events -notmatch [regex]::Escape($event)) { throw "missing fishing event hook: $event" }
 }
+
+if ($server -match 'ForgeEvents') { throw 'ForgeEvents must not be used from server_scripts' }
+if ($server -notmatch 'global\.fishingCuriosOnItemFished') { throw 'fishing ItemFished dispatcher is missing' }
+if ($server -notmatch 'global\.fishingCuriosOnStardewStarted') { throw 'Stardew start dispatcher is missing' }
+if ($server -notmatch 'global\.fishingCuriosOnStardewEnded') { throw 'Stardew end dispatcher is missing' }
+if ($server -notmatch 'global\.fishingCuriosOnStardewModifyRewards') { throw 'Stardew reward dispatcher is missing' }
 
 if ($server -notmatch 'TideHookAccessorClass\.getHook') { throw 'Tide hook accessor is missing' }
 if ($server -notmatch 'TideModClass\.FISHING_MANAGER\.selectCatch') { throw 'Tide bonus catch roll is missing' }

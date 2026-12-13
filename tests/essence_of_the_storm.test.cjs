@@ -68,8 +68,12 @@ function makePlayer(yawDegrees) {
       return this.attributes[id] || null;
     },
     messages: [],
+    statusMessages: [],
     tell(message) {
       this.messages.push(message);
+    },
+    setStatusMessage(message) {
+      this.statusMessages.push(message);
     },
     getLookAngle: () => ({
       x: () => lookX,
@@ -199,16 +203,17 @@ test('持续处于风向范围不重复提示，离开后再次进入会重新�
 
   captured.curioTick({ entity: () => player }, stack);
   captured.curioTick({ entity: () => player }, stack);
-  assert.equal(player.messages.length, 1);
-  assert.match(player.messages[0], /风向加成生效/);
+  assert.equal(player.messages.length, 0);
+  assert.equal(player.statusMessages.length, 1);
+  assert.match(player.statusMessages[0], /风向加成生效/);
 
   windState.current = makeWind(0.5, 90);
   captured.curioTick({ entity: () => player }, stack);
-  assert.equal(player.messages.length, 1);
+  assert.equal(player.statusMessages.length, 1);
 
   windState.current = makeWind(0.5, 0);
   captured.curioTick({ entity: () => player }, stack);
-  assert.equal(player.messages.length, 2);
+  assert.equal(player.statusMessages.length, 2);
 });
 
 test('卸下时收回属性并清理激活标记', () => {

@@ -111,7 +111,7 @@ function essenceOfTheStormTick(slotContext, stack) {
         stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
 
         if (active && !wasActive) {
-            player.tell('§e[风暴精华] 风向加成生效：移动速度 +50%，弹射物速度 +50%')
+            player.setStatusMessage('§e[风暴精华] 风向加成生效：移动速度 +50%，弹射物速度 +50%')
         }
     } catch (e) {
         console.log('[风暴精华] 刷新属性失败: ' + e)

@@ -313,3 +313,8 @@ attributes.forEach(attr=>{
     }
 })
 console.log(`属性列表初始化：${global.attributes.length}`)
+
+// 钓鱼饰品：Tide 运行时上下文、鱼数据与额外抽鱼入口；缺 mod 时保持 null。
+const TideHookAccessorClass = Java.tryLoadClass('com.li64.tide.registries.entities.misc.fishing.HookAccessor')
+const TideModClass = Java.tryLoadClass('com.li64.tide.Tide')
+const TideFishDataClass = Java.tryLoadClass('com.li64.tide.data.fishing.FishData')

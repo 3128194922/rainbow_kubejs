@@ -1694,3 +1694,37 @@ ItemEvents.tooltip(event => {
         text.add(Text.gray('超过上限的层数会立即结算为伤害'))
     })
 })
+
+// 🎣 钓鱼饰品：统一在这里补功能描述，避免物品注册文件里堆叠展示文本。
+const FISHING_CURIOS_TOOLTIPS = {
+    'rainbow:cork_charm': ['§7Stardew 小游戏钓鱼条 +6'],
+    'rainbow:trap_charm': ['§7Stardew 鱼线强度 +0.15，鱼更难挣脱'],
+    'rainbow:treasure_charm': ['§7Stardew 宝箱概率 +4%'],
+    'rainbow:golden_hook_charm': ['§7Stardew 金宝箱概率 +1.5%'],
+    'rainbow:angler_medal': ['§7Stardew 钓鱼经验 +25%'],
+    'rainbow:patience_charm': ['§7鱼停留时间 +10 tick', '§7上钩移动速度 -8%'],
+    'rainbow:precision_charm': ['§7小游戏准确率 ≥ 90% 时额外 2 个绿宝石'],
+    'rainbow:combo_charm': ['§7连续成功提升宝箱概率，最多 5 层'],
+    'rainbow:legendary_hunter_charm': ['§7传说鱼上钩时钓鱼条 +8、速度 -15%', '§7成功捕获额外 1 个钻石'],
+    'rainbow:chest_magnet_charm': ['§7每 20 次成功钓鱼强制一次宝箱'],
+    'rainbow:sonar_charm': ['§7小游戏开始时提示上钩鱼名'],
+    'rainbow:tide_heart': ['§7按鱼的稀有度积攒潮汐值', '§7满 20 点后下一次 Tide 捕获额外一钓'],
+    'rainbow:lunar_pendant': ['§7满月/新月 12% 额外一钓', '§7其他月相 3% 额外一钓'],
+    'rainbow:magma_pendant': ['§7熔岩钓鱼时 15% 额外一钓'],
+    'rainbow:abyss_compass': ['§7虚空水域或末地 12% 额外一钓'],
+    'rainbow:storm_bell': ['§7雨天 8%、雷暴 15% 额外一钓'],
+    'rainbow:bait_pouch': ['§7每 5 次 Tide 捕获返还 1 个鱼饵'],
+    'rainbow:journal_scholar': ['§7首次解锁某条鱼时获得 1 绿宝石 +3 经验'],
+    'rainbow:release_charm': ['§7潜行右键鱼可放生', '§7佩戴时 8 经验，25% 返还 1 个鱼饵']
+}
+
+ItemEvents.tooltip(event => {
+    for (let itemId in FISHING_CURIOS_TOOLTIPS) {
+        event.addAdvanced(itemId, (item, advanced, text) => {
+            let lines = FISHING_CURIOS_TOOLTIPS[itemId]
+            for (let i = 0; i < lines.length; i++) {
+                text.add(lines[i])
+            }
+        })
+    }
+})

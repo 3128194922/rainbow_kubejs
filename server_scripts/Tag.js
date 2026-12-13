@@ -52,6 +52,34 @@ ServerEvents.tags("item", event => {
     event.add("curios:charm",['windswept:ice_lantern','mysticartifacts:lightning_bottle','mysticartifacts:emergency_plan','mysticartifacts:demonic_gestation','mysticartifacts:ancestors_letter','tide:fishing_journal','mysticartifacts:survival_jade','create:copper_backtank', 'create:netherite_backtank','royalvariations:royal_staff','mysticartifacts:death_eye','mysticartifacts:sword_swarm_charm'
     ,'alexsmobs:void_worm_eye','rainbow:ice_tea','minecraft:firework_rocket','caverns_and_chasms:tinplate','caverns_and_chasms:saddled_egg','species:wicked_swapper',
     'oreganized:gargoyle','species:kinetic_core','windswept:dream_catcher','mysticartifacts:witch_pot','species:smoke_bomb','mysticartifacts:trail_sight'])
+    // 钓鱼饰品：A/B/C 新护符 + D 类 Tide 原生信息工具（月相历/天气收音机/深度计等）。
+    event.add("curios:charm", [
+        'rainbow:cork_charm',
+        'rainbow:trap_charm',
+        'rainbow:treasure_charm',
+        'rainbow:golden_hook_charm',
+        'rainbow:angler_medal',
+        'rainbow:patience_charm',
+        'rainbow:precision_charm',
+        'rainbow:combo_charm',
+        'rainbow:legendary_hunter_charm',
+        'rainbow:chest_magnet_charm',
+        'rainbow:sonar_charm',
+        'rainbow:tide_heart',
+        'rainbow:lunar_pendant',
+        'rainbow:magma_pendant',
+        'rainbow:abyss_compass',
+        'rainbow:storm_bell',
+        'rainbow:bait_pouch',
+        'rainbow:journal_scholar',
+        'rainbow:release_charm',
+        'tide:pocket_watch',
+        'tide:lunar_calendar',
+        'tide:depth_meter',
+        'tide:climate_gauge',
+        'tide:weather_radio',
+        'tide:fish_finder'
+    ])
     //event.add('rainbow:venison',['youkaisfeasts:raw_venison','environmental:venison'])
     //event.add('offhandattack:is_duel',['#forge:tools/knives'])
     //event.add('offhandattack:is_hands',['rainbow:baseball_bat','savage_and_ravage:cleaver_of_beheading', 'rainbow:baseball_power'])

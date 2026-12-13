@@ -173,4 +173,9 @@ function handleAttackCurios(event, entity, target, context) {
         }
     }
 
+    // 霜冻饰品：霜咬指环在 AttackEntityEvent 阶段先叠冻，随后由 handleFreezeEffects 结算。
+    if (global.frostCurioAttack) {
+        global.frostCurioAttack(context, entity, target);
+    }
+
 }

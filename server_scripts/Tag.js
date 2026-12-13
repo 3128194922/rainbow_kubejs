@@ -72,6 +72,13 @@ ServerEvents.tags("item", event => {
     /* 已停用：'rainbow:sculk_affinity', */'mysticartifacts:lightning_bottle','rainbow:dead_river','windswept:dream_catcher','windswept:ice_lantern',/* 已停用：'rainbow:bottled_lightning', */'mysticartifacts:witch_pot','species:smoke_bomb','rainbow:hand_of_scratches','rainbow:arcane_codex',
     'rainbow:wind_eye_compass','rainbow:headwind_shield'])
 
+    // 霜冻饰品：除披风外全部走 curios:charm。
+    event.add('curios:charm', ['rainbow:frostbite_ring','rainbow:permafrost_crown','rainbow:snowstrider_charm',
+        'rainbow:glacial_lantern','rainbow:frostheart_amulet','rainbow:thermal_ward'])
+    event.add('curios:back', ['rainbow:frostweave_cloak'])
+    event.add('skillwheel:skills', ['rainbow:glacial_lantern'])
+    event.add('skillwheel:skills_ui', ['rainbow:glacial_lantern'])
+
     //技能饰品二级菜单
     event.add('skillwheel:submenu',['rainbow:lyre'])
 

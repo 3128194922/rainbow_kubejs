@@ -131,4 +131,9 @@ function onPlayerHurt(event, attacker, victim, source, range_damage, thrown_dama
             console.log("肩甲出错："+e)
         }
     }
+
+    // 霜纹披风：受击时对攻击者施加冻结积累。
+    if (global.frostCurioPlayerHurt) {
+        global.frostCurioPlayerHurt(event, attacker, victim, context);
+    }
 }

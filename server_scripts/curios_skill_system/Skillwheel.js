@@ -1317,6 +1317,96 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
     }
 });
 
+// --- 冰灯坠饰 ---
+// 主动技能：半径 6 格填满冻结阈值并立即结算，落脚点留下冰面；冷却 25 秒。
+const GLACIAL_LANTERN_RADIUS = 6;
+const GLACIAL_LANTERN_COOLDOWN_TICKS = SecoundToTick(25);
+
+registerSkillSound('rainbow:glacial_lantern', 'rainbow:voice.null');
+registerSkill('rainbow:glacial_lantern', (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {
+    if (player == null || player.level == null || player.level.isClientSide()) return;
+    if (!itemStack || itemStack.isEmpty()) return;
+    if (player.cooldowns.isOnCooldown('rainbow:glacial_lantern')) return;
+
+    try {
+        let radius = GLACIAL_LANTERN_RADIUS;
+        let radiusSquared = radius * radius;
+        let centerX = player.getX();
+        let centerY = player.getY();
+        let centerZ = player.getZ();
+        let area = player.getBoundingBox().inflate(radius);
+        let affectedCount = 0;
+        let playerId = player.getId();
+        let playerUuid = player.getUuid().toString();
+        let hasAmulet = hasCurios(player, 'rainbow:frostheart_amulet');
+
+        // Dyeing 区域缩放特效：更大的蓝白冰霜光环。
+        event.server.runCommandSilent(
+            `/dyeing area add scale glacial_lantern_freeze ${playerUuid} -6 0 -6 6 2 6 80DDF5FF 0.2 1.6 0.2 1.0 10 1 remove`
+        );
+
+        global.perfTime('skill-glacial_lantern-entityScan', () => {
+            player.level.getEntitiesWithin(area).forEach(entity => {
+                try {
+                    if (!entity || entity.getId() === playerId) return;
+
+                    let dx = entity.getX() - centerX;
+                    let dy = entity.getY() - centerY;
+                    let dz = entity.getZ() - centerZ;
+                    if (dx * dx + dy * dy + dz * dz > radiusSquared) return;
+
+                    if (entity.isPlayer()) {
+                        entity.setTicksFrozen(140);
+                        affectedCount++;
+                        return;
+                    }
+
+                    if (global.canFreezeEntity && !global.canFreezeEntity(entity)) return;
+                    if (global.freezeThreshold) {
+                        let threshold = global.freezeThreshold(entity);
+                        entity.setTicksFrozen(Math.max(entity.getTicksFrozen(), threshold));
+                    }
+                    let froze = global.tryTriggerFreeze ? global.tryTriggerFreeze(entity) : false;
+                    if (froze && hasAmulet) {
+                        let frostResistance = ForgeRegistries.MOB_EFFECTS.getValue(
+                            new ResourceLocation('windswept', 'frost_resistance')
+                        );
+                        if (frostResistance != null) {
+                            player.potionEffects.add(frostResistance, 100, 0, false, false);
+                        }
+                    }
+                    affectedCount++;
+                } catch (targetError) {
+                    console.log('[冰灯坠饰] 设置实体冻结时间失败: ' + targetError);
+                }
+            });
+        });
+
+        // 在落脚点铺一小片冰面，强化“冰灯”主题；只替换空气，不覆盖已有方块。
+        try {
+            let iceBlock = ForgeRegistries.BLOCKS.getValue(new ResourceLocation('windswept', 'ice_sheet'));
+            if (iceBlock != null) {
+                let base = player.getBlock().pos;
+                for (let ox = -1; ox <= 1; ox++) {
+                    for (let oz = -1; oz <= 1; oz++) {
+                        let pos = base.offset(ox, 0, oz);
+                        if (player.level.getBlockState(pos).isAir()) {
+                            player.level.setBlockAndUpdate(pos, iceBlock.defaultBlockState());
+                        }
+                    }
+                }
+            }
+        } catch (iceError) {
+            console.log('[冰灯坠饰] 铺设冰面失败: ' + iceError);
+        }
+
+        player.cooldowns.addCooldown('rainbow:glacial_lantern', GLACIAL_LANTERN_COOLDOWN_TICKS);
+        console.log('[冰灯坠饰] 释放完成，冻结实体数量: ' + affectedCount);
+    } catch (error) {
+        console.log('[冰灯坠饰] 主动技能执行失败: ' + error);
+    }
+});
+
 // 闪电瓶主动技能
 registerSkillSound('mysticartifacts:lightning_bottle', 'rainbow:voice.null');
 registerSkill('mysticartifacts:lightning_bottle', (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {

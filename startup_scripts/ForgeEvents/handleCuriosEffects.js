@@ -65,4 +65,9 @@ function handleCuriosEffects(event, attacker, victim, source, range_damage, thro
     /*if (victim.hasEffect("rainbow:tag") && range_damage.indexOf(source.getType().toString()) != -1) {
         event.setAmount(event.getAmount() * 2);
     }*/
+
+    // 霜冻饰品：霜咬指环对冻结目标的伤害加成、霜心护符冻结后的霜抗。
+    if (global.frostCurioHurt) {
+        global.frostCurioHurt(event, attacker, victim, context);
+    }
 }

@@ -247,6 +247,51 @@ ItemEvents.tooltip((event) => {
             text.add(2, Text.aqua("  释放时生成冰霜光环，冷却15秒"));
         }
     })
+    event.addAdvanced('rainbow:frostbite_ring', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 近战命中 +25 冻结积累"));
+        text.add(2, Text.aqua("▸ 对已冻结目标 +10% 伤害"));
+    })
+    event.addAdvanced('rainbow:permafrost_crown', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸ 每 2 秒冻结 3 格内敌人"));
+            text.add(2, Text.aqua("▸ 寒冷群系光环范围 +1"));
+            text.add(3, Text.aqua("▸ 佩戴时持续获得霜抗"));
+        }
+    })
+    event.addAdvanced('rainbow:frostweave_cloak', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸ 受击时攻击者 +40 冻结积累"));
+            text.add(2, Text.aqua("▸ 潜行时自身冻结积累减半"));
+        }
+    })
+    event.addAdvanced('rainbow:snowstrider_charm', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 雪地与冰面上获得雪靴加速"));
+        text.add(2, Text.aqua("▸ 不需要穿雪靴"));
+    })
+    event.addAdvanced('rainbow:glacial_lantern', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸主动：冻结半径 6 格内除自己外的所有实体"));
+            text.add(2, Text.aqua("▸ 落脚点留下冰面，冷却 25 秒"));
+        }
+    })
+    event.addAdvanced('rainbow:frostheart_amulet', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 霜冻饰品造成的冻结积累 +25%"));
+        text.add(2, Text.aqua("▸ 冻结目标后获得 5 秒霜抗"));
+    })
+    event.addAdvanced('rainbow:thermal_ward', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸ 自身冻结积累 -50%"));
+            text.add(2, Text.aqua("▸ 每 60 秒自动清除一次满层冻结"));
+        }
+    })
     event.addAdvanced('rainbow:cactus', (item, advanced, text) => {
         text.add(1, Text.aqua("每30s恢复1饥饿值"));
     })

@@ -146,7 +146,8 @@ global.frostCurioPlayerHurt = function (event, attacker, victim, context) {
         if (attacker == null || !attacker.isLiving() || !attacker.isAlive() || attacker.isPlayer()) return
 
         let hasAmulet = hasContextCurio(context, 'victim', victim, FROSTHEART_AMULET_ID)
-        if (global.frostCurioApplyBuildup(attacker, 40) > 0) {
+        let amount = global.frostCurioBuildupAmount(40, hasAmulet)
+        if (global.frostCurioApplyBuildup(attacker, amount) > 0) {
             global.frostCurioTryFreeze(victim, attacker, hasAmulet)
         }
     } catch (e) {

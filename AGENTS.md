@@ -137,3 +137,11 @@
    - 修复：`startup_scripts/damage_indicators/main.js` 去掉原先按 0.1 向上取整的写法，改为直接 `toFixed(1)` 保留一位小数。`LivingDamageEvent#getAmount()` 本身已是 float，JS 再转 float 没有必要。
    - 二次问题：最初曾尝试 `new java.lang.Float(value)` 转 float，KubeJS6 在事件回调中报 `Line 167: 'java()' is no longer supported!`，导致伤害粒子完全不显示。现已删除该写法。
    - 验证：已通过 `tests/damage_indicators.test.cjs` 的新增回归测试（输入 `7.04` 期望 `7.0`）、`node --check` 和 `git diff --check`；尚未进入游戏使用假人复测。
+
+# 启动脚本顶层声明避坑记录
+
+1. **startup_scripts 顶层 const 重名**
+   - 表现：`TypeError: redeclaration of const MELEE_DAMAGE_TYPES`。
+   - 原因：KubeJS 的 `startup_scripts` 在同一 Rhino 作用域执行，不同文件的顶层 `const` 共享命名空间；`startup_scripts/damage_indicators/main.js` 已有同名常量。
+   - 修复：新功能常量加模块前缀，例如 `WEAPON_IFRAME_MELEE_TYPES`；或放进 `global`/函数局部，避免与既有脚本重名。
+   - 验证：`node --check` 与 `tests/weapon_iframe.test.cjs` 7/7 通过；游戏内尚未复测。

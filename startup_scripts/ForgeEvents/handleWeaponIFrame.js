@@ -10,7 +10,7 @@
 const WEAPON_TAG_ID = 'rainbow:weapons';
 const NON_WEAPON_IFRAME_TICKS = 20;
 // KubeJS 的 source.getType() 映射到伤害类型 message_id；只接受近战类型。
-const MELEE_DAMAGE_TYPES = {
+const WEAPON_IFRAME_MELEE_TYPES = {
     'player_attack': true,
     'playerAttack': true,
     'player': true,
@@ -24,7 +24,7 @@ const MELEE_DAMAGE_TYPES = {
  * @returns {boolean}
  */
 function isMeleeDamageType(damageType) {
-    return damageType != null && MELEE_DAMAGE_TYPES[String(damageType)] === true;
+    return damageType != null && WEAPON_IFRAME_MELEE_TYPES[String(damageType)] === true;
 }
 
 /**

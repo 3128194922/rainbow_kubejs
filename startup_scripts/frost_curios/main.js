@@ -175,7 +175,7 @@ function frostCurioCrownTick(slotContext, stack) {
         }
 
         let hasAmulet = hasCurios(player, FROSTHEART_AMULET_ID)
-        let amount = global.frostCurioBuildupAmount(25, hasAmulet)
+        let amount = global.frostCurioBuildupAmount(60, hasAmulet)
         let radiusSquared = radius * radius
         let playerUuid = player.getUuid().toString()
 

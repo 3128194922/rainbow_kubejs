@@ -32,6 +32,18 @@ if ($frost -notmatch 'frostCurioCrownTick' -or $frost -notmatch 'frostCurioCloak
 if ($frost -notmatch '\.curioTick\(frostCurioCrownTick\)') {
     throw 'permafrost crown is not driven by curioTick'
 }
+$ringStart = $frost.IndexOf('event.create(FROSTBITE_RING_ID)')
+$crownStart = $frost.IndexOf('event.create(PERMAFROST_CROWN_ID)')
+$cloakStart = $frost.IndexOf('event.create(FROSTWEAVE_CLOAK_ID)')
+if ($ringStart -lt 0 -or $crownStart -le $ringStart -or $cloakStart -le $crownStart) {
+    throw 'frost curio registration order changed; cannot verify curioTick binding'
+}
+$ringBlock = $frost.Substring($ringStart, $crownStart - $ringStart)
+$crownBlock = $frost.Substring($crownStart, $cloakStart - $crownStart)
+if ($ringBlock -match 'curioTick') { throw 'frostbite ring must not own the crown curioTick' }
+if ($crownBlock -notmatch '\.curioTick\(frostCurioCrownTick\)') {
+    throw 'permafrost crown block is missing curioTick(frostCurioCrownTick)'
+}
 if ($frost -notmatch 'getBoundingBox\(\)\.inflate\(' -or $frost -notmatch 'getEntitiesWithin') {
     throw 'permafrost crown AABB scan is missing'
 }

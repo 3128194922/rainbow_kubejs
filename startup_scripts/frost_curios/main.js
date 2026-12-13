@@ -16,7 +16,7 @@ const THERMAL_WARD_ID = 'rainbow:thermal_ward'
 const SNOWSTRIDER_SPEED_UUID = UUID.fromString('7f0c5a1e-3b7e-4a5c-9d2b-6e8f1a2b3c4d')
 const FROSTWEAVE_LAST_TICKS_TAG = 'FrostweaveLastTicks'
 const THERMAL_WARD_LAST_TICKS_TAG = 'ThermalWardLastTicks'
-const FROST_CURIO_DEBUG = true
+const FROST_CURIO_DEBUG = false
 const FrostMineTeamUtil = Java.tryLoadClass('com.xiaohunao.mine_team.common.util.TeamUtil')
 
 function frostCurioCanEquip(slotContext, stack) {
@@ -380,7 +380,6 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
                 .canEquip(frostCurioCanEquip)
-                .curioTick(frostCurioCrownTick)
         )
 
     event.create(PERMAFROST_CROWN_ID)
@@ -392,6 +391,7 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
                 .canEquip(frostCurioCanEquip)
+                .curioTick(frostCurioCrownTick)
         )
 
     event.create(FROSTWEAVE_CLOAK_ID)

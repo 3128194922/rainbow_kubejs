@@ -822,9 +822,6 @@ ItemEvents.tooltip((event) => {
             text.add(5, Text.aqua("冷却 20 秒"));
         }
     })
-    event.addAdvanced('rainbow:tyrfing', (item, advanced, text) => {
-        text.add(Text.aqua("主手持有：+50 盔甲穿透"));
-    })
     event.addAdvanced('rainbow:hand_of_scratches', (item, advanced, text) => {
         text.add(Text.aqua("攻击额外触发最大生命值5%伤害，冷却5s"))
     })

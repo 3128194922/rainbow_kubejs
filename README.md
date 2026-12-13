@@ -122,8 +122,6 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | ~~`rainbow:biome_of_sword`~~ | 剑 | 群系之刃，右键收集当前群系力量，已收集群系越多越强（**注册已注释**） | 注册：[startup_scripts/Registry/Registry_item.js#L121](startup_scripts/Registry/Registry_item.js#L121) |
 | `rainbow:han_sword` | 剑 | 汉剑，完全由 KubeJS 注册，保留铁剑攻击属性与 Geo 外观，无限耐久；近战命中当前生命低于最大生命 25% 的存活实体时直接斩杀，并触发文字和音效 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，斩杀：[startup_scripts/ForgeEvents/handleWeaponEffects.js](startup_scripts/ForgeEvents/handleWeaponEffects.js)、[startup_scripts/ForgeEvents/main.js](startup_scripts/ForgeEvents/main.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js)，资源：[assets/rainbow/](assets/rainbow/) |
 | `rainbow:duel` | 剑 | 决斗细剑（Blockbench 元素模型），主手 `attributeslib:dodge_chance` +20%；按目标 UUID 记录连击，连续攻击同一生物伤害 ×1.5；被动闪避恢复 4 点生命值，极限闪避获得力量 I 3 秒 | 注册：[startup_scripts/Registry/Registry_item.js#L128](startup_scripts/Registry/Registry_item.js)，连击增伤：[startup_scripts/ForgeEvents/handleWeaponEffects.js](startup_scripts/ForgeEvents/handleWeaponEffects.js)、[startup_scripts/rainbow/duel/main.js](startup_scripts/rainbow/duel/main.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
-| `rainbow:tyrfing` | 剑 | 提尔锋，主手持有时获得 +50 盔甲穿透 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，属性：[startup_scripts/ForgeEvents/handleItemAttributeModifier.js](startup_scripts/ForgeEvents/handleItemAttributeModifier.js) |
-| `rainbow:heavy_axe` | 斧 | 重锤（Blockbench 元素模型），根据下落加速度造成伤害：伤害加成 = 下落距离×0.5 + 动能伤害属性×2，命中后清零下落距离。配方：`species:kinetic_core` + 烈焰棒 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，增伤：[startup_scripts/ForgeEvents/handleWeaponEffects.js](startup_scripts/ForgeEvents/handleWeaponEffects.js)，配方：[server_scripts/Recipes.js#L203-L206](server_scripts/Recipes.js#L203-L206) |
 | ~~`rainbow:eldritch_pan`~~ | 锅(头部) | 饕餮之锅，**已迁移至 MysticArtifacts（`mysticartifacts:eldritch_pan`）**；旧 KubeJS 注册、右键、属性、tooltip 与 Curios 渲染均已注释，模型/贴图已移入 mod。原效果：攻速极慢但伤害高，右键收集副手食物记录食用种类 | [MyMods/MysticArtifacts](../../../MyMods/MysticArtifacts) |
 | ~~`rainbow:power_sword`~~ | 剑 | 先驱者动力剑（**整项代码已注释停用，资源保留**；原效果为 GeckoLib `anim_sword` 渲染 + 三段动画，右键开启 10 秒分解立场，攻击消耗持续时间，收场 40 秒冷却） | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/power_sword/main.js](server_scripts/power_sword/main.js) |
 | ~~`rainbow:terasword`~~ | 剑 | 泰拉刃，消耗能量发射 TNT 弹射物（**注册已注释**，ItemProperties 模型与攻击逻辑残留，无效引用） | 注册：[startup_scripts/Registry/Registry_item.js#L192](startup_scripts/Registry/Registry_item.js#L192) |
@@ -1250,7 +1248,6 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 | `rainbow:docker_ender` | 木板 + 末影箱 | L73-L76 |
 | `rainbow:frostium_pickaxe` | 3x 始冰碎片 + 2x 木棍 | L258-L261 |
 | `rainbow:amber_bee` | 琥珀好奇心 + 玻璃瓶 | L279 |
-| `rainbow:heavy_axe` | 动能核心 + 烈焰棒 | L203-L206 |
 | `rainbow:controller` | 创造发射器 + 铁锭 + 铁按钮 | L212-L215 |
 | `rainbow:oceantooth_necklace` | 海带 + 鲨鱼牙齿 | L105-L108 |
 | `mysticartifacts:ender_kunai` | 虚空钢锭 + 紫水晶碎片 + 末影珍珠 | L197-L200 |

@@ -174,13 +174,6 @@ StartupEvents.registry("item", event => {
         .tooltip("左键：脱下实体装备")
         .tag("curios:charm")
 
-    // 提尔锋：对有护甲敌人造成额外伤害
-    event.create("rainbow:tyrfing", "sword").unstackable().attackDamageBonus(3.0).attackDamageBaseline(0.0).maxDamage(511)
-
-    // 重锤：根据下落速度造成伤害
-    event.create("rainbow:heavy_axe", "axe").unstackable().attackDamageBonus(3.0).attackDamageBaseline(0.0).maxDamage(501)
-        .tooltip("§6根据你的下落加速度造成伤害")
-
     // 饕餮之锅已迁移至 MysticArtifacts（mysticartifacts:eldritch_pan）；旧注册保留供对照。
     /*
     event.create("rainbow:eldritch_pan", "sword")

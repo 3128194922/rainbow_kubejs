@@ -228,7 +228,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.ItemAttributeModifierEvent', (even
     let slotType = event.getSlotType();
 
     try {
-        // 无 NBT 的普通物品也需要进入处理器，以便读取提尔锋的主手属性。
+        // 空物品直接跳过。
         if (!item) return;
 
         handleItemAttributeModifier(event);

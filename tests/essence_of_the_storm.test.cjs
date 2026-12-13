@@ -107,7 +107,7 @@ test('视角与风向夹角 ≤45° 判定为顺风，超过 45° 或逆风不�
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(0), makeWind(0, 0)), false);
 });
 
-test('顺风时通过 Curios 属性附加移速 +10% 与弹射物速度 +10%', () => {
+test('顺风时通过 Curios 属性附加移速 +50% 与弹射物速度 +50%', () => {
   const wind = makeWind(0.5, 0);
   const { captured } = loadScript(wind);
   const player = makePlayer(0);
@@ -122,8 +122,8 @@ test('顺风时通过 Curios 属性附加移速 +10% 与弹射物速度 +10%', (
   });
 
   assert.deepEqual(modifiers, [
-    ['minecraft:generic.movement_speed', 'essence_of_the_storm_speed', 0.1, 'multiply_total'],
-    ['attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', 0.1, 'multiply_total'],
+    ['minecraft:generic.movement_speed', 'essence_of_the_storm_speed', 0.5, 'multiply_total'],
+    ['attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', 0.5, 'multiply_total'],
   ]);
 });
 

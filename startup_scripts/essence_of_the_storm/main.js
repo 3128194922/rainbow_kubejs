@@ -2,7 +2,7 @@
 // ==========================================
 // 🌪️ 风暴精华（cataclysm:essence_of_the_storm）
 // 头部 Curios 饰品：玩家视角与 Living Wind 当前风向夹角 ≤45° 时，
-// 通过 Curios 附加移动速度 +10%、attributeslib:arrow_velocity +10%。
+// 通过 Curios 附加移动速度 +50%、attributeslib:arrow_velocity +50%。
 // 属性由 modifyAttribute 动态计算；curioTick 每 5 tick 翻转 update 触发 Curios 重算。
 // ==========================================
 
@@ -12,6 +12,7 @@ const ESSENCE_OF_THE_STORM_ALIGN_COS = 0.7071067811865476
 const ESSENCE_OF_THE_STORM_MIN_WIND = 0.01
 const ESSENCE_OF_THE_STORM_ATTR_INTERVAL = 5
 const ESSENCE_OF_THE_STORM_ACTIVE_KEY = 'EssenceStormBuffActive'
+const ESSENCE_OF_THE_STORM_BONUS = 0.5
 
 // 读取玩家所在位置的风快照；客户端/无 Living Wind 时返回 null
 function essenceOfTheStormGetWind(player) {
@@ -66,8 +67,8 @@ function essenceOfTheStormModifyAttributes(event) {
         let wind = essenceOfTheStormGetWind(player)
         if (!essenceOfTheStormIsAligned(player, wind)) return
 
-        event.modify('minecraft:generic.movement_speed', 'essence_of_the_storm_speed', 0.1, 'multiply_total')
-        event.modify('attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', 0.1, 'multiply_total')
+        event.modify('minecraft:generic.movement_speed', 'essence_of_the_storm_speed', ESSENCE_OF_THE_STORM_BONUS, 'multiply_total')
+        event.modify('attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', ESSENCE_OF_THE_STORM_BONUS, 'multiply_total')
     } catch (e) {
         console.log('[风暴精华] 附加属性失败: ' + e)
     }
@@ -93,7 +94,7 @@ function essenceOfTheStormTick(slotContext, stack) {
             stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
             stack.nbt.putBoolean('update', !stack.nbt.getBoolean('update'))
             if (active) {
-                player.tell('§e[风暴精华] 顺风加成生效：移动速度 +10%，弹射物速度 +10%')
+                player.tell('§e[风暴精华] 顺风加成生效：移动速度 +50%，弹射物速度 +50%')
             }
         }
     } catch (e) {

@@ -28,10 +28,18 @@ registerSkill(ESSENCE_OF_THE_STORM_SKILL_ID, (event, player, itemStack, isSubmen
         // Living Wind 的 direction 与玩家 yaw 同为 0=+Z、90=-X，可直接使用
         // KubeJS 的 Level 包装没有 getGameTime，统一用 getTime()
         windData.commandPushDirection(player.yaw, level.getTime())
-        // 立即刷新 effectiveDirection 并同步给客户端
-        windData.tick(level)
-        if (LivingWindNetworking != null) {
-            LivingWindNetworking.sendToLevel(level, LivingWindApi.get(level))
+        // 立即刷新 effectiveDirection 并同步给客户端；失败不影响已写入的风向
+        try {
+            windData.tick(level)
+        } catch (refreshError) {
+            console.log('[风暴精华] 刷新风向失败: ' + refreshError)
+        }
+        try {
+            if (LivingWindNetworking != null) {
+                LivingWindNetworking.sendToLevel(level, LivingWindApi.get(level))
+            }
+        } catch (syncError) {
+            console.log('[风暴精华] 同步风向失败: ' + syncError)
         }
 
         player.cooldowns.addCooldown(ESSENCE_OF_THE_STORM_SKILL_ID, ESSENCE_OF_THE_STORM_SKILL_COOLDOWN)

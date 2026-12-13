@@ -270,7 +270,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1);
             text.add(1, Text.aqua("▸ 佩戴于背部，展开一对风翼"));
-            text.add(2, Text.aqua("▸ 翻滚方向与风向同向 45° 内时："));
+            text.add(2, Text.aqua("▸ 翻滚方向与风向相反 45° 内时（背风）："));
             text.add(3, Text.aqua("  本次翻滚不消耗充能"));
             text.add(4, Text.darkGray("御风而行，背风者不倦"));
         }

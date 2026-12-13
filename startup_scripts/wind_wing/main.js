@@ -1,7 +1,7 @@
 // priority: 900
 // ==========================================
 // 风之翼（rainbow:wind_wing）
-// 背部 Curios 饰品：翻滚方向与 Living Wind 风向同向 45° 内时，
+// 背部 Curios 饰品：翻滚方向与 Living Wind 风向相反 45° 内时（风向吹在背后），
 // 本次翻滚不消耗。CombatRoll 的剩余次数/充能由客户端 RollManager 独占，
 // 服务端在 CombatRollEvent 后用客户端上报的真实方向判定背风，回补饥饿并
 // 发送 ack；客户端收到 ack 后回补一次充能。
@@ -37,7 +37,8 @@ function windWingPlayerKey(player) {
     try { return player.getUuid().toString() } catch (e) { return String(player) }
 }
 
-// 翻滚方向是否与风向同向（背风）；反向 45° 内不算背风。
+// 翻滚方向是否背风：风向矢量指向风吹去的方向，玩家朝风向反方向翻滚时风在背后。
+// 因此点积 <= -cos(45°) 才算背风；同向、侧风都不算。
 function windWingIsDownwind(direction, wind) {
     try {
         if (direction == null || wind == null) return false
@@ -50,7 +51,7 @@ function windWingIsDownwind(direction, wind) {
         if (directionLength < 1.0e-4 || windLength < 1.0e-4) return false
 
         let dot = (direction.x * windX + direction.z * windZ) / (directionLength * windLength)
-        return dot >= WIND_WING_ALIGN_COS
+        return dot <= -WIND_WING_ALIGN_COS
     } catch (e) {
         console.log('[风之翼] 风向判定失败: ' + e)
         return false

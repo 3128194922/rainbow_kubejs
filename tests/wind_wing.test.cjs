@@ -129,21 +129,21 @@ test('风之翼注册到 back 槽位并监听 CombatRollEvent', () => {
   assert.equal(typeof captured.channels[DIRECTION_CHANNEL], 'function');
 });
 
-test('翻滚方向与风向同向 45° 内判定为背风', () => {
+test('翻滚方向与风向相反 45° 内判定为背风', () => {
   const { context } = loadScript();
   const north = makeWind(0.5, 0);
 
-  assert.equal(context.windWingIsDownwind({ x: 0, z: 1 }, north), true);
-  assert.equal(context.windWingIsDownwind({ x: 0.7, z: 0.7 }, north), true);
-  assert.equal(context.windWingIsDownwind({ x: 0.8, z: 0.6 }, north), false);
+  assert.equal(context.windWingIsDownwind({ x: 0, z: -1 }, north), true);
+  assert.equal(context.windWingIsDownwind({ x: -0.7, z: -0.7 }, north), true);
+  assert.equal(context.windWingIsDownwind({ x: 0.8, z: -0.6 }, north), false);
   assert.equal(context.windWingIsDownwind({ x: 1, z: 0 }, north), false);
-  assert.equal(context.windWingIsDownwind({ x: 0, z: -1 }, north), false);
+  assert.equal(context.windWingIsDownwind({ x: 0, z: 1 }, north), false);
 });
 
 test('无风或风向强度低于阈值时不触发', () => {
   const { context } = loadScript();
-  assert.equal(context.windWingIsDownwind({ x: 0, z: 1 }, makeWind(0, 0)), false);
-  assert.equal(context.windWingIsDownwind({ x: 0, z: 1 }, makeWind(0.005, 0)), false);
+  assert.equal(context.windWingIsDownwind({ x: 0, z: -1 }, makeWind(0, 0)), false);
+  assert.equal(context.windWingIsDownwind({ x: 0, z: -1 }, makeWind(0.005, 0)), false);
 });
 
 test('翻滚事件后收到背风方向包，回补饥饿并回发带序号的 ack', () => {
@@ -152,7 +152,7 @@ test('翻滚事件后收到背风方向包，回补饥饿并回发带序号的 a
   player._food.exhaustion = 0.1;
 
   captured.rollEvent({ getPlayer: () => player });
-  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, 1, 7));
+  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, -1, 7));
 
   assert.ok(Math.abs(player._food.exhaustion) < 1e-9);
   assert.equal(player._sent.length, 1);
@@ -165,7 +165,7 @@ test('方向包先到、事件后到时仍按本轮翻滚回补', () => {
   const player = makePlayer({ uuid: 'player-2' });
   player._food.exhaustion = 0.1;
 
-  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, 1, 3));
+  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, -1, 3));
   assert.ok(Math.abs(player._food.exhaustion - 0.1) < 1e-9);
   assert.equal(player._sent.length, 0);
 
@@ -180,7 +180,7 @@ test('非背风、未佩戴或重复方向包不会重复回补', () => {
   const player = makePlayer();
   player._food.exhaustion = 0.1;
   captured.rollEvent({ getPlayer: () => player });
-  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, 1));
+  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, -1));
   assert.ok(Math.abs(player._food.exhaustion - 0.1) < 1e-9);
   assert.equal(player._sent.length, 0);
 
@@ -188,7 +188,7 @@ test('非背风、未佩戴或重复方向包不会重复回补', () => {
   const other = makePlayer();
   other._food.exhaustion = 0.1;
   withoutWing.captured.rollEvent({ getPlayer: () => other });
-  withoutWing.captured.channels[DIRECTION_CHANNEL](directionEvent(other, 0, 1));
+  withoutWing.captured.channels[DIRECTION_CHANNEL](directionEvent(other, 0, -1));
   assert.ok(Math.abs(other._food.exhaustion - 0.1) < 1e-9);
   assert.equal(other._sent.length, 0);
 
@@ -196,8 +196,8 @@ test('非背风、未佩戴或重复方向包不会重复回补', () => {
   const third = makePlayer({ uuid: 'player-3' });
   third._food.exhaustion = 0.1;
   repeated.captured.rollEvent({ getPlayer: () => third });
-  repeated.captured.channels[DIRECTION_CHANNEL](directionEvent(third, 0, 1, 1));
-  repeated.captured.channels[DIRECTION_CHANNEL](directionEvent(third, 0, 1, 2));
+  repeated.captured.channels[DIRECTION_CHANNEL](directionEvent(third, 0, -1, 1));
+  repeated.captured.channels[DIRECTION_CHANNEL](directionEvent(third, 0, -1, 2));
   assert.ok(Math.abs(third._food.exhaustion) < 1e-9);
   assert.equal(third._sent.length, 1);
 });
@@ -209,7 +209,7 @@ test('方向包与事件跨 tick 超过窗口时不再回补', () => {
 
   captured.rollEvent({ getPlayer: () => player });
   player.level.getTime = () => 121;
-  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, 1));
+  captured.channels[DIRECTION_CHANNEL](directionEvent(player, 0, -1));
 
   assert.ok(Math.abs(player._food.exhaustion - 0.1) < 1e-9);
   assert.equal(player._sent.length, 0);

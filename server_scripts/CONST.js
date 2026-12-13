@@ -76,7 +76,7 @@ const Projectile = Java.loadClass('net.minecraft.world.entity.projectile.Project
 
 // 第一阶段规范整理：服务端所有 Java 类统一在本文件加载，并使用无 $ 前缀变量。
 const SwordItem = Java.loadClass('net.minecraft.world.item.SwordItem')
-// 武器标签：近战武器同时覆盖斧、三叉戟，远程武器覆盖弓/弩等 ProjectileWeaponItem。
+// 武器标签：近战武器覆盖剑/斧/三叉戟；弓/弩等 ProjectileWeaponItem 明确排除。
 const AxeItem = Java.loadClass('net.minecraft.world.item.AxeItem')
 const TridentItem = Java.loadClass('net.minecraft.world.item.TridentItem')
 const ProjectileWeaponItem = Java.loadClass('net.minecraft.world.item.ProjectileWeaponItem')
@@ -179,6 +179,51 @@ global.weaponlist = []; //武器列表初始化（供 rainbow:weapons 标签使�
 // 食物稳定下标表：保留原数组供随机选择，同时支持常数时间反查。
 global.foodlistIndex = {};
 
+// 远程武器排除表：弓弩/枪械/投掷武器不进入武器标签，也不触发近战无敌帧惩罚。
+// 原版弓弩可由 ProjectileWeaponItem 识别，这里补充模组枪械与特殊远程物品。
+const RANGED_WEAPON_IDS = {
+    'minecraft:bow': true,
+    'minecraft:crossbow': true,
+    'tkgun:portable_launcher': true,
+    'tkgun:auto_portable_launcher': true,
+    'tkgun:bowgun': true,
+    'tkgun:abyssal_ancient_cannon': true,
+    'tkgun:veritas_et_justitia': true,
+    'irons_artifice:flintlock': true,
+    'irons_artifice:musket': true,
+    'irons_artifice:blunderbuss': true,
+    'irons_artifice:blackpowder_revolver': true,
+    'irons_artifice:six_shooter': true,
+    'irons_artifice:arquebus': true,
+    'irons_artifice:clockwork_rifle': true,
+    'netherexp:shotgun_fist': true,
+    'netherexp:pump_charge_shotgun': true,
+    'netherexp:jackhammer_fist': true,
+    'cataclysm:cursed_bow': true,
+    'cataclysm:wither_assault_shoulder_weapon': true,
+    'cataclysm:void_assault_shoulder_weapon': true,
+    'cataclysm:laser_gatling': true,
+    'cataclysm:astrape': true,
+    'cataclysm:ceraunus': true,
+    'cataclysm:wrath_of_the_desert': true,
+    'quark:pickarang': true,
+    'quark:flamerang': true,
+    'royalvariations:royal_bow': true,
+    'royalvariations:royal_staff': true,
+    'tide:starlight_bow': true,
+    'alexsmobsdelight:banana_bow': true,
+    'mutantmore:adaptive_crossbow': true,
+    'scepterofdominion:dominion_scepter': true,
+    'scepterofdominion:scepter_of_dominion': true
+};
+
+function isRangedWeaponId(itemId) {
+    return RANGED_WEAPON_IDS[String(itemId)] === true;
+}
+
+// 允许 startup_scripts 的近战判定复用同一份远程武器名单。
+global.isRangedWeaponId = isRangedWeaponId;
+
 /**
  * 计算物品在主手时的攻击力：玩家基础攻击力 1 + 物品主手攻击力修饰符。
  * 仅用于武器识别；攻击力修饰符多数为 ADDITION，按数值累加即可满足阈值判断。
@@ -206,16 +251,18 @@ function getItemAttackDamage(itemStack) {
 
 /**
  * 判断物品是否属于武器：
- * 1. 剑/斧/三叉戟/弓弩类直接判定；
- * 2. 其他自定义武器按主手攻击力 > 1 识别；
- * 3. 镐/锹/锄不因攻击力被误判为武器。
+ * 1. 剑/斧/三叉戟等近战类直接判定；
+ * 2. 弓弩/枪械/投掷武器明确排除；
+ * 3. 其他自定义近战武器按主手攻击力 > 1 识别；
+ * 4. 镐/锹/锄不因攻击力被误判为武器。
  */
 function isWeaponItem(item, itemStack) {
     if (item == null) return false;
     if (item instanceof SwordItem) return true;
     if (item instanceof AxeItem) return true;
     if (item instanceof TridentItem) return true;
-    if (item instanceof ProjectileWeaponItem) return true;
+    if (item instanceof ProjectileWeaponItem) return false;
+    if (isRangedWeaponId(itemStack.getId())) return false;
     if (item instanceof PickaxeItem || item instanceof ShovelItem || item instanceof HoeItem) return false;
     return getItemAttackDamage(itemStack) > 1.0;
 }

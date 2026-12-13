@@ -12,16 +12,19 @@ function harness() {
   const ctx = vm.createContext({
     console,
     global: {},
-    DamageTypeTags: { IS_PROJECTILE: 'projectile' }
+    DamageTypeTags: { IS_PROJECTILE: 'projectile' },
+    ProjectileWeaponItem: class ProjectileWeaponItem { }
   });
   vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), ctx, { filename: 'handleWeaponIFrame.js' });
   return ctx;
 }
 
-function stack(hasWeaponTag) {
+function stack(hasWeaponTag, tags = []) {
   return {
+    getId: () => 'test:item',
+    item: null,
     isEmpty: () => false,
-    hasTag: tag => tag === 'rainbow:weapons' && hasWeaponTag
+    hasTag: tag => (tag === 'rainbow:weapons' && hasWeaponTag) || tags.indexOf(tag) >= 0
   };
 }
 
@@ -39,6 +42,7 @@ function makeContext(options = {}) {
     source,
     victim: { invulnerableTime: options.invulnerableTime || 12 },
     attackerIsPlayer: options.attackerIsPlayer !== false,
+    damageType: options.damageType === undefined ? 'player_attack' : options.damageType,
     isRangeDamage: false,
     isThrownDamage: false,
     isMagicDamage: false,
@@ -88,4 +92,25 @@ test('弹射物和非玩家攻击不触发', () => {
   const noDirect = makeContext({ mainHand: stack(false), directPlayer: false });
   ctx.handleNonWeaponMeleeIFrame({}, noDirect);
   assert.equal(noDirect.victim.invulnerableTime, 12);
+});
+
+test('远程伤害类型不触发，即使直接实体是玩家', () => {
+  const ctx = harness();
+  const arrow = makeContext({ mainHand: stack(false), damageType: 'arrow' });
+  ctx.handleNonWeaponMeleeIFrame({}, arrow);
+  assert.equal(arrow.victim.invulnerableTime, 12);
+
+  const gun = makeContext({ mainHand: stack(false), damageType: 'tkgun:bolt' });
+  ctx.handleNonWeaponMeleeIFrame({}, gun);
+  assert.equal(gun.victim.invulnerableTime, 12);
+});
+
+test('手持枪械等远程武器不触发近战惩罚', () => {
+  const ctx = harness();
+  const context = makeContext({
+    mainHand: stack(false, ['irons_artifice:guns']),
+    damageType: 'player_attack'
+  });
+  ctx.handleNonWeaponMeleeIFrame({}, context);
+  assert.equal(context.victim.invulnerableTime, 12);
 });

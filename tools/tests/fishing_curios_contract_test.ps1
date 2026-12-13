@@ -7,6 +7,7 @@ $server = Get-Content -Raw (Join-Path $root 'server_scripts/fishing_curios/main.
 $recipes = Get-Content -Raw (Join-Path $root 'server_scripts/fishing_curios/recipes.js')
 $tags = Get-Content -Raw (Join-Path $root 'server_scripts/Tag.js')
 $tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/tooltips.js')
+$clientState = Get-Content -Raw (Join-Path $root 'client_scripts/fishing_curios/main.js')
 
 $items = @(
     'rainbow:cork_charm',
@@ -46,6 +47,14 @@ foreach ($attribute in @(
 )) {
     if ($startup -notmatch [regex]::Escape($attribute)) { throw "missing Stardew attribute: $attribute" }
 }
+
+if ($tooltip -notmatch 'FISHING_ATTRIBUTE_TOOLTIPS') { throw 'attribute tooltip value block is missing' }
+if ($tooltip -notmatch '当前总值') { throw 'attribute tooltip does not show current value' }
+if ($tooltip -notmatch 'FISHING_INFO_TOOL_TOOLTIPS') { throw 'Tide informational tool tooltips are missing' }
+if ($tooltip -notmatch 'global\.fishingCuriosClientState') { throw 'tooltip does not read live state' }
+if ($clientState -notmatch 'fishing_curios_state') { throw 'client state channel is missing' }
+if ($server -notmatch 'FISHING_CURIOS_SYNC_CHANNEL') { throw 'server does not sync tooltip state' }
+if ($server -notmatch 'fishingCuriosSyncState') { throw 'server sync function is missing' }
 
 foreach ($event in @(
     'net.minecraftforge.event.entity.player.ItemFishedEvent',

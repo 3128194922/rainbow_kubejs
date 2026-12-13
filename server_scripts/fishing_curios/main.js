@@ -12,6 +12,7 @@ const FISHING_CURIOS_KNOWN_KEY = 'FishingCuriosKnownFish'
 const FISHING_CURIOS_PRECISION_KEY = 'FishingCuriosPrecision'
 const FISHING_CURIOS_LEGENDARY_KEY = 'FishingCuriosLegendary'
 const FISHING_CURIOS_LAST_CATCH_KEY = 'FishingCuriosLastCatchTick'
+const FISHING_CURIOS_SYNC_CHANNEL = 'fishing_curios_state'
 const FISHING_CURIOS_LEGENDARY_TAG = TagKey.create(
     Registries.ITEM,
     new ResourceLocation('stardew_fishing', 'legendary_fish')
@@ -34,6 +35,15 @@ const FISHING_CURIOS_LEGENDARY_IDS = [
     'stardew_fishing:blazing_oarfish',
     'stardew_fishing:crystalline_snakehead',
     'stardew_fishing:demon_gar'
+]
+// 只有这些饰品需要显示计数；每 10 秒检查一次，避免 tooltip 在 /reload 后长期停在 0。
+const FISHING_CURIOS_STATEFUL_IDS = [
+    'rainbow:precision_charm',
+    'rainbow:combo_charm',
+    'rainbow:chest_magnet_charm',
+    'rainbow:tide_heart',
+    'rainbow:bait_pouch',
+    'rainbow:journal_scholar'
 ]
 
 function fishingCuriosIsServer(player) {
@@ -147,6 +157,32 @@ function fishingCuriosGiveBait(player) {
     player.tell(Text.green('[钓鱼饰品] 鱼饵袋返还了 1 个 ' + baitId))
 }
 
+// 把玩家级计数同步给客户端，tooltip 才能显示“当前层数/进度”而不是只有静态说明。
+function fishingCuriosSyncState(player) {
+    if (player == null) return
+    try {
+        let data = player.persistentData
+        let knownText = data.getString(FISHING_CURIOS_KNOWN_KEY)
+        let knownCount = 0
+        if (knownText.length > 0) {
+            let knownList = knownText.split(',')
+            for (let i = 0; i < knownList.length; i++) {
+                if (knownList[i].length > 0) knownCount++
+            }
+        }
+        player.sendData(FISHING_CURIOS_SYNC_CHANNEL, {
+            tideCharge: data.getInt(FISHING_CURIOS_TIDE_CHARGE_KEY),
+            combo: data.getInt(FISHING_CURIOS_COMBO_KEY),
+            magnet: data.getInt(FISHING_CURIOS_MAGNET_KEY),
+            bait: data.getInt(FISHING_CURIOS_BAIT_KEY),
+            known: knownCount,
+            precision: data.getBoolean(FISHING_CURIOS_PRECISION_KEY)
+        })
+    } catch (error) {
+        console.log('[钓鱼饰品] 同步 tooltip 状态失败: ' + error)
+    }
+}
+
 function fishingCuriosHandleTideCatch(player, context, drops) {
     let hasTideHeart = fishingCuriosHas(player, 'rainbow:tide_heart')
     let hasLunarPendant = fishingCuriosHas(player, 'rainbow:lunar_pendant')
@@ -226,6 +262,8 @@ function fishingCuriosHandleTideCatch(player, context, drops) {
         }
         player.persistentData.putInt(FISHING_CURIOS_BAIT_KEY, count)
     }
+
+    fishingCuriosSyncState(player)
 }
 
 global.fishingCuriosOnItemFished = function(event) {
@@ -329,6 +367,8 @@ global.fishingCuriosOnStardewEnded = function(event) {
             && fishingCuriosHas(player, 'rainbow:precision_charm')) {
             player.persistentData.putBoolean(FISHING_CURIOS_PRECISION_KEY, true)
         }
+
+        fishingCuriosSyncState(player)
     } catch (error) {
         console.log('[钓鱼饰品] Stardew 结束事件处理失败: ' + error)
     }
@@ -353,6 +393,8 @@ global.fishingCuriosOnStardewModifyRewards = function(event) {
             rewards.add(Item.of('minecraft:diamond', 1))
             player.tell(Text.gold('[钓鱼饰品] 传说猎人：额外获得 1 个钻石'))
         }
+
+        fishingCuriosSyncState(player)
     } catch (error) {
         console.log('[钓鱼饰品] Stardew 奖励事件处理失败: ' + error)
     }
@@ -384,4 +426,30 @@ ItemEvents.rightClicked(event => {
     } catch (error) {
         console.log('[钓鱼饰品] 放生处理失败: ' + error)
     }
+})
+
+// 登录时先同步一次，避免 tooltip 在第一次钓鱼前一直显示 0。
+PlayerEvents.loggedIn(event => {
+    try {
+        fishingCuriosSyncState(event.player)
+    } catch (error) {
+        console.log('[钓鱼饰品] 登录同步失败: ' + error)
+    }
+})
+
+// 低频兜底同步：只对佩戴了有计数饰品且 10 秒节流到的玩家发包。
+PlayerEvents.tick(event => {
+    let player = event.player
+    if (!fishingCuriosIsServer(player)) return
+    if (!everyTicks(player, 200)) return
+    global.perfTime('fishing_curios-playerTick', () => {
+        let hasStateful = false
+        for (let i = 0; i < FISHING_CURIOS_STATEFUL_IDS.length; i++) {
+            if (fishingCuriosHas(player, FISHING_CURIOS_STATEFUL_IDS[i])) {
+                hasStateful = true
+                break
+            }
+        }
+        if (hasStateful) fishingCuriosSyncState(player)
+    })
 })

@@ -1695,36 +1695,268 @@ ItemEvents.tooltip(event => {
     })
 })
 
-// 🎣 钓鱼饰品：统一在这里补功能描述，避免物品注册文件里堆叠展示文本。
+// 🎣 钓鱼饰品：静态说明 + 实时进度 + 当前属性总值。
+// 静态部分对应 A/B/C/D 四类；动态部分读取 global.fishingCuriosClientState
+// （由 client_scripts/fishing_curios/main.js 接收服务端同步），以及玩家当前属性总值。
+function fishingCuriosState() {
+    if (global.fishingCuriosClientState == null) {
+        global.fishingCuriosClientState = {
+            tideCharge: 0,
+            combo: 0,
+            magnet: 0,
+            bait: 0,
+            known: 0,
+            precision: false
+        }
+    }
+    return global.fishingCuriosClientState
+}
+
 const FISHING_CURIOS_TOOLTIPS = {
-    'rainbow:cork_charm': ['§7Stardew 小游戏钓鱼条 +6'],
-    'rainbow:trap_charm': ['§7Stardew 鱼线强度 +0.15，鱼更难挣脱'],
-    'rainbow:treasure_charm': ['§7Stardew 宝箱概率 +4%'],
-    'rainbow:golden_hook_charm': ['§7Stardew 金宝箱概率 +1.5%'],
-    'rainbow:angler_medal': ['§7Stardew 钓鱼经验 +25%'],
-    'rainbow:patience_charm': ['§7鱼停留时间 +10 tick', '§7上钩移动速度 -8%'],
-    'rainbow:precision_charm': ['§7小游戏准确率 ≥ 90% 时额外 2 个绿宝石'],
-    'rainbow:combo_charm': ['§7连续成功提升宝箱概率，最多 5 层'],
-    'rainbow:legendary_hunter_charm': ['§7传说鱼上钩时钓鱼条 +8、速度 -15%', '§7成功捕获额外 1 个钻石'],
-    'rainbow:chest_magnet_charm': ['§7每 20 次成功钓鱼强制一次宝箱'],
-    'rainbow:sonar_charm': ['§7小游戏开始时提示上钩鱼名'],
-    'rainbow:tide_heart': ['§7按鱼的稀有度积攒潮汐值', '§7满 20 点后下一次 Tide 捕获额外一钓'],
-    'rainbow:lunar_pendant': ['§7满月/新月 12% 额外一钓', '§7其他月相 3% 额外一钓'],
-    'rainbow:magma_pendant': ['§7熔岩钓鱼时 15% 额外一钓'],
-    'rainbow:abyss_compass': ['§7虚空水域或末地 12% 额外一钓'],
-    'rainbow:storm_bell': ['§7雨天 8%、雷暴 15% 额外一钓'],
-    'rainbow:bait_pouch': ['§7每 5 次 Tide 捕获返还 1 个鱼饵'],
-    'rainbow:journal_scholar': ['§7首次解锁某条鱼时获得 1 绿宝石 +3 经验'],
-    'rainbow:release_charm': ['§7潜行右键鱼可放生', '§7佩戴时 8 经验，25% 返还 1 个鱼饵']
+    'rainbow:cork_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7Stardew 小游戏钓鱼条 +6',
+            '§8让判定条更宽，更容易把鱼保持在范围内'
+        ]
+    },
+    'rainbow:trap_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7Stardew 鱼线强度 +0.15',
+            '§8鱼挣脱速度更慢，适合高机动鱼'
+        ]
+    },
+    'rainbow:treasure_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7Stardew 宝箱概率 +4%',
+            '§8与宝藏浮标、连击护符叠加'
+        ]
+    },
+    'rainbow:golden_hook_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7Stardew 金宝箱概率 +1.5%',
+            '§8金宝箱奖励独立于普通宝箱'
+        ]
+    },
+    'rainbow:angler_medal': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7Stardew 钓鱼经验 +25%',
+            '§8按小游戏结算的经验倍率生效'
+        ]
+    },
+    'rainbow:patience_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7鱼停留时间 +10 tick',
+            '§7上钩移动速度 -8%',
+            '§8适合手稳、想慢慢收线的玩家'
+        ]
+    },
+    'rainbow:precision_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7小游戏准确率 ≥ 90% 时额外 2 个绿宝石',
+            '§8奖励操作，不奖励纯数值'
+        ],
+        dynamic: () => '§8当前精准奖励：'
+            + (fishingCuriosState().precision ? '§a已就绪' : '§7未触发')
+    },
+    'rainbow:combo_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7连续成功提升宝箱/金宝箱概率',
+            '§7每层 +1% 宝箱、+0.5% 金宝箱，最多 5 层',
+            '§8失败立即清零'
+        ],
+        dynamic: () => '§8当前连击：§e' + fishingCuriosState().combo + '§8/5'
+    },
+    'rainbow:legendary_hunter_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7传说鱼上钩时钓鱼条 +8、速度 -15%',
+            '§7成功捕获额外 1 个钻石',
+            '§8只对 Stardew 传说鱼生效'
+        ]
+    },
+    'rainbow:chest_magnet_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7每 20 次成功钓鱼强制一次宝箱',
+            '§8计数在成功结算时推进'
+        ],
+        dynamic: () => '§8宝箱进度：§e' + fishingCuriosState().magnet + '§8/20'
+    },
+    'rainbow:sonar_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7小游戏开始时在聊天栏提示上钩鱼名',
+            '§8不改变鱼的行为，只提供信息'
+        ]
+    },
+    'rainbow:tide_heart': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7按 Tide 鱼类稀有度积攒潮汐值',
+            '§7普通 1 / 罕见 2 / 稀有 3 / 极稀有 5 / 传说 10',
+            '§7满 20 点后下一次 Tide 捕获额外一钓',
+            '§8只对 Tide 钓竿生效'
+        ],
+        dynamic: () => '§8潮汐值：§b' + fishingCuriosState().tideCharge + '§8/20'
+    },
+    'rainbow:lunar_pendant': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7满月/新月 12% 额外一钓',
+            '§7其他月相 3% 额外一钓',
+            '§8读取 Tide 钓鱼上下文的月相'
+        ]
+    },
+    'rainbow:magma_pendant': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7熔岩钓鱼时 15% 额外一钓',
+            '§8同时兼容玩家身处熔岩的兜底判定'
+        ]
+    },
+    'rainbow:abyss_compass': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7虚空水域或末地 12% 额外一钓',
+            '§8读取 Tide 水域类型与维度'
+        ]
+    },
+    'rainbow:storm_bell': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7雨天 8% 额外一钓',
+            '§7雷暴 15% 额外一钓',
+            '§8按玩家所在维度天气判定'
+        ]
+    },
+    'rainbow:bait_pouch': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7每 5 次 Tide 捕获返还 1 个随机鱼饵',
+            '§8鱼饵池：普通/幸运/磁力/深渊/炽热'
+        ],
+        dynamic: () => '§8返饵进度：§a' + fishingCuriosState().bait + '§8/5'
+    },
+    'rainbow:journal_scholar': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7首次记录某条 Tide 鱼时获得 1 绿宝石 +3 经验',
+            '§8按玩家自己的已见鱼列表判定',
+            '§8不依赖 Tide 图鉴写入时机'
+        ],
+        dynamic: () => '§8已记录鱼种：§e' + fishingCuriosState().known
+    },
+    'rainbow:release_charm': {
+        slot: '饰品 · charm',
+        lines: [
+            '§7潜行 + 右键 Tide 鱼可放生',
+            '§7无护符 3 经验；佩戴护符 8 经验',
+            '§7佩戴时 25% 返还 1 个鱼饵'
+        ]
+    }
+}
+
+// Tide 原生信息工具：D 类，戴上后由 Tide 自己渲染 HUD；这里补说明与当前值。
+const FISHING_INFO_TOOL_TOOLTIPS = {
+    'tide:pocket_watch': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示精确时间',
+            '§8戴上后由 Tide 信息 HUD 渲染'
+        ]
+    },
+    'tide:lunar_calendar': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示当前月相',
+            '§8与月相坠饰的额外一钓判定同源'
+        ]
+    },
+    'tide:depth_meter': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示海平面以下深度',
+            '§8钓鱼深度条件与深水鱼判断参考'
+        ]
+    },
+    'tide:climate_gauge': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示群系温度',
+            '§8不受天气与季节变化影响'
+        ]
+    },
+    'tide:weather_radio': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示即将到来的天气',
+            '§8与风暴铃的雨天/雷暴判定配合'
+        ]
+    },
+    'tide:fish_finder': {
+        slot: '饰品 · charm（Tide 原生信息工具）',
+        lines: [
+            '§7显示钓鱼相关信息',
+            '§8与声呐护符的信息提示互补'
+        ]
+    }
+}
+
+// Stardew 属性护符：除了静态说明，再显示玩家当前总值，便于判断是否已生效。
+const FISHING_ATTRIBUTE_TOOLTIPS = {
+    'rainbow:cork_charm': 'stardew_fishing:bar_size',
+    'rainbow:trap_charm': 'stardew_fishing:line_strength',
+    'rainbow:treasure_charm': 'stardew_fishing:treasure_chance_bonus',
+    'rainbow:golden_hook_charm': 'stardew_fishing:golden_chest_bonus',
+    'rainbow:angler_medal': 'stardew_fishing:exp_multiplier'
+}
+
+function fishingCuriosAddTooltip(event, itemId, definition) {
+    event.addAdvanced(itemId, (item, advanced, text) => {
+        try {
+            text.add('§8' + definition.slot)
+            for (let i = 0; i < definition.lines.length; i++) {
+                text.add(definition.lines[i])
+            }
+            if (definition.dynamic != null) {
+                text.add(definition.dynamic())
+            }
+            let attributeId = FISHING_ATTRIBUTE_TOOLTIPS[itemId]
+            if (attributeId != null) {
+                let player = Client.player
+                if (player != null) {
+                    try {
+                        let attribute = ForgeRegistries.ATTRIBUTES.getValue(
+                            new ResourceLocation(attributeId))
+                        if (attribute != null) {
+                            text.add('§8当前总值：§b'
+                                + player.getAttributeValue(attribute).toFixed(2))
+                        }
+                    } catch (attributeError) {
+                        console.log('[钓鱼饰品] 读取属性总值失败 ' + attributeId + ': '
+                            + attributeError)
+                    }
+                }
+            }
+        } catch (error) {
+            console.log('[钓鱼饰品] tooltip 渲染失败 ' + itemId + ': ' + error)
+        }
+    })
 }
 
 ItemEvents.tooltip(event => {
     for (let itemId in FISHING_CURIOS_TOOLTIPS) {
-        event.addAdvanced(itemId, (item, advanced, text) => {
-            let lines = FISHING_CURIOS_TOOLTIPS[itemId]
-            for (let i = 0; i < lines.length; i++) {
-                text.add(lines[i])
-            }
-        })
+        fishingCuriosAddTooltip(event, itemId, FISHING_CURIOS_TOOLTIPS[itemId])
+    }
+    for (let itemId in FISHING_INFO_TOOL_TOOLTIPS) {
+        fishingCuriosAddTooltip(event, itemId, FISHING_INFO_TOOL_TOOLTIPS[itemId])
     }
 })

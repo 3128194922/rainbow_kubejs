@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path (Join-Path $PSScriptRoot '../..')
 $frost = Get-Content -Raw (Join-Path $root 'startup_scripts/frost_curios/main.js')
+$frostTick = Get-Content -Raw (Join-Path $root 'server_scripts/frost_curios_tick.js')
 $tags = Get-Content -Raw (Join-Path $root 'server_scripts/Tag.js')
 $skillwheel = Get-Content -Raw (Join-Path $root 'server_scripts/curios_skill_system/Skillwheel.js')
 $tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/tooltips.js')
@@ -26,8 +27,11 @@ if ($tags -notmatch "curios:charm.*rainbow:frostbite_ring") { throw 'charm slot 
 if ($frost -notmatch 'global\.frostCurioAttack' -or $frost -notmatch 'global\.frostCurioHurt') {
     throw 'frost curio attack/hurt hooks are missing'
 }
-if ($frost -notmatch 'frostCurioCrownTick' -or $frost -notmatch 'frostCurioCloakTick' -or $frost -notmatch 'frostCurioThermalTick') {
+if ($frost -notmatch 'frostCurioCrownPulse' -or $frost -notmatch 'frostCurioCloakTick' -or $frost -notmatch 'frostCurioThermalTick') {
     throw 'frost curio tick handlers are missing'
+}
+if ($frostTick -notmatch 'PlayerEvents\.tick' -or $frostTick -notmatch 'frostCurioCrownPulse') {
+    throw 'permafrost crown server tick entry is missing'
 }
 if ($frost -notmatch 'canApplySnowSpeed') { throw 'snowstrider does not reuse Windswept snow speed' }
 if ($frost -notmatch 'freezeThreshold' -and $frost -notmatch 'tryTriggerFreeze') { throw 'frost curios are not linked to the freeze pipeline' }

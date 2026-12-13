@@ -16,6 +16,7 @@ const THERMAL_WARD_ID = 'rainbow:thermal_ward'
 const SNOWSTRIDER_SPEED_UUID = UUID.fromString('7f0c5a1e-3b7e-4a5c-9d2b-6e8f1a2b3c4d')
 const FROSTWEAVE_LAST_TICKS_TAG = 'FrostweaveLastTicks'
 const THERMAL_WARD_LAST_TICKS_TAG = 'ThermalWardLastTicks'
+const FROST_CURIO_DEBUG = true
 
 function frostCurioCanEquip(slotContext, stack) {
     try {
@@ -155,11 +156,9 @@ global.frostCurioPlayerHurt = function (event, attacker, victim, context) {
     }
 }
 
-function frostCurioCrownTick(slotContext, stack) {
+function frostCurioCrownPulse(player) {
     try {
-        let player = slotContext.entity()
         if (player == null || !player.isPlayer() || player.level.isClientSide()) return
-        if (!everyTicks(player, 40)) return
 
         // 王冠持续给佩戴者粉雪行走与霜抗；不覆盖本包自定义硬控免疫。
         frostCurioGiveFrostResistance(player, 60)
@@ -178,26 +177,46 @@ function frostCurioCrownTick(slotContext, stack) {
         let amount = global.frostCurioBuildupAmount(60, hasAmulet)
         let radiusSquared = radius * radius
         let playerUuid = player.getUuid().toString()
+        let targets = player.level.getEntitiesWithin(player.getBoundingBox().inflate(radius))
+        let affectedCount = 0
+        let frozeCount = 0
+        let friendlyCount = 0
+        let immuneCount = 0
 
-        player.level.getEntitiesWithin(player.getBoundingBox().inflate(radius)).forEach(target => {
+        targets.forEach(target => {
             try {
-                if (frostCurioIsFriendly(target, player)) return
+                if (frostCurioIsFriendly(target, player)) {
+                    friendlyCount++
+                    return
+                }
                 let dx = target.getX() - player.getX()
                 let dy = target.getY() - player.getY()
                 let dz = target.getZ() - player.getZ()
                 if (dx * dx + dy * dy + dz * dz > radiusSquared) return
                 if (target.persistentData != null && String(target.persistentData.OwnerName) === playerUuid) return
+                if (global.canFreezeEntity && !global.canFreezeEntity(target)) {
+                    immuneCount++
+                    return
+                }
                 if (global.frostCurioApplyBuildup(target, amount) > 0) {
-                    global.frostCurioTryFreeze(player, target, hasAmulet)
+                    affectedCount++
+                    if (global.frostCurioTryFreeze(player, target, hasAmulet)) frozeCount++
                 }
             } catch (targetError) {
                 console.log('[永冻王冠] 处理目标失败: ' + targetError)
             }
         })
+
+        if (FROST_CURIO_DEBUG) {
+            console.log('[永冻王冠] targets=' + targets.size() + ' friendly=' + friendlyCount
+                + ' immune=' + immuneCount + ' affected=' + affectedCount + ' froze=' + frozeCount)
+        }
     } catch (e) {
         console.log('[永冻王冠] 光环失败: ' + e)
     }
 }
+
+global.frostCurioCrownPulse = frostCurioCrownPulse
 
 function frostCurioCloakTick(slotContext, stack) {
     try {
@@ -348,7 +367,6 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
                 .canEquip(frostCurioCanEquip)
-                .curioTick(frostCurioCrownTick)
         )
 
     event.create(FROSTWEAVE_CLOAK_ID)

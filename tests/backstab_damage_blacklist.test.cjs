@@ -9,6 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 function harness(options) {
   const cfg = options || {};
   const calls = { marked: 0, healed: 0, healedAmount: 0 };
+  const dagger = cfg.dagger !== false;
   const sandbox = {
     console: { log() {} },
     BackstabbingEnchantment: {
@@ -18,7 +19,11 @@ function harness(options) {
       getStealthState: () => cfg.stealth !== false,
       markBackstabDamageIndicator: () => { calls.marked++; }
     },
-    hasContextCurio: () => cfg.bloodBag === true
+    hasContextCurio: (context, role, player, id) => {
+      if (id === 'rainbow:assassination_dagger') return dagger;
+      if (id === 'rainbow:blood_collection_bag') return cfg.bloodBag === true;
+      return false;
+    }
   };
   vm.runInNewContext(
     fs.readFileSync(path.join(ROOT, 'startup_scripts/ForgeEvents/handleBackstabDamage.js'), 'utf8')
@@ -100,4 +105,27 @@ test('未知伤害类型和缺失伤害类型保持可触发，避免误伤模�
   const missing = damageEvent(10);
   handle(missing, attacker, {}, { damageType: null, source: missing.getSource() });
   assert.equal(missing.getAmount(), 12);
+});
+
+test('未佩戴暗杀短刀时不触发背刺，也不触发抽血袋回血', () => {
+  const { handle, calls } = harness({ dagger: false, bloodBag: true });
+  const attacker = player(calls);
+  const event = damageEvent(10);
+
+  handle(event, attacker, {}, { damageType: 'player', source: event.getSource() });
+
+  assert.equal(event.getAmount(), 10);
+  assert.equal(calls.marked, 0);
+  assert.equal(calls.healed, 0);
+});
+
+test('佩戴暗杀短刀后正常触发背刺', () => {
+  const { handle, calls } = harness({ dagger: true });
+  const attacker = player(calls);
+  const event = damageEvent(10);
+
+  handle(event, attacker, {}, { damageType: 'player', source: event.getSource() });
+
+  assert.equal(event.getAmount(), 12);
+  assert.equal(calls.marked, 1);
 });

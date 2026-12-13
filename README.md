@@ -182,7 +182,8 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:wind_eye_compass` | 风眼罗盘（charm）：风强 >= 0.15 时留下风痕粒子；主动技能把风向锁定为视角方向 30 秒，冷却 30 秒 | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，主动技能：[server_scripts/wind_artifacts/main.js](server_scripts/wind_artifacts/main.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
 | `rainbow:headwind_shield` | 逆风之盾（back）：受到弹射物伤害 -20%；主动展开 5 秒逆风领域，反射 5 格内靠近的弹射物，冷却 20 秒 | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，主动技能：[server_scripts/wind_artifacts/main.js](server_scripts/wind_artifacts/main.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
 | `rainbow:windwhisper_cloak` | 风语者披风（back）：视线与风向同向 45 度内（背风）时 CombatRoll `combatroll:distance` +1.5；离开背风立即收回 | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
-| `rainbow:blood_collection_bag` | 泣血之刃，触发背刺时恢复背刺伤害 50% 的血量（需隐匿状态+背面攻击） | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，治疗逻辑：[startup_scripts/ForgeEvents/handleBackstabDamage.js](startup_scripts/ForgeEvents/handleBackstabDamage.js)，tooltip：[client_scripts/tooltips.js#L1013-L1019](client_scripts/tooltips.js#L1013-L1019) |
+| `rainbow:assassination_dagger` | 暗杀短刀，佩戴后开启背刺：隐匿状态从目标背后攻击伤害 ×1.2；未佩戴者不触发背刺 | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，判定：[startup_scripts/ForgeEvents/handleBackstabDamage.js](startup_scripts/ForgeEvents/handleBackstabDamage.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js)，测试：[tests/backstab_damage_blacklist.test.cjs](tests/backstab_damage_blacklist.test.cjs) |
+| `rainbow:blood_collection_bag` | 泣血之刃，触发背刺时恢复背刺伤害 50% 的血量（需佩戴暗杀短刀 + 隐匿状态 + 背面攻击） | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，治疗逻辑：[startup_scripts/ForgeEvents/handleBackstabDamage.js](startup_scripts/ForgeEvents/handleBackstabDamage.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
 | `rainbow:player_doll` | 寻友护符，每人在线 +10% 挖掘速度/攻击伤害（乘算）+10 自然恢复，在线玩家 > 1 时激活并切换图标 | 注册：[startup_scripts/Registry/Registry_curios.js#L1727](startup_scripts/Registry/Registry_curios.js#L1727)，tooltip：[client_scripts/tooltips.js#L998-L1009](client_scripts/tooltips.js#L998-L1009) |
 | `rainbow:chaos_core` | 混沌核心，受伤倍率 ×[0.0~2.0]，概率反弹伤害，均受幸运值影响 | 注册：[startup_scripts/Registry/Registry_curios.js#L1773](startup_scripts/Registry/Registry_curios.js#L1773)，tooltip：[client_scripts/tooltips.js#L670-L679](client_scripts/tooltips.js#L670-L679) |
 | `rainbow:dark_sun_ring` | 七阳之戒 | 注册：[startup_scripts/Registry/Registry_curios.js#L1781](startup_scripts/Registry/Registry_curios.js#L1781) |
@@ -647,7 +648,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 文件 | 功能 | 实现位置 |
 |------|------|----------|
 | `customAttributeDamage.js` | 自定义属性伤害计算 | [startup_scripts/ForgeEvents/customAttributeDamage.js](startup_scripts/ForgeEvents/customAttributeDamage.js) |
-| `handleBackstabDamage.js` | 背刺判定（最高优先级）：隐匿状态+背面攻击伤害×1.2，联动泣血之刃回血 | [startup_scripts/ForgeEvents/handleBackstabDamage.js](startup_scripts/ForgeEvents/handleBackstabDamage.js) |
+| `handleBackstabDamage.js` | 背刺判定（最高优先级）：佩戴暗杀短刀 + 隐匿状态 + 背面攻击伤害×1.2，联动泣血之刃回血 | [startup_scripts/ForgeEvents/handleBackstabDamage.js](startup_scripts/ForgeEvents/handleBackstabDamage.js) |
 | `handleCuriosEffects.js` | 攻击者饰品特效：冰茶/曼巴之力按速度值增伤（其余旧逻辑已注释） | [startup_scripts/ForgeEvents/handleCuriosEffects.js](startup_scripts/ForgeEvents/handleCuriosEffects.js) |
 | `handleWeaponEffects.js` | 武器效果处理 | [startup_scripts/ForgeEvents/handleWeaponEffects.js](startup_scripts/ForgeEvents/handleWeaponEffects.js) |
 | `handleNonPlayerDamage.js` | 非玩家伤害处理 | [startup_scripts/ForgeEvents/handleNonPlayerDamage.js](startup_scripts/ForgeEvents/handleNonPlayerDamage.js) |
@@ -676,7 +677,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 机制 | 说明 |
 |------|------|
 | 霜冻镐加速 | 挖掘硬度 > 5 的方块时挖掘速度 x16 |
-| 背刺判定 | 玩家隐匿状态（`global.getStealthState`）+ 复用 FarmersDelight `BackstabbingEnchantment.isLookingBehindTarget`（背面±60°锥形）时伤害×1.2；装备泣血之刃额外恢复背刺伤害 50% 血量 |
+| 背刺判定 | 佩戴 `rainbow:assassination_dagger` 的玩家在隐匿状态（`global.getStealthState`）+ 复用 FarmersDelight `BackstabbingEnchantment.isLookingBehindTarget`（背面±60°锥形）时伤害×1.2；未佩戴者不触发；装备泣血之刃额外恢复背刺伤害 50% 血量 |
 | 决斗剑 | 按目标 UUID 记录当前目标；连续攻击同一目标伤害 ×1.5，被动闪避回血 4 点，极限闪避获得力量 I 3 秒 |
 | 邪恶面具 | 依据生物血量/武器类型动态增加属性，非同类怪物不主动攻击 |
 | ~~饕餮之锅~~ | 已迁移至 MysticArtifacts，现由 mod 的 `ItemAttributeModifierEvent` 处理 |

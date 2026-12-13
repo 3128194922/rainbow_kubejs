@@ -148,7 +148,7 @@ Curios 索引在同一维度 tick 的多个同步伤害事件间复用，该维�
 ### 受伤过程中
 
 - `handleProjectileIFrame.js`：抛射物命中后的无敌帧处理。
-- `handleBackstabDamage.js`：背后攻击判定和伤害倍率。
+- `handleBackstabDamage.js`：佩戴暗杀短刀后的背后攻击判定和伤害倍率；未佩戴者不触发。
 - `handleFreezeEffects.js`：冻结时长、体积和贴图效果。
 - `handleWeaponEffects.js`：武器触发的受伤效果。
 - `handleCuriosEffects.js`：饰品触发的受伤效果。

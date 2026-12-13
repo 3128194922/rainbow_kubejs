@@ -2850,6 +2850,24 @@ StartupEvents.registry('item', event => {
         )
 })
 
+// 暗杀短刀
+// 机制：佩戴后开启背刺——隐匿状态从目标背后攻击时伤害 ×1.2（逻辑在 handleBackstabDamage.js）。
+StartupEvents.registry('item', event => {
+    event.create('rainbow:assassination_dagger')
+        .rarity("epic")
+        .maxStackSize(1)
+        .tag("curios:charm")
+        .attachCuriosCapability(
+            CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
+                .canEquip((slotContext, stack) => {
+                    let entity = slotContext.entity();
+                    if (entity == null) return;
+                    if (hasCurios(entity, 'rainbow:assassination_dagger')) return false;
+                    return true;
+                })
+        )
+})
+
 //超级激素
 StartupEvents.registry('item', event => {
     event.create('rainbow:super_hormone')

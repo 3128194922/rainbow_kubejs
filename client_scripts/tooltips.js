@@ -1356,8 +1356,20 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 触发背刺时，恢复背刺伤害 50% 的血量"));
-            text.add(2, Text.aqua("▸ 背刺判定需处于隐匿状态且从目标背后攻击"));
-            text.add(3, Text.gold("▸ 回血量基于背刺最终伤害（伤害×2后）"));
+            text.add(2, Text.aqua("▸ 背刺需要佩戴暗杀短刀，并处于隐匿状态"));
+            text.add(3, Text.gold("▸ 回血量基于背刺最终伤害（×1.2 后）"));
+        }
+    })
+    // 暗杀短刀
+    // 机制：佩戴后开启背刺（隐匿状态 + 目标背后攻击，伤害 ×1.2）
+    event.addAdvanced('rainbow:assassination_dagger', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1)
+            text.add(1, Text.aqua("▸ 佩戴后开启背刺机制"));
+            text.add(2, Text.aqua("▸ 隐匿状态下从目标背后攻击，伤害 ×1.2"));
+            text.add(3, Text.gold("▸ 判定范围：目标正背后 ±60° 水平锥形"));
+            text.add(4, Text.gray("  与抽血袋联动：背刺恢复伤害 50% 的生命"));
         }
     })
     // 先祖之信

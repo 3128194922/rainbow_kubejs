@@ -3,7 +3,8 @@
 // 背刺判定 - 最高优先级处理
 // Backstab Judgment - highest priority handler
 // ==========================================
-// 逻辑：当玩家处于隐匿状态（isStealth）且从目标背后攻击（背刺角度判定）时，伤害 ×2。
+// 逻辑：佩戴 rainbow:assassination_dagger 的玩家处于隐匿状态（isStealth）
+//   且从目标背后攻击（背刺角度判定）时，伤害 ×1.2；未佩戴者不触发背刺。
 // 隐匿状态读取：global.getStealthState（startup_scripts/stealth_system/main.js）
 // 背面判定：复用 FarmersDelight 背刺附魔的静态方法
 //   BackstabbingEnchantment.isLookingBehindTarget(target, attackerPosition)，
@@ -130,6 +131,9 @@ function handleBackstabDamage(event, attacker, victim, context) {
         if (attacker === undefined) return;
         if (typeof attacker.isPlayer !== 'function') return;
         if (!attacker.isPlayer()) return;
+
+        // 只有佩戴暗杀短刀的玩家才开启背刺机制（不再全局触发）
+        if (!hasContextCurio(context, "attacker", attacker, 'rainbow:assassination_dagger')) return;
 
         // 黑名单内的伤害类型不触发背刺（远程、魔法、爆炸、枪械弹丸等）
         if (isBackstabDamageTypeBlacklisted(context, event)) return;

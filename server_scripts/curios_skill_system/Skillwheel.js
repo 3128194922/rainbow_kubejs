@@ -1296,7 +1296,7 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
                     return;
                 }
 
-                // 免疫/抗性/Boss 直接跳过；其余按各自体积阈值填满并立即结算。
+                // 仅原版细雪免疫目标跳过；Boss 不再额外免疫。其余按各自体积阈值填满并立即结算。
                 if (global.canFreezeEntity && !global.canFreezeEntity(entity)) return;
                 if (global.freezeThreshold) {
                     let threshold = global.freezeThreshold(entity);

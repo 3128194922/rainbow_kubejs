@@ -1,18 +1,21 @@
 // priority: 500
 // ==========================================
 // 🌪️ 风暴精华（cataclysm:essence_of_the_storm）
-// 头部 Curios 饰品：玩家视角与 Living Wind 当前风向夹角 ≤45° 时，
-// 通过 Curios 附加移动速度 +50%、attributeslib:arrow_velocity +50%。
-// 属性由 modifyAttribute 动态计算；curioTick 每 5 tick 翻转 update 触发 Curios 重算。
+// 头部 Curios 饰品：玩家背风（视角与 Living Wind 当前风向夹角 ≤45°）时，
+// 附加移动速度 +50%、attributeslib:arrow_velocity +50%。
+// 属性由 curioTick 每 5 tick 直接维护临时修饰符，脱离风向时立即移除。
 // ==========================================
 
 const ESSENCE_OF_THE_STORM_ITEM_ID = 'cataclysm:essence_of_the_storm'
-const ESSENCE_OF_THE_STORM_SLOT = 'head'
 const ESSENCE_OF_THE_STORM_ALIGN_COS = 0.7071067811865476
 const ESSENCE_OF_THE_STORM_MIN_WIND = 0.01
 const ESSENCE_OF_THE_STORM_ATTR_INTERVAL = 5
 const ESSENCE_OF_THE_STORM_ACTIVE_KEY = 'EssenceStormBuffActive'
 const ESSENCE_OF_THE_STORM_BONUS = 0.5
+const ESSENCE_OF_THE_STORM_SPEED_UUID = UUID.fromString('9a2f6c14-7b3d-4e58-8a1c-5d6e7f809a1b')
+const ESSENCE_OF_THE_STORM_ARROW_UUID = UUID.fromString('b3c7e825-1f4a-4d69-9e02-7c8b5a6d3f24')
+const ESSENCE_OF_THE_STORM_SPEED_NAME = 'essence_of_the_storm_speed'
+const ESSENCE_OF_THE_STORM_ARROW_NAME = 'essence_of_the_storm_arrow_velocity'
 
 // 读取玩家所在位置的风快照；客户端/无 Living Wind 时返回 null
 function essenceOfTheStormGetWind(player) {
@@ -54,27 +57,40 @@ function essenceOfTheStormIsAligned(player, wind) {
     }
 }
 
-// Curios 属性重算时按当前风向附加/不附加两条属性
-function essenceOfTheStormModifyAttributes(event) {
+// 按 active 状态添加或移除一条临时属性修饰符
+function essenceOfTheStormSetModifier(player, attributeId, uuid, name, active) {
     try {
-        let slotContext = event.slotContext
-        if (slotContext == null) return
-        if (slotContext.identifier() !== ESSENCE_OF_THE_STORM_SLOT) return
+        let attribute = player.getAttribute(attributeId)
+        if (attribute == null) return
 
-        let player = slotContext.entity()
-        if (player == null) return
+        let existing = attribute.getModifier(uuid)
+        if (!active) {
+            if (existing != null) attribute.removeModifier(uuid)
+            return
+        }
 
-        let wind = essenceOfTheStormGetWind(player)
-        if (!essenceOfTheStormIsAligned(player, wind)) return
+        if (existing == null) {
+            attribute.addTransientModifier(new AttributeModifier(uuid, name, ESSENCE_OF_THE_STORM_BONUS, AttributeModifierOperation.MULTIPLY_TOTAL))
+            return
+        }
 
-        event.modify('minecraft:generic.movement_speed', 'essence_of_the_storm_speed', ESSENCE_OF_THE_STORM_BONUS, 'multiply_total')
-        event.modify('attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', ESSENCE_OF_THE_STORM_BONUS, 'multiply_total')
+        if (Math.abs(existing.getAmount() - ESSENCE_OF_THE_STORM_BONUS) > 1.0e-6) {
+            attribute.removeModifier(uuid)
+            attribute.addTransientModifier(new AttributeModifier(uuid, name, ESSENCE_OF_THE_STORM_BONUS, AttributeModifierOperation.MULTIPLY_TOTAL))
+        }
     } catch (e) {
-        console.log('[风暴精华] 附加属性失败: ' + e)
+        console.log('[风暴精华] 更新属性失败: ' + e)
     }
 }
 
-// 每 5 tick 翻转 update，通知 Curios 重新计算本饰品的动态属性
+// 统一移除两条临时属性；卸下或不再背风时调用
+function essenceOfTheStormRemoveModifiers(player) {
+    if (player == null) return
+    essenceOfTheStormSetModifier(player, 'minecraft:generic.movement_speed', ESSENCE_OF_THE_STORM_SPEED_UUID, ESSENCE_OF_THE_STORM_SPEED_NAME, false)
+    essenceOfTheStormSetModifier(player, 'attributeslib:arrow_velocity', ESSENCE_OF_THE_STORM_ARROW_UUID, ESSENCE_OF_THE_STORM_ARROW_NAME, false)
+}
+
+// 每 5 tick 检查背风状态：生效时加属性，脱离风向时收回
 function essenceOfTheStormTick(slotContext, stack) {
     try {
         let player = slotContext.entity()
@@ -90,12 +106,12 @@ function essenceOfTheStormTick(slotContext, stack) {
         let active = essenceOfTheStormIsAligned(player, wind)
         let wasActive = stack.nbt.getBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY)
 
-        if (active !== wasActive) {
-            stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
-            stack.nbt.putBoolean('update', !stack.nbt.getBoolean('update'))
-            if (active) {
-                player.tell('§e[风暴精华] 顺风加成生效：移动速度 +50%，弹射物速度 +50%')
-            }
+        essenceOfTheStormSetModifier(player, 'minecraft:generic.movement_speed', ESSENCE_OF_THE_STORM_SPEED_UUID, ESSENCE_OF_THE_STORM_SPEED_NAME, active)
+        essenceOfTheStormSetModifier(player, 'attributeslib:arrow_velocity', ESSENCE_OF_THE_STORM_ARROW_UUID, ESSENCE_OF_THE_STORM_ARROW_NAME, active)
+        stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
+
+        if (active && !wasActive) {
+            player.tell('§e[风暴精华] 背风加成生效：移动速度 +50%，弹射物速度 +50%')
         }
     } catch (e) {
         console.log('[风暴精华] 刷新属性失败: ' + e)
@@ -109,9 +125,12 @@ function essenceOfTheStormPickStack(firstStack, secondStack) {
     return null
 }
 
-// 卸下时清掉激活标记，重新佩戴且仍顺风时能再次提示
+// 卸下时清掉激活标记并收回属性，重新佩戴且仍背风时能再次提示
 function essenceOfTheStormOnUnequip(slotContext, firstStack, secondStack) {
     try {
+        let player = slotContext.entity()
+        essenceOfTheStormRemoveModifiers(player)
+
         let stack = essenceOfTheStormPickStack(firstStack, secondStack)
         if (stack == null || stack.nbt == null) return
         stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, false)
@@ -125,7 +144,6 @@ ItemEvents.modification(event => {
         item.attachCuriosCapability(
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
-                .modifyAttribute(essenceOfTheStormModifyAttributes)
                 .curioTick(essenceOfTheStormTick)
                 .onUnequip(essenceOfTheStormOnUnequip)
         )

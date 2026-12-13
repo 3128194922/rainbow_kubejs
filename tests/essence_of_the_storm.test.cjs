@@ -1,4 +1,4 @@
-// 执行真实风暴精华脚本，验证风向夹角判定、动态属性与 update 刷新。
+// 执行真实风暴精华脚本，验证背风判定、临时属性添加/收回与提示。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -6,6 +6,21 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const scriptPath = path.join(__dirname, '..', 'startup_scripts', 'essence_of_the_storm', 'main.js');
+const SPEED_UUID = '9a2f6c14-7b3d-4e58-8a1c-5d6e7f809a1b';
+const ARROW_UUID = 'b3c7e825-1f4a-4d69-9e02-7c8b5a6d3f24';
+
+class AttributeModifier {
+  constructor(uuid, name, amount, operation) {
+    this.uuid = String(uuid);
+    this.name = name;
+    this.amount = amount;
+    this.operation = operation;
+  }
+
+  getAmount() {
+    return this.amount;
+  }
+}
 
 function makeWind(strength, directionDegrees) {
   const radians = directionDegrees * Math.PI / 180;
@@ -19,15 +34,39 @@ function makeWind(strength, directionDegrees) {
   };
 }
 
+function makeAttribute() {
+  return {
+    modifiers: new Map(),
+    getModifier(uuid) {
+      return this.modifiers.get(String(uuid)) || null;
+    },
+    addTransientModifier(modifier) {
+      this.modifiers.set(String(modifier.uuid), modifier);
+    },
+    removeModifier(uuid) {
+      this.modifiers.delete(String(uuid));
+    },
+  };
+}
+
 function makePlayer(yawDegrees) {
   const radians = yawDegrees * Math.PI / 180;
   // Minecraft 水平朝向：yaw 0 = +Z，yaw 90 = -X
   const lookX = -Math.sin(radians);
   const lookZ = Math.cos(radians);
+  const attributes = {
+    'minecraft:generic.movement_speed': makeAttribute(),
+    'attributeslib:arrow_velocity': makeAttribute(),
+  };
+
   return {
     level: { isClientSide: () => false },
     blockPosition: () => ({}),
     isPlayer: () => true,
+    attributes,
+    getAttribute(id) {
+      return this.attributes[id] || null;
+    },
     messages: [],
     tell(message) {
       this.messages.push(message);
@@ -39,12 +78,22 @@ function makePlayer(yawDegrees) {
   };
 }
 
+function makeStack() {
+  const nbt = new Map();
+  return {
+    id: 'cataclysm:essence_of_the_storm',
+    nbt: {
+      getBoolean(key) { return nbt.get(key) === true; },
+      putBoolean(key, value) { nbt.set(key, value); },
+    },
+  };
+}
+
 function loadScript(wind) {
   const windState = { current: wind };
   const captured = {
     itemId: null,
     capability: null,
-    modifyAttribute: null,
     curioTick: null,
     onUnequip: null,
   };
@@ -54,7 +103,6 @@ function loadScript(wind) {
     get(target, prop) {
       if (prop === 'then') return undefined;
       return (...args) => {
-        if (prop === 'modifyAttribute') captured.modifyAttribute = args[0];
         if (prop === 'curioTick') captured.curioTick = args[0];
         if (prop === 'onUnequip') captured.onUnequip = args[0];
         if (prop === 'canUnequip') captured.canUnequip = args[0];
@@ -69,6 +117,9 @@ function loadScript(wind) {
     everyTicks: () => true,
     canUnequipNotOnCooldown: () => true,
     CuriosJSCapabilityBuilder: { create: () => builder },
+    UUID: { fromString: value => value },
+    AttributeModifier,
+    AttributeModifierOperation: { MULTIPLY_TOTAL: 'MULTIPLY_TOTAL' },
     ItemEvents: {
       modification(callback) {
         callback({
@@ -89,14 +140,14 @@ function loadScript(wind) {
   return { context, captured, windState };
 }
 
-test('风暴精华挂到 cataclysm:essence_of_the_storm 并注册动态属性与 tick', () => {
+test('风暴精华挂到 cataclysm:essence_of_the_storm 并注册 tick 与卸下回调', () => {
   const { captured } = loadScript(makeWind(0.5, 0));
   assert.equal(captured.itemId, 'cataclysm:essence_of_the_storm');
-  assert.equal(typeof captured.modifyAttribute, 'function');
   assert.equal(typeof captured.curioTick, 'function');
+  assert.equal(typeof captured.onUnequip, 'function');
 });
 
-test('视角与风向夹角 ≤45° 判定为顺风，超过 45° 或逆风不触发', () => {
+test('视角与风向夹角 ≤45° 判定为背风，超过 45° 或迎风不触发', () => {
   const wind = makeWind(0.5, 0);
   const { context } = loadScript(wind);
 
@@ -107,95 +158,66 @@ test('视角与风向夹角 ≤45° 判定为顺风，超过 45° 或逆风不�
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(0), makeWind(0, 0)), false);
 });
 
-test('顺风时通过 Curios 属性附加移速 +50% 与弹射物速度 +50%', () => {
-  const wind = makeWind(0.5, 0);
-  const { captured } = loadScript(wind);
-  const player = makePlayer(0);
-  const modifiers = [];
-
-  captured.modifyAttribute({
-    slotContext: {
-      identifier: () => 'head',
-      entity: () => player,
-    },
-    modify: (...args) => modifiers.push(args),
-  });
-
-  assert.deepEqual(modifiers, [
-    ['minecraft:generic.movement_speed', 'essence_of_the_storm_speed', 0.5, 'multiply_total'],
-    ['attributeslib:arrow_velocity', 'essence_of_the_storm_arrow_velocity', 0.5, 'multiply_total'],
-  ]);
-});
-
-test('非顺风或非 head 栏位不附加属性', () => {
-  const wind = makeWind(0.5, 0);
-  const { captured } = loadScript(wind);
-
-  let modifiers = [];
-  captured.modifyAttribute({
-    slotContext: {
-      identifier: () => 'head',
-      entity: () => makePlayer(90),
-    },
-    modify: (...args) => modifiers.push(args),
-  });
-  assert.equal(modifiers.length, 0);
-
-  modifiers = [];
-  captured.modifyAttribute({
-    slotContext: {
-      identifier: () => 'charm',
-      entity: () => makePlayer(0),
-    },
-    modify: (...args) => modifiers.push(args),
-  });
-  assert.equal(modifiers.length, 0);
-});
-
-test('顺风加成生效时给玩家 tell，且持续顺风不重复刷屏', () => {
+test('背风时给玩家附加移速 +50% 与弹射物速度 +50%', () => {
   const { captured } = loadScript(makeWind(0.5, 0));
   const player = makePlayer(0);
-  const nbt = new Map();
-  const stack = {
-    id: 'cataclysm:essence_of_the_storm',
-    nbt: {
-      getBoolean(key) { return nbt.get(key) === true; },
-      putBoolean(key, value) { nbt.set(key, value); },
-    },
-  };
+  const stack = makeStack();
 
   captured.curioTick({ entity: () => player }, stack);
-  assert.equal(player.messages.length, 1);
-  assert.match(player.messages[0], /顺风加成生效/);
-  assert.equal(nbt.get('EssenceStormBuffActive'), true);
 
-  captured.curioTick({ entity: () => player }, stack);
-  assert.equal(player.messages.length, 1);
+  const speed = player.attributes['minecraft:generic.movement_speed'].getModifier(SPEED_UUID);
+  const arrow = player.attributes['attributeslib:arrow_velocity'].getModifier(ARROW_UUID);
+  assert.equal(speed.amount, 0.5);
+  assert.equal(speed.operation, 'MULTIPLY_TOTAL');
+  assert.equal(arrow.amount, 0.5);
+  assert.equal(arrow.operation, 'MULTIPLY_TOTAL');
 });
 
-test('风停后再次顺风会重新提示，卸下时清理激活标记', () => {
+test('视角脱离风向时收回两条属性', () => {
   const { captured, windState } = loadScript(makeWind(0.5, 0));
   const player = makePlayer(0);
-  const nbt = new Map();
-  const stack = {
-    id: 'cataclysm:essence_of_the_storm',
-    nbt: {
-      getBoolean(key) { return nbt.get(key) === true; },
-      putBoolean(key, value) { nbt.set(key, value); },
-    },
-  };
+  const stack = makeStack();
 
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.attributes['minecraft:generic.movement_speed'].modifiers.size, 1);
+  assert.equal(player.attributes['attributeslib:arrow_velocity'].modifiers.size, 1);
+
+  // 玩家仍朝南，把风改成正东，视角与风向超过 45°
+  windState.current = makeWind(0.5, 90);
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.attributes['minecraft:generic.movement_speed'].modifiers.size, 0);
+  assert.equal(player.attributes['attributeslib:arrow_velocity'].modifiers.size, 0);
+});
+
+test('持续背风不重复提示，重新背风再次提示', () => {
+  const { captured, windState } = loadScript(makeWind(0.5, 0));
+  const player = makePlayer(0);
+  const stack = makeStack();
+
+  captured.curioTick({ entity: () => player }, stack);
   captured.curioTick({ entity: () => player }, stack);
   assert.equal(player.messages.length, 1);
+  assert.match(player.messages[0], /背风加成生效/);
 
-  windState.current = makeWind(0, 0);
+  windState.current = makeWind(0.5, 90);
   captured.curioTick({ entity: () => player }, stack);
-  assert.equal(nbt.get('EssenceStormBuffActive'), false);
+  assert.equal(player.messages.length, 1);
 
   windState.current = makeWind(0.5, 0);
   captured.curioTick({ entity: () => player }, stack);
   assert.equal(player.messages.length, 2);
+});
+
+test('卸下时收回属性并清理激活标记', () => {
+  const { captured } = loadScript(makeWind(0.5, 0));
+  const player = makePlayer(0);
+  const stack = makeStack();
+
+  captured.curioTick({ entity: () => player }, stack);
+  assert.equal(player.attributes['minecraft:generic.movement_speed'].modifiers.size, 1);
 
   captured.onUnequip({ entity: () => player }, stack, null);
-  assert.equal(nbt.get('EssenceStormBuffActive'), false);
+  assert.equal(player.attributes['minecraft:generic.movement_speed'].modifiers.size, 0);
+  assert.equal(player.attributes['attributeslib:arrow_velocity'].modifiers.size, 0);
+  assert.equal(stack.nbt.getBoolean('EssenceStormBuffActive'), false);
 });

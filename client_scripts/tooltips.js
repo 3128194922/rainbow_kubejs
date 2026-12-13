@@ -256,7 +256,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 佩戴于头部，风暴精华悬浮于脑后"));
-            text.add(2, Text.aqua("▸ 背风时（视角与风向夹角 ≤45°）："));
+            text.add(2, Text.aqua("▸ 视角与风向同向或反向 45° 内时："));
             text.add(3, Text.aqua("  移动速度 +50%"));
             text.add(4, Text.aqua("  弹射物速度 +50%"));
             text.add(5, Text.darkGray("借风而行，御风者得势"));

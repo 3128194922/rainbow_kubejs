@@ -147,18 +147,21 @@ test('风暴精华挂到 cataclysm:essence_of_the_storm 并注册 tick 与卸下
   assert.equal(typeof captured.onUnequip, 'function');
 });
 
-test('视角与风向夹角 ≤45° 判定为背风，超过 45° 或迎风不触发', () => {
+test('视角在风向或风向 180° 的 45° 范围内触发，垂直风向不触发', () => {
   const wind = makeWind(0.5, 0);
   const { context } = loadScript(wind);
 
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(0), wind), true);
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(44), wind), true);
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(46), wind), false);
-  assert.equal(context.essenceOfTheStormIsAligned(makePlayer(180), wind), false);
+  assert.equal(context.essenceOfTheStormIsAligned(makePlayer(90), wind), false);
+  assert.equal(context.essenceOfTheStormIsAligned(makePlayer(180), wind), true);
+  assert.equal(context.essenceOfTheStormIsAligned(makePlayer(136), wind), true);
+  assert.equal(context.essenceOfTheStormIsAligned(makePlayer(134), wind), false);
   assert.equal(context.essenceOfTheStormIsAligned(makePlayer(0), makeWind(0, 0)), false);
 });
 
-test('背风时给玩家附加移速 +50% 与弹射物速度 +50%', () => {
+test('风向范围内给玩家附加移速 +50% 与弹射物速度 +50%', () => {
   const { captured } = loadScript(makeWind(0.5, 0));
   const player = makePlayer(0);
   const stack = makeStack();
@@ -189,7 +192,7 @@ test('视角脱离风向时收回两条属性', () => {
   assert.equal(player.attributes['attributeslib:arrow_velocity'].modifiers.size, 0);
 });
 
-test('持续背风不重复提示，重新背风再次提示', () => {
+test('持续处于风向范围不重复提示，离开后再次进入会重新提示', () => {
   const { captured, windState } = loadScript(makeWind(0.5, 0));
   const player = makePlayer(0);
   const stack = makeStack();
@@ -197,7 +200,7 @@ test('持续背风不重复提示，重新背风再次提示', () => {
   captured.curioTick({ entity: () => player }, stack);
   captured.curioTick({ entity: () => player }, stack);
   assert.equal(player.messages.length, 1);
-  assert.match(player.messages[0], /背风加成生效/);
+  assert.match(player.messages[0], /风向加成生效/);
 
   windState.current = makeWind(0.5, 90);
   captured.curioTick({ entity: () => player }, stack);

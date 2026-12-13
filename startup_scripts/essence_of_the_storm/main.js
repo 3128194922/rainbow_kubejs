@@ -1,7 +1,7 @@
 // priority: 500
 // ==========================================
 // 🌪️ 风暴精华（cataclysm:essence_of_the_storm）
-// 头部 Curios 饰品：玩家背风（视角与 Living Wind 当前风向夹角 ≤45°）时，
+// 头部 Curios 饰品：玩家视角位于风向 ±45° 或风向 +180° ±45° 内时，
 // 附加移动速度 +50%、attributeslib:arrow_velocity +50%。
 // 属性由 curioTick 每 5 tick 直接维护临时修饰符，脱离风向时立即移除。
 // ==========================================
@@ -31,7 +31,7 @@ function essenceOfTheStormGetWind(player) {
     }
 }
 
-// 水平视角与风向量夹角是否在 45° 以内（顺风）
+// 水平视角是否在风向或风向 +180° 的 45° 范围内
 function essenceOfTheStormIsAligned(player, wind) {
     try {
         if (player == null || wind == null) return false
@@ -50,7 +50,7 @@ function essenceOfTheStormIsAligned(player, wind) {
         if (lookLength < 1.0e-4 || windLength < 1.0e-4) return false
 
         let dot = (lookX * windX + lookZ * windZ) / (lookLength * windLength)
-        return dot >= ESSENCE_OF_THE_STORM_ALIGN_COS
+        return Math.abs(dot) >= ESSENCE_OF_THE_STORM_ALIGN_COS
     } catch (e) {
         console.log('[风暴精华] 计算风向夹角失败: ' + e)
         return false
@@ -111,7 +111,7 @@ function essenceOfTheStormTick(slotContext, stack) {
         stack.nbt.putBoolean(ESSENCE_OF_THE_STORM_ACTIVE_KEY, active)
 
         if (active && !wasActive) {
-            player.tell('§e[风暴精华] 背风加成生效：移动速度 +50%，弹射物速度 +50%')
+            player.tell('§e[风暴精华] 风向加成生效：移动速度 +50%，弹射物速度 +50%')
         }
     } catch (e) {
         console.log('[风暴精华] 刷新属性失败: ' + e)
@@ -125,7 +125,7 @@ function essenceOfTheStormPickStack(firstStack, secondStack) {
     return null
 }
 
-// 卸下时清掉激活标记并收回属性，重新佩戴且仍背风时能再次提示
+// 卸下时清掉激活标记并收回属性，重新佩戴且仍处于风向范围时能再次提示
 function essenceOfTheStormOnUnequip(slotContext, firstStack, secondStack) {
     try {
         let player = slotContext.entity()

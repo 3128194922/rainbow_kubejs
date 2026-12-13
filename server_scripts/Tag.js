@@ -187,19 +187,19 @@ ServerEvents.tags("item", event => {
 })
 
 ServerEvents.tags("entity_type", event => {
-    // 冻结硬控显式免疫：原版 freeze_immune / 霜冻抗性另由 freeze_util 处理。
-    event.add('rainbow:freeze_resistant', [
-        'minecraft:ender_dragon',
-        'minecraft:elder_guardian',
-        'minecraft:warden',
-        'mutantmore:mutant_frozen_zombie',
-        'mutantmore:mutant_jungle_zombie',
-        'mutantmore:mutant_hoglin',
-        'mutantmore:mutant_husk',
-        'mutantmore:mutant_wither_skeleton',
-        'mutantmore:mutant_blaze',
-        'mutantmore:mutant_shulker'
-    ])
+    // 已停用（2026-12-13）：冻结不再读取自定义 Boss 抗性标签，只保留原版细雪免疫。
+    // event.add('rainbow:freeze_resistant', [
+    //     'minecraft:ender_dragon',
+    //     'minecraft:elder_guardian',
+    //     'minecraft:warden',
+    //     'mutantmore:mutant_frozen_zombie',
+    //     'mutantmore:mutant_jungle_zombie',
+    //     'mutantmore:mutant_hoglin',
+    //     'mutantmore:mutant_husk',
+    //     'mutantmore:mutant_wither_skeleton',
+    //     'mutantmore:mutant_blaze',
+    //     'mutantmore:mutant_shulker'
+    // ])
 })
 
 ServerEvents.tags("block", event => {

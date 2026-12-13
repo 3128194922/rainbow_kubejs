@@ -384,7 +384,7 @@ test('freezeThreshold / freezeStunTicks 保持体积×60 与 1/6 比例', () => 
     assert.equal(h.context.global.freezeStunTicks(4860), 810);
 });
 
-test('canFreezeEntity 覆盖 canFreeze / 霜冻抗性 / 免疫 tag / Boss / 迷你Boss', () => {
+test('canFreezeEntity 只保留原版细雪免疫：Boss / 霜冻抗性 / 迷你Boss 均可冻结', () => {
     const h = freezeHarness();
     let entity = new FakeFreezable();
     assert.equal(h.context.global.canFreezeEntity(entity), true);
@@ -394,11 +394,11 @@ test('canFreezeEntity 覆盖 canFreeze / 霜冻抗性 / 免疫 tag / Boss / 迷�
 
     entity = new FakeFreezable();
     entity.hasEffect = id => id === 'windswept:frost_resistance';
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 
     entity = new FakeFreezable();
     entity.hasEffect = id => id === 'alexsmobsdelight:frost_resistance';
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 
     entity = new FakeFreezable();
     entity.tagIds.add('minecraft:freeze_immune_entity_types');
@@ -406,15 +406,15 @@ test('canFreezeEntity 覆盖 canFreeze / 霜冻抗性 / 免疫 tag / Boss / 迷�
 
     entity = new FakeFreezable();
     entity.tagIds.add('forge:bosses');
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 
     entity = new FakeFreezable();
     entity.tagIds.add('rainbow:freeze_resistant');
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 
     entity = new FakeFreezable();
     entity.persistentData.putBoolean('isMiniBoss', true);
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 });
 
 test('canFreezeEntity 在 EntityType 没有 is() 时回退到 registry tag', () => {
@@ -430,7 +430,11 @@ test('canFreezeEntity 在 EntityType 没有 is() 时回退到 registry tag', () 
 
     entity = new FakeFreezable();
     entity.getType = () => 'test:boss';
-    assert.equal(h.context.global.canFreezeEntity(entity), false);
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
+
+    entity = new FakeFreezable();
+    entity.getType = () => 'minecraft:wither';
+    assert.equal(h.context.global.canFreezeEntity(entity), true);
 });
 
 test('tryTriggerFreeze：140/200 不触发，300/600/700/3000 触发', () => {

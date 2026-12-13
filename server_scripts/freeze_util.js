@@ -57,8 +57,8 @@ global.freezeStunTicks = function (threshold) {
   return Math.max(1, Math.floor(threshold / FREEZE_STUN_DIVISOR))
 }
 
-// 统一免疫/抗性判定：原版 canFreeze（冻结免疫实体 + 皮革甲）、
-// Windswept/Alex's Mobs Delight 的霜冻抗性、Boss 标签、自定义抗性标签、迷你 Boss。
+// 统一免疫判定：只保留原版细雪语义（冻结免疫实体标签 + 皮革甲）。
+// 2026-12-13 起停用 Boss / 自定义抗性 / 迷你 Boss 的额外免疫；原判定注释保留，便于回滚。
 global.canFreezeEntity = function (entity) {
   if (entity == null) return false
   if (!(entity instanceof LivingEntity)) return false
@@ -80,15 +80,16 @@ global.canFreezeEntity = function (entity) {
     } catch (ignored) {}
   }
 
-  if (entity.hasEffect('windswept:frost_resistance')) return false
-  if (entity.hasEffect('alexsmobsdelight:frost_resistance')) return false
+  // 已停用：霜冻抗性效果不再作为额外免疫，只认原版细雪免疫。
+  // if (entity.hasEffect('windswept:frost_resistance')) return false
+  // if (entity.hasEffect('alexsmobsdelight:frost_resistance')) return false
 
   let tags = freezeTags()
   if (isInEntityTag(entity, tags.immune)) return false
-  if (isInEntityTag(entity, tags.boss)) return false
-  if (isInEntityTag(entity, tags.resistant)) return false
-
-  if (entity.persistentData != null && entity.persistentData.getBoolean('isMiniBoss')) return false
+  // 已停用：Boss / 自定义抗性 / 迷你 Boss 不再阻止冻结。
+  // if (isInEntityTag(entity, tags.boss)) return false
+  // if (isInEntityTag(entity, tags.resistant)) return false
+  // if (entity.persistentData != null && entity.persistentData.getBoolean('isMiniBoss')) return false
   return true
 }
 

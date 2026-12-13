@@ -275,6 +275,69 @@ ItemEvents.tooltip((event) => {
             text.add(4, Text.darkGray("御风而行，背风者不倦"));
         }
     })
+    // 风属性饰品：判定统一读取 Living Wind 服务端风快照。
+    event.addAdvanced('rainbow:wind_pressure_charm', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 风强 ≥ 0.8：护甲 +3，击退抗性 +30%"));
+            text.add(3, Text.aqua("▸ 风暴前沿期间：移动速度 +10%"));
+            text.add(4, Text.darkGray("风越烈，甲越坚"));
+        }
+    })
+    event.addAdvanced('rainbow:still_air_pendant', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 风强 ≤ 0.10 时：移动速度 +12%，台阶高度 +0.5"));
+            text.add(3, Text.darkGray("无风处，步履最轻"));
+        }
+    })
+    event.addAdvanced('rainbow:wind_erosion_charm', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 摔落伤害按风强减免："));
+            text.add(3, Text.aqua("  风强 ≥ 0.3：-30%"));
+            text.add(4, Text.aqua("  风强 ≥ 0.9：-60%"));
+            text.add(5, Text.aqua("  风强 ≥ 1.3：完全免疫"));
+            text.add(6, Text.darkGray("风蚀石穿，落地无声"));
+        }
+    })
+    event.addAdvanced('rainbow:wind_eye_compass', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏，风强 ≥ 0.15 时留下风痕"));
+            text.add(2, Text.aqua("▸ 主动：把当前风向锁定为你的视角方向"));
+            text.add(3, Text.aqua("  持续 30 秒"));
+            text.add(4, Text.gray("  冷却 30 秒"));
+        }
+    })
+    event.addAdvanced('rainbow:headwind_shield', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于背部"));
+            text.add(2, Text.aqua("▸ 受到弹射物伤害 -20%"));
+            text.add(3, Text.aqua("▸ 主动：展开 5 秒逆风领域，"));
+            text.add(4, Text.aqua("  反射 5 格内靠近的弹射物"));
+            text.add(5, Text.gray("  冷却 20 秒"));
+        }
+    })
+    event.addAdvanced('rainbow:windwhisper_cloak', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于背部"));
+            text.add(2, Text.aqua("▸ 视线与风向同向 45° 内时（背风）："));
+            text.add(3, Text.aqua("  CombatRoll 翻滚距离 +1.5"));
+            text.add(4, Text.darkGray("风在背后，步随心动"));
+        }
+    })
     event.addAdvanced('rainbow:big_stomach', (item, advanced, text) => {
       text.add(1, Text.gray("按[SHIFT]查看详细"));
       if (event.shift) {

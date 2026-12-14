@@ -243,7 +243,9 @@ CuriosJSEvents.registerRenderer(event => {
             } = context
             let { modelManager } = Client
             let entity = slotContext.entity()
-            let model = modelManager.getModel(new ModelResourceLocation(stack.id, 'inventory'))
+            // 背部使用独立模型：物品图标走 wind_wing，翼面走 wind_wing_back + wind_wing_wings。
+            // wind_wing.json 的 overrides 引用 wind_wing_back，保证该模型被烘焙。
+            let model = modelManager.getModel(new ModelResourceLocation('rainbow:wind_wing_back', 'inventory'))
 
             matrixStack.pushPose()
             try {

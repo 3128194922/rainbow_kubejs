@@ -126,8 +126,9 @@ function windWingTryRefund(player, direction, now) {
 StartupEvents.registry('item', event => {
     event.create(WIND_WING_ITEM_ID)
         .displayName('风之翼')
-        // 继承手写 3D 翅膀模型，避免 KubeJS 自动生成平面 item/generated 覆盖。
-        .parentModel('rainbow:item/wind_wing_back')
+        // 物品栏使用独立 16×16 图标；背部 3D 翼面由 wind_wing_back 模型负责，
+        // 两者贴图不同（wind_wing / wind_wing_wings），不再共用一张图。
+        .texture('rainbow:item/wind_wing')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:back')
@@ -148,6 +149,12 @@ StartupEvents.registry('item', event => {
                     return !hasCurios(entity, WIND_WING_ITEM_ID)
                 })
         )
+})
+
+// 物品模型 wind_wing.json 的 overrides 引用 wind_wing_back，用来把背部 3D 模型
+// 拉进烘焙列表；该属性恒为 0，保证物品栏始终显示 16×16 图标而不是 3D 翼面。
+ItemEvents.modelProperties(event => {
+    event.register('rainbow:wind_wing', 'wind_wing_back', (itemStack, level, entity, seed) => 0.0)
 })
 
 // Combat Roll 真实翻滚开始事件（服务端 Forge 总线）。

@@ -46,6 +46,9 @@ function makePlayer(options = {}) {
 function loadScript({ hasWing = true, wind = makeWind(0.5, 0), config = { exhaust_on_roll: 0.1 } } = {}) {
   const captured = {
     itemId: null,
+    texture: null,
+    parentModel: null,
+    modelProperties: {},
     capability: null,
     canEquip: null,
     rollEvent: null,
@@ -85,13 +88,23 @@ function loadScript({ hasWing = true, wind = makeWind(0.5, 0), config = { exhaus
             captured.itemId = itemId;
             const itemBuilder = {
               displayName() { return itemBuilder; },
-              parentModel() { return itemBuilder; },
+              texture(value) { captured.texture = value; return itemBuilder; },
+              parentModel(value) { captured.parentModel = value; return itemBuilder; },
               rarity() { return itemBuilder; },
               maxStackSize() { return itemBuilder; },
               tag() { return itemBuilder; },
               attachCuriosCapability(capability) { captured.capability = capability; },
             };
             return itemBuilder;
+          },
+        });
+      },
+    },
+    ItemEvents: {
+      modelProperties(callback) {
+        callback({
+          register(itemId, name, getter) {
+            captured.modelProperties[`${itemId}:${name}`] = getter;
           },
         });
       },
@@ -127,6 +140,34 @@ test('风之翼注册到 back 槽位并监听 CombatRollEvent', () => {
   assert.equal(captured.canUnequip({}, {}), true);
   assert.equal(typeof captured.rollEvent, 'function');
   assert.equal(typeof captured.channels[DIRECTION_CHANNEL], 'function');
+});
+
+test('物品图标与背部翼面使用两张独立贴图', () => {
+  const { captured } = loadScript();
+  // 物品栏只认 16×16 图标；不能再继承 wind_wing_back 的 3D 模型。
+  assert.equal(captured.texture, 'rainbow:item/wind_wing');
+  assert.equal(captured.parentModel, null);
+
+  // overrides 用恒 0 属性把 wind_wing_back 拉进烘焙列表，但不改变 GUI 显示。
+  const getter = captured.modelProperties[`${ITEM_ID}:wind_wing_back`];
+  assert.equal(typeof getter, 'function');
+  assert.equal(getter({}, null, null, 0), 0);
+});
+
+test('wind_wing 模型引用独立的背部翼面模型与贴图', () => {
+  const itemModel = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'assets', 'rainbow', 'models', 'item', 'wind_wing.json'), 'utf8')
+  );
+  assert.equal(itemModel.parent, 'item/generated');
+  assert.equal(itemModel.textures.layer0, 'rainbow:item/wind_wing');
+  assert.equal(itemModel.overrides.length, 1);
+  assert.equal(itemModel.overrides[0].model, 'rainbow:item/wind_wing_back');
+
+  const backModel = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'assets', 'rainbow', 'models', 'item', 'wind_wing_back.json'), 'utf8')
+  );
+  assert.equal(backModel.textures.layer0, 'rainbow:item/wind_wing_wings');
+  assert.deepEqual(backModel.texture_size, [32, 32]);
 });
 
 test('翻滚方向与风向相反 45° 内判定为背风', () => {

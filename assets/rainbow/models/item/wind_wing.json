@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "rainbow:item/wind_wing"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "kubejs:wind_wing_back": 0.0
+      },
+      "model": "rainbow:item/wind_wing_back"
+    }
+  ]
+}

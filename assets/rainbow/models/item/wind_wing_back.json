@@ -1,8 +1,12 @@
 {
   "gui_light": "front",
+  "texture_size": [
+    32,
+    32
+  ],
   "textures": {
-    "particle": "rainbow:item/wind_wing",
-    "layer0": "rainbow:item/wind_wing"
+    "particle": "rainbow:item/wind_wing_wings",
+    "layer0": "rainbow:item/wind_wing_wings"
   },
   "elements": [
     {

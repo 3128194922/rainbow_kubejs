@@ -5,11 +5,11 @@
 // startup_scripts/cac_curios/main.js.
 // ==========================================
 
-const CAC_PEEPER_EYE_ID = 'rainbow:peeper_eye'
-const CAC_REWIND_CHARM_ID = 'rainbow:rewind_charm'
+const CAC_WATCHERS_EYE_ID = 'rainbow:watchers_eye'
+const CAC_REWIND_TALISMAN_ID = 'rainbow:rewind_talisman'
 const CAC_RAT_KING_WHISTLE_ID = 'rainbow:rat_king_whistle'
 const CAC_REFLUX_RING_ID = 'rainbow:reflux_ring'
-const CAC_COPPER_GOLEM_SPRING_ID = 'rainbow:copper_golem_spring'
+const CAC_COPPER_GOLEM_KEY_ID = 'rainbow:copper_golem_key'
 
 const CAC_SUMMON_LIFETIME_TICKS = 1200
 const CAC_REWIND_COOLDOWN_TICKS = 600
@@ -281,7 +281,7 @@ function cacTickCopperGolemSpring(slotContext, stack) {
 function cacUnequipRewindCharm(slotContext, firstStack, secondStack) {
     let player = slotContext.entity()
     if (player == null || player.level.isClientSide()) return
-    let stack = cacPickStack(CAC_REWIND_CHARM_ID, firstStack, secondStack)
+    let stack = cacPickStack(CAC_REWIND_TALISMAN_ID, firstStack, secondStack)
     if (stack == null) return
     cacNbt(stack).putBoolean('anchorSet', false)
 }
@@ -297,7 +297,7 @@ function cacUnequipRatKingWhistle(slotContext, firstStack, secondStack) {
 function cacUnequipCopperGolemSpring(slotContext, firstStack, secondStack) {
     let player = slotContext.entity()
     if (player == null || player.level.isClientSide()) return
-    let stack = cacPickStack(CAC_COPPER_GOLEM_SPRING_ID, firstStack, secondStack)
+    let stack = cacPickStack(CAC_COPPER_GOLEM_KEY_ID, firstStack, secondStack)
     if (stack == null) return
     cacRecallGolem(player, stack)
 }
@@ -310,7 +310,7 @@ function cacUseRewind(player, stack) {
         player.setStatusMessage('§d[回溯符] 已记录初始锚点')
         return
     }
-    if (player.cooldowns.isOnCooldown(CAC_REWIND_CHARM_ID)) {
+    if (player.cooldowns.isOnCooldown(CAC_REWIND_TALISMAN_ID)) {
         player.setStatusMessage('§7[回溯符] 冷却中')
         return
     }
@@ -326,7 +326,7 @@ function cacUseRewind(player, stack) {
     )
     player.setDeltaMovement(new Vec3(0, 0, 0))
     player.hurtMarked = true
-    player.cooldowns.addCooldown(CAC_REWIND_CHARM_ID, CAC_REWIND_COOLDOWN_TICKS)
+    player.cooldowns.addCooldown(CAC_REWIND_TALISMAN_ID, CAC_REWIND_COOLDOWN_TICKS)
     player.level.playSound(null, player.x, player.y, player.z, 'minecraft:item.chorus_fruit.teleport', 'players', 1.0, 1.0)
     player.level.spawnParticles('minecraft:portal', true, player.x, player.y + 1.0, player.z, 32, 0.4, 0.6, 0.4, 0.08)
     player.setStatusMessage('§d[回溯符] 已回到记录的锚点')
@@ -360,13 +360,13 @@ function cacUseCopperGolemSpring(player, stack) {
         player.setStatusMessage('§7[铜傀儡发条] 铜傀儡已收回')
         return
     }
-    if (player.cooldowns.isOnCooldown(CAC_COPPER_GOLEM_SPRING_ID)) {
+    if (player.cooldowns.isOnCooldown(CAC_COPPER_GOLEM_KEY_ID)) {
         player.setStatusMessage('§7[铜傀儡发条] 冷却中')
         return
     }
 
     cacSummonGolem(player, stack)
-    player.cooldowns.addCooldown(CAC_COPPER_GOLEM_SPRING_ID, CAC_GOLEM_COOLDOWN_TICKS)
+    player.cooldowns.addCooldown(CAC_COPPER_GOLEM_KEY_ID, CAC_GOLEM_COOLDOWN_TICKS)
     player.setStatusMessage('§d[铜傀儡发条] 铜傀儡已上发条，跟随 60 秒')
 }
 
@@ -382,10 +382,10 @@ global.CACCurios = {
 
 // 主动饰品统一接入现有技能轮盘；右键仅作为 Curios 主动触发/手持测试的补充入口。
 if (typeof registerSkill === 'function') {
-    registerSkill(CAC_REWIND_CHARM_ID, (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {
+    registerSkill(CAC_REWIND_TALISMAN_ID, (event, player, itemStack, isSubmenu, submenuIndex, shiftDown) => {
         try {
             if (player == null || player.level.isClientSide()) return
-            let stack = getCuriosItem(player, CAC_REWIND_CHARM_ID)
+            let stack = getCuriosItem(player, CAC_REWIND_TALISMAN_ID)
             if (stack == null) stack = itemStack
             if (stack == null) return
             if (shiftDown) {
@@ -410,10 +410,10 @@ if (typeof registerSkill === 'function') {
         }
     })
 
-    registerSkill(CAC_COPPER_GOLEM_SPRING_ID, (event, player, itemStack) => {
+    registerSkill(CAC_COPPER_GOLEM_KEY_ID, (event, player, itemStack) => {
         try {
             if (player == null || player.level.isClientSide()) return
-            let stack = getCuriosItem(player, CAC_COPPER_GOLEM_SPRING_ID)
+            let stack = getCuriosItem(player, CAC_COPPER_GOLEM_KEY_ID)
             if (stack == null) stack = itemStack
             cacUseCopperGolemSpring(player, stack)
         } catch (e) {
@@ -422,11 +422,11 @@ if (typeof registerSkill === 'function') {
     })
 }
 
-ItemEvents.rightClicked(CAC_REWIND_CHARM_ID, event => {
+ItemEvents.rightClicked(CAC_REWIND_TALISMAN_ID, event => {
     try {
         let player = event.player
         if (player == null || player.level.isClientSide()) return
-        let stack = getCuriosItem(player, CAC_REWIND_CHARM_ID)
+        let stack = getCuriosItem(player, CAC_REWIND_TALISMAN_ID)
         if (stack == null) return
 
         if (player.isShiftKeyDown()) {
@@ -452,11 +452,11 @@ ItemEvents.rightClicked(CAC_RAT_KING_WHISTLE_ID, event => {
     }
 })
 
-ItemEvents.rightClicked(CAC_COPPER_GOLEM_SPRING_ID, event => {
+ItemEvents.rightClicked(CAC_COPPER_GOLEM_KEY_ID, event => {
     try {
         let player = event.player
         if (player == null || player.level.isClientSide()) return
-        let stack = getCuriosItem(player, CAC_COPPER_GOLEM_SPRING_ID)
+        let stack = getCuriosItem(player, CAC_COPPER_GOLEM_KEY_ID)
         if (stack == null) return
         cacUseCopperGolemSpring(player, stack)
     } catch (e) {

@@ -5,11 +5,11 @@
 // No new textures are added; existing vanilla/C&C textures are reused.
 // ==========================================
 
-const CAC_PEEPER_EYE_ID = 'rainbow:peeper_eye'
-const CAC_REWIND_CHARM_ID = 'rainbow:rewind_charm'
+const CAC_WATCHERS_EYE_ID = 'rainbow:watchers_eye'
+const CAC_REWIND_TALISMAN_ID = 'rainbow:rewind_talisman'
 const CAC_RAT_KING_WHISTLE_ID = 'rainbow:rat_king_whistle'
 const CAC_REFLUX_RING_ID = 'rainbow:reflux_ring'
-const CAC_COPPER_GOLEM_SPRING_ID = 'rainbow:copper_golem_spring'
+const CAC_COPPER_GOLEM_KEY_ID = 'rainbow:copper_golem_key'
 
 // 同一件饰品只允许装备一个，避免多个同类效果叠加。
 function cacCurioCanEquip(slotContext, stack) {
@@ -38,9 +38,9 @@ function cacCurioUnequip(name, slotContext, firstStack, secondStack) {
 
 StartupEvents.registry('item', event => {
     // 窥视者之眼：静止时压制附近敌对生物，移动时给自己加速。
-    event.create(CAC_PEEPER_EYE_ID)
+    event.create(CAC_WATCHERS_EYE_ID)
         .displayName('窥视者之眼')
-        .texture('minecraft:item/ender_eye')
+        .texture('rainbow:item/watchers_eye')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -51,9 +51,9 @@ StartupEvents.registry('item', event => {
         )
 
     // 回溯符：记录一个锚点，右键返回；潜行右键重设锚点。
-    event.create(CAC_REWIND_CHARM_ID)
+    event.create(CAC_REWIND_TALISMAN_ID)
         .displayName('回溯符')
-        .texture('minecraft:item/clock')
+        .texture('rainbow:item/rewind_talisman')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -67,7 +67,7 @@ StartupEvents.registry('item', event => {
     // 鼠王哨子：召唤 3 只驯服鼠，右键召回。
     event.create(CAC_RAT_KING_WHISTLE_ID)
         .displayName('鼠王哨子')
-        .texture('caverns_and_chasms:item/bone_flute')
+        .texture('rainbow:item/rat_king_whistle')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -81,7 +81,7 @@ StartupEvents.registry('item', event => {
     // 反流指环：短冷却弹反投射物。
     event.create(CAC_REFLUX_RING_ID)
         .displayName('反流指环')
-        .texture('caverns_and_chasms:item/silver_ingot')
+        .texture('rainbow:item/reflux_ring')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:ring')
@@ -92,9 +92,9 @@ StartupEvents.registry('item', event => {
         )
 
     // 铜傀儡发条：召唤一只跟随 60 秒的铜傀儡，右键召回。
-    event.create(CAC_COPPER_GOLEM_SPRING_ID)
+    event.create(CAC_COPPER_GOLEM_KEY_ID)
         .displayName('铜傀儡发条')
-        .texture('caverns_and_chasms:item/copper_golem')
+        .texture('rainbow:item/copper_golem_key')
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')

@@ -6,11 +6,11 @@ $server = Get-Content -Raw (Join-Path $root 'server_scripts/cac_curios/main.js')
 $tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/cac_curios/tooltips.js')
 
 $items = @(
-    'rainbow:peeper_eye',
-    'rainbow:rewind_charm',
+    'rainbow:watchers_eye',
+    'rainbow:rewind_talisman',
     'rainbow:rat_king_whistle',
     'rainbow:reflux_ring',
-    'rainbow:copper_golem_spring'
+    'rainbow:copper_golem_key'
 )
 
 foreach ($id in $items) {
@@ -28,9 +28,9 @@ if ($server -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading
 if ($startup -match '\?\.' -or $server -match '\?\.') { throw 'optional chaining is forbidden' }
 
 $skillHandlers = @{
-    'rainbow:rewind_charm' = 'CAC_REWIND_CHARM_ID'
+    'rainbow:rewind_talisman' = 'CAC_REWIND_TALISMAN_ID'
     'rainbow:rat_king_whistle' = 'CAC_RAT_KING_WHISTLE_ID'
-    'rainbow:copper_golem_spring' = 'CAC_COPPER_GOLEM_SPRING_ID'
+    'rainbow:copper_golem_key' = 'CAC_COPPER_GOLEM_KEY_ID'
 }
 foreach ($id in $skillHandlers.Keys) {
     if ($server -notmatch ('registerSkill\(' + [regex]::Escape($skillHandlers[$id]))) { throw "missing skill wheel handler: $id" }

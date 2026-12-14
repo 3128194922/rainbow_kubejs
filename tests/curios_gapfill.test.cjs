@@ -9,24 +9,24 @@ const startupPath = path.join(__dirname, '..', 'startup_scripts', 'curios_gapfil
 const serverPath = path.join(__dirname, '..', 'server_scripts', 'curios_gapfill', 'main.js')
 
 const ITEMS = {
-  'rainbow:beastmaster_collar': 'curios:necklace',
-  'rainbow:pack_sigil': 'curios:body',
-  'rainbow:guardian_echo': 'curios:hands',
+  'rainbow:beastmaster_collar': 'curios:charm',
+  'rainbow:pack_sigil': 'curios:charm',
+  'rainbow:guardian_echo': 'curios:charm',
   'rainbow:sanctuary_ward': 'curios:back',
-  'rainbow:horn_of_plenty': 'curios:belt',
+  'rainbow:horn_of_plenty': 'curios:charm',
   'rainbow:scavenger_magnet': 'curios:charm',
-  'rainbow:tidal_gills': 'curios:feet',
+  'rainbow:tidal_gills': 'curios:charm',
   'rainbow:molten_ward': 'curios:charm',
-  'rainbow:dawn_ring': 'curios:rings',
-  'rainbow:dusk_ring': 'curios:rings',
+  'rainbow:dawn_ring': 'curios:charm',
+  'rainbow:dusk_ring': 'curios:charm',
   'rainbow:storm_barometer': 'curios:head',
   'rainbow:ember_echo': 'curios:charm',
   'rainbow:pack_hunter': 'curios:charm',
   'rainbow:hunters_mark': 'curios:head',
-  'rainbow:terrain_weaver': 'curios:belt',
-  'rainbow:arcane_prism': 'curios:necklace',
-  'rainbow:two_handed_oath': 'curios:hands',
-  'rainbow:void_anchor': 'curios:feet'
+  'rainbow:terrain_weaver': 'curios:charm',
+  'rainbow:arcane_prism': 'curios:charm',
+  'rainbow:two_handed_oath': 'curios:charm',
+  'rainbow:void_anchor': 'curios:charm'
 }
 
 function makeData() {
@@ -250,7 +250,7 @@ function loadScripts() {
   return { context, captured, globalObject }
 }
 
-test('注册 18 件补充饰品并绑定目标槽位', () => {
+test('注册 18 件补充饰品并绑定 charm/back/head 槽位', () => {
   const { captured } = loadScripts()
   assert.equal(captured.items.size, 18)
   for (const [id, slot] of Object.entries(ITEMS)) {

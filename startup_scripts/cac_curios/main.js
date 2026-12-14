@@ -84,7 +84,8 @@ StartupEvents.registry('item', event => {
         .texture('rainbow:item/reflux_ring')
         .rarity('epic')
         .maxStackSize(1)
-        .tag('curios:ring')
+        // 统一栏位策略：非 charm/back/head 的自定义饰品回退到 charm。
+        .tag('curios:charm')
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)

@@ -1214,6 +1214,7 @@ StartupEvents.registry('item', event => {
 */
 // ==========================================
 // 🦾 赛博义体系统 (Cyberware)
+// 统一栏位策略：组件只允许 charm/back/head，原 ring 栏位全部回退到 charm。
 // ==========================================
 
 // 神经处理器
@@ -1299,7 +1300,7 @@ StartupEvents.registry('item', event => {
     event.create('rainbow:subcutaneous_armor')
         .rarity("epic")
         .maxStackSize(1)
-        .tag("curios:ring")
+        .tag("curios:charm")
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {
@@ -1332,7 +1333,7 @@ StartupEvents.registry('item', event => {
     event.create('rainbow:biological_monitoring')
         .rarity("epic")
         .maxStackSize(1)
-        .tag("curios:ring")
+        .tag("curios:charm")
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {
@@ -1381,7 +1382,7 @@ StartupEvents.registry('item', event => {
     event.create('rainbow:365_exe')
         .rarity("epic")
         .maxStackSize(1)
-        .tag("curios:ring")
+        .tag("curios:charm")
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {
@@ -1421,7 +1422,7 @@ StartupEvents.registry('item', event => {
     event.create('rainbow:second_heart')
         .rarity("epic")
         .maxStackSize(1)
-        .tag("curios:ring")
+        .tag("curios:charm")
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {
@@ -1462,7 +1463,7 @@ StartupEvents.registry('item', event => {
     event.create('rainbow:german_orthopedics')
         .rarity("epic")
         .maxStackSize(1)
-        .tag("curios:ring")
+        .tag("curios:charm")
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {

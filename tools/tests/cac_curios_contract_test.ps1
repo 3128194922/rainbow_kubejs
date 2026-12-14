@@ -20,7 +20,7 @@ foreach ($id in $items) {
 }
 
 if ($startup -notmatch "'curios:charm'") { throw 'charm curio tag is missing' }
-if ($startup -notmatch "'curios:ring'") { throw 'ring curio tag is missing' }
+if ($startup -match "'curios:(ring|rings|necklace|body|hands|feet|belt)'") { throw 'unsupported curio slot remains' }
 if ($startup -notmatch 'attachCuriosCapability') { throw 'Curios capability is missing' }
 if ($startup -notmatch 'curioTick') { throw 'curioTick callbacks are missing' }
 if ($startup -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading must stay in CONST.js' }

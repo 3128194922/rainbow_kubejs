@@ -322,6 +322,64 @@ ItemEvents.tooltip((event) => {
             text.add(4, Text.darkGray("御风而行，背风者不倦"));
         }
     })
+    // 惯性核心：翻滚开窗，窗口内首次命中追加按翻滚距离换算的伤害。
+    event.addAdvanced('rainbow:inertia_core', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 翻滚后 2 秒内，首次命中额外造成伤害"));
+            text.add(3, Text.aqua("  额外伤害 = 2 +（翻滚距离 - 3）× 0.75，上限 10"));
+            text.add(4, Text.gray("  与风语者披风、踏影靴的距离加成联动"));
+            text.add(5, Text.darkGray("势未尽，力不散"));
+        }
+    })
+    // 借风符：主动技能用饥饿换一次翻滚充能。
+    event.addAdvanced('rainbow:borrowed_wind', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 主动：消耗 3 格饥饿，立刻获得 1 次翻滚充能"));
+            text.add(3, Text.gray("  兑换后需保留 7 点以上饥饿才能翻滚；充能已满时不生效"));
+            text.add(4, Text.gray("  冷却 30 秒"));
+            text.add(5, Text.darkGray("风不白借，粮不白吃"));
+        }
+    })
+    // 逆鳞坠：极限闪避成功后削弱攻击者。
+    event.addAdvanced('rainbow:retort_pendant', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 极限闪避成功后，攻击者获得虚弱 II + 缓慢 I 3 秒"));
+            text.add(3, Text.gray("  仅对敌对生物生效，不作用于玩家"));
+            text.add(4, Text.darkGray("逆鳞不可触，触之必反"));
+        }
+    })
+    // 窥隙棱镜：极限闪避/盾反后标记破绽，佩戴者对被标记目标增伤。
+    event.addAdvanced('rainbow:rift_prism', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 极限闪避或盾反成功后，给目标标记「破绽」5 秒"));
+            text.add(3, Text.aqua("▸ 你对带破绽的目标造成的伤害 +25%"));
+            text.add(4, Text.gray("  破绽只对你的伤害生效，队友不共享"));
+            text.add(5, Text.darkGray("缝隙一直在，只是无人看见"));
+        }
+    })
+    // 踏影靴：连续翻滚叠翻滚距离。
+    event.addAdvanced('rainbow:shade_tread', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
+            text.add(2, Text.aqua("▸ 8 秒内连续翻滚逐层叠加：每层翻滚距离 +0.5"));
+            text.add(3, Text.gray("  最多 3 层；4 秒不翻滚则整层清空"));
+            text.add(4, Text.darkGray("影随步生，步止影散"));
+        }
+    })
     // 风属性饰品：判定统一读取 Living Wind 服务端风快照。
     event.addAdvanced('rainbow:wind_pressure_charm', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));

@@ -156,6 +156,8 @@ StartupEvents.registry("item", event => {
     
     // 虚空粗矿
     event.create("rainbow:raw_voidore", "basic")
+    // 始冰：始冰矿挖掘掉落物，材质 rainbow:item/origin_ice
+    event.create("rainbow:origin_ice", "basic")
     // 魔爪
     //event.create("rainbow:mozhua", "basic")
 

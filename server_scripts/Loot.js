@@ -228,6 +228,12 @@ ServerEvents.blockLootTables(event => {
         let arr = loot.pools.get(0).asJsonObject.get("entries").asJsonArray
         arr.addAll(pool)
     })
+    // 始冰矿：掉落始冰
+    event.addBlock('rainbow:origin_ice_ore', loot => {
+        loot.addPool(pool => {
+            pool.addItem('rainbow:origin_ice')
+        })
+    })
     // 末地矿
     event.addBlock('rainbow:end_ore', loot => {
         loot.addPool(pool => {

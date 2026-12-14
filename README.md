@@ -253,6 +253,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:amber_bee` | 秘封琥珀，原基因提取器；实体基因系统已停用，右键不再写入基因 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js](server_scripts/Recipes.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
 | `rainbow:cleaver_upgrade` | 斩切刀升级模板 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L513-L517](server_scripts/Recipes.js#L513-L517) |
 | `rainbow:raw_voidore` | 虚空粗矿 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L303](server_scripts/Recipes.js#L303) |
+| `rainbow:origin_ice` | 始冰，始冰矿挖掘掉落物 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，掉落：[server_scripts/Loot.js](server_scripts/Loot.js) |
 | ~~`rainbow:brain`~~ | 村民脑子，耐久 300（**注册已注释**） | 注册：[startup_scripts/Registry/Registry_item.js#L195](startup_scripts/Registry/Registry_item.js#L195) |
 | ~~`rainbow:living_metal`~~ | 活体金属（**注册已注释**） | 注册：[startup_scripts/Registry/Registry_item.js#L201](startup_scripts/Registry/Registry_item.js#L201) |
 | `rainbow:controller` | 远程标靶信号器，潜行右键靶子绑定坐标，普通右键靶子远程发出红石信号 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，方块右键：[server_scripts/BlockEvents.js#L254-L284](server_scripts/BlockEvents.js#L254-L284)，配方：[server_scripts/Recipes.js#L212-L215](server_scripts/Recipes.js#L212-L215) |
@@ -284,7 +285,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 方块ID | 说明 | 实现位置 |
 |--------|------|----------|
 | `rainbow:luckyblock` | 幸运方块，铲子挖掘，草地音效 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js) |
-| `rainbow:origin_ice_ore` | 始冰矿，铁级镐挖掘，掉落 `legendary_monsters:primal_ice_shard` | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js#L275-L279](server_scripts/Loot.js#L275-L279) |
+| `rainbow:origin_ice_ore` | 始冰矿，铁级镐挖掘，半透明冰基底材质，掉落 `rainbow:origin_ice` | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js](server_scripts/Loot.js) |
 | `rainbow:void_ore` | 虚空矿，铁级镐挖掘，掉落 `rainbow:raw_voidore`，80% 概率挖掘时传送到附近末地石 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js#L282-L287](server_scripts/Loot.js#L282-L287)，传送：[server_scripts/discord.js#L200-L241](server_scripts/discord.js#L200-L241) |
 | `rainbow:soul_hex_block` | 灵脂蜡块，每 20 tick 标记周围 5 格内非玩家实体 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，tooltip：[client_scripts/tooltips.js#L408-L410](client_scripts/tooltips.js#L408-L410) |
 | `rainbow:number_computer` | 逻辑计算机 | 注册：[startup_scripts/Registry/Registry_block.js#L98](startup_scripts/Registry/Registry_block.js#L98) |
@@ -1215,7 +1216,7 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 - 粘液僵尸 → 粘液之心（权重 1/11）
 
 ### 方块掉落
-- 始冰矿 → 始冰碎片（`legendary_monsters:primal_ice_shard`）
+- 始冰矿 → 始冰（`rainbow:origin_ice`）
 - 末地矿 → 末地原矿（`rainbow:raw_endore`）
 - 末影篝火 → 末地石
 - 旗帜工作台 → 工作台本身

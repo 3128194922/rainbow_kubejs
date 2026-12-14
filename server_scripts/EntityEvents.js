@@ -88,6 +88,78 @@ EntityEvents.hurt(event => {
     entity.level.runCommandSilent(`/playsound entity.player.levelup voice ${entity.displayName.string} ${entity.x} ${entity.y} ${entity.z} 0.5 1.2`);
 });
 
+// --- 自爆背包 ---
+// 背部饰品栏中的引信炸弹：死亡时用 API 生成绑定 owner 的炸弹实体，
+// 由原版/模组的原生爆炸结算把伤害归属到佩戴者，不再使用会丢失 owner 的 /summon。
+// strength / mode 仅用于实体构造失败时的兜底爆炸。
+const BACK_BOMB_DEFINITIONS = {
+    'minecraft:tnt': { strength: 4, mode: 'tnt' },
+    'oreganized:shrapnel_bomb': { strength: 4, mode: 'none' },
+    'savage_and_ravage:spore_bomb': { strength: 4, mode: 'none' }
+}
+
+// 只扫描 back 槽，返回实际佩戴的炸弹 id 与槽位索引；没有则返回 null。
+function findBackBombSlot(entity) {
+    let handler = getCuriosHandler(entity, 'back')
+    if (!handler) return null
+    let stacks = handler.getStacks()
+    let size = stacks.getSlots()
+    for (let i = 0; i < size; i++) {
+        let stack = stacks.getStackInSlot(i)
+        if (stack == null || stack.isEmpty()) continue
+        let id = String(stack.getId())
+        if (BACK_BOMB_DEFINITIONS[id]) return { id: id, slot: i }
+    }
+    return null
+}
+
+// 用实体构造器直接绑定 owner；模组缺失时对应类为 null。
+function createOwnedBackBomb(entity, id) {
+    let level = entity.level
+    let x = entity.x
+    let y = entity.y
+    let z = entity.z
+    if (id === 'minecraft:tnt') return new PrimedTnt(level, x, y, z, entity)
+    if (id === 'oreganized:shrapnel_bomb' && ShrapnelBomb) return new ShrapnelBomb(level, x, y, z, entity)
+    if (id === 'savage_and_ravage:spore_bomb' && SporeBomb) return new SporeBomb(level, x, y, z, entity)
+    return null
+}
+
+// 优先走带 owner 的炸弹实体；构造失败则回退为 exploder(佩戴者) 的 API 爆炸。
+function spawnOwnedBackBomb(entity, id) {
+    let level = entity.level
+    try {
+        let bomb = createOwnedBackBomb(entity, id)
+        if (bomb != null) {
+            level.addFreshEntity(bomb)
+            return true
+        }
+    } catch (e) {
+        console.log('[自爆背包] 生成 ' + id + ' 实体失败，改用归属爆炸: ' + e)
+    }
+
+    let def = BACK_BOMB_DEFINITIONS[id]
+    try {
+        level.createExplosion(entity.x, entity.y, entity.z)
+            .strength(def.strength)
+            .causesFire(false)
+            .exploder(entity)
+            .explosionMode(def.mode)
+            .explode()
+        return true
+    } catch (e) {
+        console.log('[自爆背包] 归属爆炸失败 ' + id + ': ' + e)
+        return false
+    }
+}
+
+// 清空炸弹实际所在的槽位，避免旧实现固定清 0 号槽误删其它饰品。
+function clearBackBombSlot(entity, slot) {
+    let handler = getCuriosHandler(entity, 'back')
+    if (!handler) return
+    handler.getStacks().setStackInSlot(slot, ItemStack.EMPTY)
+}
+
 // 实体死亡事件
 EntityEvents.death(event => {
     const server = event.getServer();
@@ -95,16 +167,12 @@ EntityEvents.death(event => {
     const attacker = event.getSource().getPlayer();
 
     // --- 自爆背包逻辑 ---
-    // 检查玩家或实体背部饰品栏是否有爆炸物，死后触发爆炸
-    if (hasCurios(entity, "minecraft:tnt")) {
-        server.runCommandSilent(`/summon minecraft:tnt ${entity.x} ${entity.y} ${entity.z}`);
-        entity.getCuriosStacksHandler("back").get().getStacks().setStackInSlot(0, "minecraft:air");
-    } else if (hasCurios(entity, "oreganized:shrapnel_bomb")) {
-        server.runCommandSilent(`/summon oreganized:shrapnel_bomb ${entity.x} ${entity.y} ${entity.z}`);
-        entity.getCuriosStacksHandler("back").get().getStacks().setStackInSlot(0, "minecraft:air");
-    } else if (hasCurios(entity, "savage_and_ravage:spore_bomb")) {
-        server.runCommandSilent(`/summon savage_and_ravage:spore_bomb ${entity.x} ${entity.y} ${entity.z}`);
-        entity.getCuriosStacksHandler("back").get().getStacks().setStackInSlot(0, "minecraft:air");
+    // 只在确实佩戴炸弹时触发；实体生成成功后才消耗，失败则保留物品走正常死亡掉落。
+    let backBomb = findBackBombSlot(entity)
+    if (backBomb != null) {
+        if (spawnOwnedBackBomb(entity, backBomb.id)) {
+            clearBackBombSlot(entity, backBomb.slot)
+        }
     }
     
     // --- 攻击者触发逻辑 ---

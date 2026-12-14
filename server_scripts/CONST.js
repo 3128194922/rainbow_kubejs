@@ -118,6 +118,10 @@ const MATH_PI = 3.141592653589793
 const EquipmentSlot = Java.loadClass('net.minecraft.world.entity.EquipmentSlot')
 // 迷你Boss词条系统：爆炸破坏模式（自爆词条，BLOCKS=破坏方块）
 const LevelExplosionInteraction = Java.loadClass('net.minecraft.world.level.Level$ExplosionInteraction')
+// 自爆背包：引信炸弹实体。构造器直接接收 owner，爆炸伤害才会归属佩戴者。
+const PrimedTnt = Java.loadClass('net.minecraft.world.entity.item.PrimedTnt')
+const ShrapnelBomb = Java.tryLoadClass('galena.oreganized.content.entity.ShrapnelBomb')
+const SporeBomb = Java.tryLoadClass('com.teamabnormals.savage_and_ravage.common.entity.item.SporeBomb')
 // 迷你Boss词条系统：药水效果分类（驱散词条判定正面效果）
 const MobEffectCategory = Java.loadClass('net.minecraft.world.effect.MobEffectCategory')
 // 迷你Boss词条系统：方块注册表（演化蜘蛛词条放置蜘蛛网）

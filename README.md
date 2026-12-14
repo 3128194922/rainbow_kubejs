@@ -663,7 +663,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `handleBigStomach.js` | 大胃袋：任务完成（bs_done）后消耗饱和度抵消伤害 | [startup_scripts/ForgeEvents/handleBigStomach.js](startup_scripts/ForgeEvents/handleBigStomach.js) |
 | `handleDespairInsigniaDeath.js` | 极限证章：佩戴者造成的全部伤害降低50% | [startup_scripts/ForgeEvents/handleDespairInsigniaDeath.js](startup_scripts/ForgeEvents/handleDespairInsigniaDeath.js) |
 | `handleFireworkDash.js` | 烟花拳套冲刺：击退 + 撞墙二次伤害（`FireworkDashImpact*` NBT） | [startup_scripts/ForgeEvents/handleFireworkDash.js](startup_scripts/ForgeEvents/handleFireworkDash.js) |
-| `handleFreezeEffects.js` | 冻结机制：体积阈值 × Tide 温度系数（0.65..1.35，不封顶）→ 蓝冰 UV + `freezeEntityForTicks`（阈值/6）；只保留原版细雪免疫，Boss 不再额外免疫 | [startup_scripts/ForgeEvents/handleFreezeEffects.js](startup_scripts/ForgeEvents/handleFreezeEffects.js) |
+| `handleFreezeEffects.js` | 冻结机制：体积阈值 × Tide 温度系数（0.65..1.35）× 寒冷潮湿系数（最低 0.9，不封顶）→ 蓝冰 UV + `freezeEntityForTicks`（阈值/6）；只保留原版细雪免疫，Boss 不再额外免疫 | [startup_scripts/ForgeEvents/handleFreezeEffects.js](startup_scripts/ForgeEvents/handleFreezeEffects.js) |
 | ~~`handleItemAttributeModifier.js`~~ | 饕餮之锅已迁移至 MysticArtifacts；旧“已食用食物数（foodnumber）→ 攻击伤害”逻辑注释保留 | [startup_scripts/ForgeEvents/handleItemAttributeModifier.js](startup_scripts/ForgeEvents/handleItemAttributeModifier.js) |
 | `handleProjectileIFrame.js` | 弹射物无敌帧重置（EXCLUDE_PLAYER=true，三类黑名单） | [startup_scripts/ForgeEvents/handleProjectileIFrame.js](startup_scripts/ForgeEvents/handleProjectileIFrame.js) |
 | `handleUnholyCross.js` | 亵渎十字架：佩戴者造成伤害后额外造成一次 1 点真实伤害（自定义伤害类型 `rainbow:unholy_cross`，独立伤害实例） | [startup_scripts/ForgeEvents/handleUnholyCross.js](startup_scripts/ForgeEvents/handleUnholyCross.js) |

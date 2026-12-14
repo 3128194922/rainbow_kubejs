@@ -58,6 +58,7 @@ function createHarness() {
     };
 
     return {
+        context,
         effect,
         logs,
         state,
@@ -96,11 +97,13 @@ function blockPos(x = 0, y = 64, z = 0) {
 
 function makeEntity(level, options = {}) {
     const applied = [];
+    const removedEffects = [];
     let fluidCalls = 0;
     const existing = options.existing || null;
     const entity = {
         level,
         applied,
+        removedEffects,
         isLiving: () => options.living !== false,
         isAlive: () => options.alive !== false,
         isPlayer: () => options.player === true,
@@ -116,7 +119,12 @@ function makeEntity(level, options = {}) {
             return options.helmet || { isEmpty: () => true };
         },
         getEffect: () => existing,
-        addEffect: instance => applied.push(instance)
+        hasEffect: () => options.wet === true,
+        addEffect: instance => applied.push(instance),
+        removeEffect: effect => {
+            removedEffects.push(effect);
+            return true;
+        }
     };
     Object.defineProperty(entity, 'fluidCalls', { get: () => fluidCalls });
     return entity;
@@ -310,4 +318,32 @@ test('非玩家生物头部有装备仍会被雨水打湿', () => {
     h.runTicks(5, 1);
 
     assert.equal(target.applied.length, 1);
+});
+
+test('global.isWet / global.removeWetness 读写潮湿效果', () => {
+    const h = createHarness();
+    const level = makeLevel();
+    const wet = makeEntity(level, { wet: true });
+    const dry = makeEntity(level);
+
+    assert.equal(h.context.global.isWet(wet), true);
+    assert.equal(h.context.global.isWet(dry), false);
+    assert.equal(h.context.global.removeWetness(wet), true);
+    assert.deepEqual(wet.removedEffects, [h.effect]);
+});
+
+test('冻结中的实体不会重新附着潮湿', () => {
+    const h = createHarness();
+    h.context.global.isFrozen = entity => entity.frozen === true;
+    const level = makeLevel({ raining: false });
+    const frozen = makeEntity(level, { water: true });
+    const normal = makeEntity(level, { water: true });
+    frozen.frozen = true;
+    level.entities.push(frozen, normal);
+    h.state.levels.push(level);
+
+    h.runTicks(5, 1);
+
+    assert.equal(frozen.applied.length, 0);
+    assert.equal(normal.applied.length, 1);
 });

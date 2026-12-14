@@ -59,6 +59,8 @@ class FakeFreezable extends LivingEntity {
     setRemainingFireTicks(value) { this.fireTicks = value; }
     canFreeze() { return true; }
     hasEffect() { return false; }
+    isInWater() { return false; }
+    canBreatheUnderwater() { return false; }
     getItemBySlot() { return { hasTag: () => false }; }
     getType() { return { is: tag => this.tagIds.has(tag.id) }; }
     getBoundingBox() {
@@ -424,6 +426,62 @@ test('freezeThreshold 在 Tide 温度采样异常时回退基础阈值', () => {
     const entity = new FakeFreezable();
     h.context.global.getTideRawTemperature = () => { throw new Error('tide unavailable'); };
     assert.equal(h.context.global.freezeThreshold(entity), 120);
+});
+
+test('freezeWetnessFactor：极寒潮湿 -10%，温和/炎热不降低', () => {
+    const h = freezeHarness();
+    const dry = new FakeFreezable();
+    const wet = new FakeFreezable();
+    wet.wet = true;
+    h.context.global.isWet = entity => entity.wet === true;
+
+    assert.equal(h.context.global.freezeWetnessFactor(dry, -1), 1);
+    assert.equal(h.context.global.freezeWetnessFactor(wet, -1), 0.9);
+    assert.equal(h.context.global.freezeWetnessFactor(wet, -0.5), 0.95);
+    assert.equal(h.context.global.freezeWetnessFactor(wet, 0), 1);
+    assert.equal(h.context.global.freezeWetnessFactor(wet, 1), 1);
+    assert.equal(h.context.global.freezeWetnessFactor(wet, null), 1);
+});
+
+test('freezeThreshold 对寒冷潮湿目标按 10% 降低，水栖水中不享受', () => {
+    const h = freezeHarness();
+    let rawTemp = -1;
+    h.context.global.getTideRawTemperature = () => rawTemp;
+    h.context.global.isWet = entity => entity.wet === true;
+
+    const dry = new FakeFreezable();
+    const wet = new FakeFreezable();
+    wet.wet = true;
+    assert.equal(h.context.global.freezeThreshold(dry), 78);
+    assert.equal(h.context.global.freezeThreshold(wet), 70);
+    assert.equal(h.context.global.freezeStunTicks(70), 11);
+
+    rawTemp = 0;
+    assert.equal(h.context.global.freezeThreshold(wet), 120);
+
+    rawTemp = 1;
+    assert.equal(h.context.global.freezeThreshold(wet), 162);
+
+    rawTemp = -1;
+    const aquatic = new FakeFreezable();
+    aquatic.wet = true;
+    aquatic.isInWater = () => true;
+    aquatic.canBreatheUnderwater = () => true;
+    assert.equal(h.context.global.freezeThreshold(aquatic), 78);
+});
+
+test('tryTriggerFreeze 成功后消耗潮湿', () => {
+    const h = freezeHarness();
+    const entity = new FakeFreezable();
+    entity.ticksFrozen = 200;
+    const removed = [];
+    h.context.global.removeWetness = target => {
+        removed.push(target);
+        return true;
+    };
+
+    assert.equal(h.context.global.tryTriggerFreeze(entity), true);
+    assert.deepEqual(removed, [entity]);
 });
 
 test('canFreezeEntity 只保留原版细雪免疫：Boss / 霜冻抗性 / 迷你Boss 均可冻结', () => {

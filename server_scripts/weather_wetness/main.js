@@ -42,6 +42,29 @@ function wetnessGetEffect() {
     return wetnessEffectCache;
 }
 
+// 供冻结系统读取/消耗潮湿；效果对象只解析一次。
+global.isWet = function (entity) {
+    if (entity == null) return false;
+    let effect = wetnessGetEffect();
+    if (effect == null) return false;
+    try {
+        return entity.hasEffect(effect);
+    } catch (error) {
+        return false;
+    }
+}
+
+global.removeWetness = function (entity) {
+    if (entity == null) return false;
+    let effect = wetnessGetEffect();
+    if (effect == null) return false;
+    try {
+        return entity.removeEffect(effect);
+    } catch (error) {
+        return false;
+    }
+}
+
 function wetnessCollectCandidates(server) {
     let candidates = [];
     for (let level of server.getAllLevels()) {
@@ -88,6 +111,11 @@ function wetnessIsWet(entity, rainCache) {
 }
 
 function wetnessApply(entity, effect) {
+    // 冻结中的实体不再重新附着潮湿；解冻后由下一轮扫描按环境重新判定。
+    try {
+        if (global.isFrozen != null && global.isFrozen(entity)) return;
+    } catch (error) {}
+
     let existing = entity.getEffect(effect);
     // 剩余时间足够撑到下一轮时不再重复附着，减少对象分配和 addEffect 调用。
     if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) return;

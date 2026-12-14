@@ -10,6 +10,7 @@ const FREEZE_PLAYER_CAP = 140
 const FREEZE_TEMP_SLOPE = 0.35
 const FREEZE_TEMP_FACTOR_MIN = 0.65
 const FREEZE_TEMP_FACTOR_MAX = 1.35
+const FREEZE_WET_COLD_REDUCTION = 0.10
 
 function freezeTags() {
   if (global.__freezeTags == null) {
@@ -57,7 +58,35 @@ global.freezeTemperatureFactor = function (temp) {
   )
 }
 
-// 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick，最后乘 Tide 温度系数；不封顶。
+function entityHasWetness(entity) {
+  try {
+    if (global.isWet != null) return global.isWet(entity) === true
+    return entity.hasEffect('cataclysm:wetness')
+  } catch (e) {
+    return false
+  }
+}
+
+function entityIsAquaticInWater(entity) {
+  try {
+    return entity.isInWater() === true && entity.canBreatheUnderwater() === true
+  } catch (e) {
+    return false
+  }
+}
+
+// 潮湿只在寒冷环境降低阈值：极寒 -10%，温度 >= 0 时不降低。
+// 水栖生物在水中不享受该加成，避免鱼/溺尸天然更容易被冻结。
+global.freezeWetnessFactor = function (entity, temp) {
+  if (!entityHasWetness(entity)) return 1
+  if (entityIsAquaticInWater(entity)) return 1
+
+  let t = temp == null || isNaN(temp) ? 0 : Math.max(-1, Math.min(1, temp))
+  let cold = Math.max(0, -t)
+  return 1 - FREEZE_WET_COLD_REDUCTION * cold
+}
+
+// 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick，最后乘 Tide 温度系数与潮湿系数；不封顶。
 global.freezeThreshold = function (entity) {
   let aabb = entity.getBoundingBox()
   let volume = aabb.getXsize() * aabb.getYsize() * aabb.getZsize() * 3
@@ -74,7 +103,9 @@ global.freezeThreshold = function (entity) {
     temp = null
   }
 
-  return Math.max(1, Math.round(base * global.freezeTemperatureFactor(temp)))
+  let factor = global.freezeTemperatureFactor(temp)
+  let wetFactor = global.freezeWetnessFactor(entity, temp)
+  return Math.max(1, Math.round(base * factor * wetFactor))
 }
 
 // 硬控时长与阈值成正比，保持原有 1/6 比例。
@@ -236,6 +267,9 @@ global.tryTriggerFreeze = function (entity) {
   if (!global.freezeEntityForTicks(entity, stun, FREEZE_PAINT_ID)) return false
   global.applyIceUV(entity)
   global.playFreezeFeedback(entity)
+  try {
+    if (global.removeWetness != null) global.removeWetness(entity)
+  } catch (e) {}
   return true
 }
 

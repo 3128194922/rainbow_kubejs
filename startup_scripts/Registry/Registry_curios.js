@@ -3044,10 +3044,10 @@ StartupEvents.registry('item', event => {
 })
 
 // 恶魔羊皮纸
-// 功能：沿用原魔法戒指素材；佩戴时暴击率 +20%（attributeslib:crit_chance 为百分比属性，0.20 = 20%）
+// 功能：使用恶魔羊皮纸独立素材；佩戴时暴击率 +20%（attributeslib:crit_chance 为百分比属性，0.20 = 20%）
 StartupEvents.registry('item', event => {
     event.create('rainbow:demon_parchment')
-        .texture('rainbow:item/magic_ring')
+        .texture('rainbow:item/demon_parchment')
         .rarity("epic")
         .maxStackSize(1)
         .tag("curios:charm")

@@ -22,6 +22,9 @@ const CGF_TERRAIN_WEAVER_ID = 'rainbow:terrain_weaver'
 const CGF_ARCANE_PRISM_ID = 'rainbow:arcane_prism'
 const CGF_TWO_HANDED_OATH_ID = 'rainbow:two_handed_oath'
 const CGF_VOID_ANCHOR_ID = 'rainbow:void_anchor'
+const CGF_SANCTUARY_RADIUS = 6
+const CGF_SANCTUARY_DURATION_TICKS = 160
+const CGF_SANCTUARY_DYEING_ID = 'sanctuary_ward_range'
 
 const CGF_UUID_PACK_ARMOR = 'c1f0e3a1-0001-4a00-9000-000000000001'
 const CGF_UUID_PACK_SPEED = 'c1f0e3a1-0001-4a00-9000-000000000002'
@@ -780,6 +783,7 @@ function cgfUseSanctuary(player, stack) {
         return
     }
     let now = cgfNow(player)
+    cgfRemoveSanctuaryRange(player)
     let areas = global.CGFSanctuaryAreas
     let kept = []
     for (let area of areas) {
@@ -788,10 +792,39 @@ function cgfUseSanctuary(player, stack) {
     global.CGFSanctuaryAreas = kept
     global.CGFSanctuaryAreas.push({
         owner: player,
-        until: now + 160
+        until: now + CGF_SANCTUARY_DURATION_TICKS
     })
+    cgfAddSanctuaryRange(player)
     player.cooldowns.addCooldown(CGF_SANCTUARY_WARD_ID, 1200)
     player.setStatusMessage('§b[圣所结界] 已展开，持续 8 秒')
+}
+
+function cgfAddSanctuaryRange(player) {
+    try {
+        if (player == null || player.server == null) return
+        let radius = CGF_SANCTUARY_RADIUS
+        let top = radius + 2
+        // Dyeing 区域绑定玩家 UUID 并跟随移动；颜色脉冲 8 次共 160 tick 后自动移除。
+        player.server.runCommandSilent(
+            'dyeing area add color ' + CGF_SANCTUARY_DYEING_ID + ' ' + player.getUuid().toString()
+            + ' ' + (-radius) + ' ' + (-radius) + ' ' + (-radius)
+            + ' ' + radius + ' ' + top + ' ' + radius
+            + ' 50A8E8FF 90D8FFFF 1.0 20 8 remove'
+        )
+    } catch (e) {
+        console.log('[圣所结界] 添加 Dyeing 范围显示失败: ' + e)
+    }
+}
+
+function cgfRemoveSanctuaryRange(player) {
+    try {
+        if (player == null || player.server == null) return
+        player.server.runCommandSilent(
+            'dyeing area remove ' + player.getUuid().toString() + ' ' + CGF_SANCTUARY_DYEING_ID
+        )
+    } catch (e) {
+        console.log('[圣所结界] 移除 Dyeing 范围显示失败: ' + e)
+    }
 }
 
 function cgfTickSanctuaries() {
@@ -801,11 +834,17 @@ function cgfTickSanctuaries() {
     for (let area of areas) {
         let player = area.owner
         if (player == null || !player.isPlayer() || !player.isAlive()
-            || player.level == null || player.level.isClientSide()) continue
-        if (cgfNow(player) >= area.until) continue
+            || player.level == null || player.level.isClientSide()) {
+            cgfRemoveSanctuaryRange(player)
+            continue
+        }
+        if (cgfNow(player) >= area.until) {
+            cgfRemoveSanctuaryRange(player)
+            continue
+        }
         kept.push(area)
         try {
-            let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(6))
+            let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(CGF_SANCTUARY_RADIUS))
             for (let target of entities) {
                 if (target == null || !target.isLiving() || !target.isAlive()) continue
                 if (cgfIsAlly(player, target)) {

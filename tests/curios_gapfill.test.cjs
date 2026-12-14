@@ -96,6 +96,7 @@ function makePlayer(options = {}) {
     id: options.id || 1,
     age: options.age === undefined ? 20 : options.age,
     level,
+    server: options.server || null,
     curious: new Set(options.curios || []),
     attributes,
     ambient: [],
@@ -368,4 +369,32 @@ test('风暴气压计在雨天启用箭矢属性，在雷暴追加暴击伤害',
     'c1f0e3a1-0001-4a00-9000-000000000045'))
   assert.equal(player.attributes['minecraft:generic.movement_speed'].getModifier(
     'c1f0e3a1-0001-4a00-9000-000000000041'), null)
+})
+
+test('圣所结界开启时用 Dyeing 渲染有效范围并在结束后移除', () => {
+  const commands = []
+  let now = 1000
+  const server = {
+    runCommandSilent: command => commands.push(command),
+    getTickCount: () => 20
+  }
+  const { captured } = loadScripts()
+  const player = makePlayer({
+    curios: ['rainbow:sanctuary_ward'],
+    server
+  })
+  player.level.getTime = () => now
+
+  captured.rightClicks.get('rainbow:sanctuary_ward')({ player, item: {} })
+  assert.ok(commands.includes(
+    'dyeing area add color sanctuary_ward_range player-uuid -6 -6 -6 6 8 6 50A8E8FF 90D8FFFF 1.0 20 8 remove'))
+
+  commands.length = 0
+  now = 1020
+  captured.serverTick({ server })
+  assert.deepEqual(commands, [])
+
+  now = 1161
+  captured.serverTick({ server })
+  assert.deepEqual(commands, ['dyeing area remove player-uuid sanctuary_ward_range'])
 })

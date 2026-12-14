@@ -1,0 +1,46 @@
+$ErrorActionPreference = 'Stop'
+
+$root = Resolve-Path (Join-Path $PSScriptRoot '../..')
+$startup = Get-Content -Raw (Join-Path $root 'startup_scripts/cac_curios/main.js')
+$server = Get-Content -Raw (Join-Path $root 'server_scripts/cac_curios/main.js')
+$tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/cac_curios/tooltips.js')
+
+$items = @(
+    'rainbow:peeper_eye',
+    'rainbow:rewind_charm',
+    'rainbow:rat_king_whistle',
+    'rainbow:reflux_ring',
+    'rainbow:copper_golem_spring'
+)
+
+foreach ($id in $items) {
+    if ($startup -notmatch [regex]::Escape($id)) { throw "missing CAC curio registration: $id" }
+    if ($server -notmatch [regex]::Escape($id)) { throw "missing CAC curio logic: $id" }
+    if ($tooltip -notmatch [regex]::Escape($id)) { throw "missing CAC curio tooltip: $id" }
+}
+
+if ($startup -notmatch "'curios:charm'") { throw 'charm curio tag is missing' }
+if ($startup -notmatch "'curios:ring'") { throw 'ring curio tag is missing' }
+if ($startup -notmatch 'attachCuriosCapability') { throw 'Curios capability is missing' }
+if ($startup -notmatch 'curioTick') { throw 'curioTick callbacks are missing' }
+if ($startup -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading must stay in CONST.js' }
+if ($server -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading must stay in CONST.js' }
+if ($startup -match '\?\.' -or $server -match '\?\.') { throw 'optional chaining is forbidden' }
+
+$skillHandlers = @{
+    'rainbow:rewind_charm' = 'CAC_REWIND_CHARM_ID'
+    'rainbow:rat_king_whistle' = 'CAC_RAT_KING_WHISTLE_ID'
+    'rainbow:copper_golem_spring' = 'CAC_COPPER_GOLEM_SPRING_ID'
+}
+foreach ($id in $skillHandlers.Keys) {
+    if ($server -notmatch ('registerSkill\(' + [regex]::Escape($skillHandlers[$id]))) { throw "missing skill wheel handler: $id" }
+}
+
+if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
+if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }
+if ($server -notmatch 'CAC_SUMMON_LIFETIME_TICKS = 1200') { throw 'summon lifetime is missing' }
+if ($server -notmatch 'setTuningForkPos') { throw 'copper golem follow target is missing' }
+if ($server -notmatch "caverns_and_chasms:rat") { throw 'rat summon is missing' }
+if ($server -notmatch "caverns_and_chasms:copper_golem") { throw 'copper golem summon is missing' }
+
+Write-Output 'CAC curios contract: PASS'

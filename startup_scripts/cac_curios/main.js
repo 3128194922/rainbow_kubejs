@@ -19,7 +19,7 @@ function cacCurioCanEquip(slotContext, stack) {
 }
 
 // 启动脚本只注册回调，具体逻辑由 server 脚本挂到 global.CACCurios。
-// Rhino 的 a?.b() 不可靠，这里显式判空。
+// Rhino 的 optional chaining 不可靠，这里显式判空。
 function cacCurioTick(name, slotContext, stack) {
     let api = global.CACCurios
     if (api == null) return

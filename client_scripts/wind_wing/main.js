@@ -14,6 +14,7 @@ const WIND_WING_REFUND_CHANNEL = 'wind_wing_refund'
 // 翻滚冷却 80 tick，20 tick 窗口不会串到下一次翻滚，又能容忍网络往返。
 const WIND_WING_REFUND_WINDOW = 20
 
+
 // 上一次客户端观测到的 RollManager 状态。
 let windWingLastAvailableRolls = null
 let windWingLastRolling = null
@@ -21,6 +22,10 @@ let windWingLastRolling = null
 let windWingPendingRollAge = -1
 // 翻滚序号：服务端 ack 原样带回，便于日志排查（是否匹配由窗口控制）。
 let windWingRollSeq = 0
+// 扇动动画：>0 表示正在播放的剩余 tick；WIND_WING_FLAP_TICKS 为总时长。
+// 只有服务端确认背风（ack）后才播放，普通翻滚不触发。
+let windWingFlapTicks = 0
+const WIND_WING_FLAP_TICKS = 14
 
 // 从实例类向上查找字段；CombatRoll 的字段由 mixin 注入。
 function windWingFindField(cls, fieldName) {
@@ -180,6 +185,8 @@ NetworkEvents.dataReceived(WIND_WING_REFUND_CHANNEL, event => {
         // 翻滚冷却 80 tick，20 tick 窗口不可能串到下一次翻滚。
         if (windWingClientRefundCharge(manager)) {
             windWingPendingRollAge = -1
+            // 背风回补成功 = 本次翻滚被风托住：背部风翼扇动一次。
+            windWingFlapTicks = WIND_WING_FLAP_TICKS
         }
     } catch (e) {
         console.log('[风之翼] 处理充能回补失败: ' + e)
@@ -188,6 +195,8 @@ NetworkEvents.dataReceived(WIND_WING_REFUND_CHANNEL, event => {
 
 ClientEvents.tick(event => {
     try {
+        if (windWingFlapTicks > 0) windWingFlapTicks--
+
         if (windWingPendingRollAge >= 0) {
             windWingPendingRollAge++
             if (windWingPendingRollAge > WIND_WING_REFUND_WINDOW) windWingPendingRollAge = -1
@@ -243,9 +252,11 @@ CuriosJSEvents.registerRenderer(event => {
             } = context
             let { modelManager } = Client
             let entity = slotContext.entity()
-            // 背部使用独立模型：物品图标走 wind_wing，翼面走 wind_wing_back + wind_wing_wings。
-            // wind_wing.json 的 overrides 引用 wind_wing_back，保证该模型被烘焙。
-            let model = modelManager.getModel(new ModelResourceLocation('rainbow:wind_wing_back', 'inventory'))
+            // 背部使用独立模型：图标物品是 wind_wing，翼面由隐藏载体物品 wind_wing_wings 承载。
+            // ModelManager.getModel 只查注册物品的 #inventory 烘焙表，所以必须通过载体物品取，
+            // 直接取 wind_wing_back#inventory 会拿到 missing model（黑紫块）。
+            let leftModel = modelManager.getModel(new ModelResourceLocation('rainbow:wind_wing_wings_left', 'inventory'))
+            let rightModel = modelManager.getModel(new ModelResourceLocation('rainbow:wind_wing_wings_right', 'inventory'))
 
             matrixStack.pushPose()
             try {
@@ -259,16 +270,53 @@ CuriosJSEvents.registerRenderer(event => {
                 // 模型 fixed 缩放为 0.5，这里放大 2 倍，最终等效原版 1 倍大小。
                 matrixStack.scale(2.0, 2.0, 2.0)
 
-                Client.itemRenderer.render(
-                    stack,
-                    'fixed',
-                    false,
-                    matrixStack,
-                    renderTypeBuffer,
-                    light,
-                    OverlayTexture.NO_OVERLAY,
-                    model
-                )
+                // 扇动幅度：0 = 静止；成功后一个正弦周期完成“收拢 → 展开”。
+                let flapDeg = 0.0
+                if (windWingFlapTicks > 0) {
+                    let progress = 1.0 - windWingFlapTicks / WIND_WING_FLAP_TICKS
+                    flapDeg = Math.sin(progress * 3.141592653589793) * 30.0
+                }
+
+                // 单翼模型元素坐标仍是整翼坐标系（左翼 0..8，右翼 8..16），直接渲染即可。
+                // 扇动要绕翼根 x=8 旋转：先把翼根平移到原点，转完再平移回去。
+                let wingRoot = 8.0 / 16.0
+                matrixStack.pushPose()
+                try {
+                    matrixStack.translate(wingRoot, 0.0, 0.0)
+                    matrixStack.mulPose(RotationAxis.ZP.deg(flapDeg))
+                    matrixStack.translate(-wingRoot, 0.0, 0.0)
+                    Client.itemRenderer.render(
+                        stack,
+                        'fixed',
+                        false,
+                        matrixStack,
+                        renderTypeBuffer,
+                        light,
+                        OverlayTexture.NO_OVERLAY,
+                        leftModel
+                    )
+                } finally {
+                    matrixStack.popPose()
+                }
+
+                matrixStack.pushPose()
+                try {
+                    matrixStack.translate(wingRoot, 0.0, 0.0)
+                    matrixStack.mulPose(RotationAxis.ZP.deg(-flapDeg))
+                    matrixStack.translate(-wingRoot, 0.0, 0.0)
+                    Client.itemRenderer.render(
+                        stack,
+                        'fixed',
+                        false,
+                        matrixStack,
+                        renderTypeBuffer,
+                        light,
+                        OverlayTexture.NO_OVERLAY,
+                        rightModel
+                    )
+                } finally {
+                    matrixStack.popPose()
+                }
             } finally {
                 matrixStack.popPose()
             }

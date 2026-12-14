@@ -48,6 +48,7 @@ function loadScript({ hasWing = true, wind = makeWind(0.5, 0), config = { exhaus
     itemId: null,
     texture: null,
     parentModel: null,
+    items: {},
     modelProperties: {},
     capability: null,
     canEquip: null,
@@ -86,10 +87,19 @@ function loadScript({ hasWing = true, wind = makeWind(0.5, 0), config = { exhaus
         callback({
           create(itemId) {
             captured.itemId = itemId;
+            captured.items[itemId] = { texture: null, parentModel: null };
             const itemBuilder = {
               displayName() { return itemBuilder; },
-              texture(value) { captured.texture = value; return itemBuilder; },
-              parentModel(value) { captured.parentModel = value; return itemBuilder; },
+              texture(value) {
+                captured.texture = value;
+                captured.items[itemId].texture = value;
+                return itemBuilder;
+              },
+              parentModel(value) {
+                captured.parentModel = value;
+                captured.items[itemId].parentModel = value;
+                return itemBuilder;
+              },
               rarity() { return itemBuilder; },
               maxStackSize() { return itemBuilder; },
               tag() { return itemBuilder; },
@@ -133,7 +143,7 @@ function directionEvent(player, dx, dz, seq = 1) {
 
 test('风之翼注册到 back 槽位并监听 CombatRollEvent', () => {
   const { captured } = loadScript();
-  assert.equal(captured.itemId, ITEM_ID);
+  assert.ok(captured.items[ITEM_ID], '风之翼本体应被注册');
   assert.equal(typeof captured.capability, 'object');
   // Utils_Curios.js 晚于本文件加载，canUnequip 必须是延迟解析函数而不是直接引用。
   assert.equal(typeof captured.canUnequip, 'function');
@@ -145,13 +155,8 @@ test('风之翼注册到 back 槽位并监听 CombatRollEvent', () => {
 test('物品图标与背部翼面使用两张独立贴图', () => {
   const { captured } = loadScript();
   // 物品栏只认 16×16 图标；不能再继承 wind_wing_back 的 3D 模型。
-  assert.equal(captured.texture, 'rainbow:item/wind_wing');
-  assert.equal(captured.parentModel, null);
-
-  // overrides 用恒 0 属性把 wind_wing_back 拉进烘焙列表，但不改变 GUI 显示。
-  const getter = captured.modelProperties[`${ITEM_ID}:wind_wing_back`];
-  assert.equal(typeof getter, 'function');
-  assert.equal(getter({}, null, null, 0), 0);
+  assert.equal(captured.items[ITEM_ID].texture, 'rainbow:item/wind_wing');
+  assert.equal(captured.items[ITEM_ID].parentModel, null);
 });
 
 test('wind_wing 模型引用独立的背部翼面模型与贴图', () => {
@@ -160,14 +165,57 @@ test('wind_wing 模型引用独立的背部翼面模型与贴图', () => {
   );
   assert.equal(itemModel.parent, 'item/generated');
   assert.equal(itemModel.textures.layer0, 'rainbow:item/wind_wing');
-  assert.equal(itemModel.overrides.length, 1);
-  assert.equal(itemModel.overrides[0].model, 'rainbow:item/wind_wing_back');
 
   const backModel = JSON.parse(
     fs.readFileSync(path.join(__dirname, '..', 'assets', 'rainbow', 'models', 'item', 'wind_wing_back.json'), 'utf8')
   );
   assert.equal(backModel.textures.layer0, 'rainbow:item/wind_wing_wings');
-  assert.deepEqual(backModel.texture_size, [32, 32]);
+});
+
+test('左右单翼模型各含一片，UV 分别取翼面左右半', () => {
+  for (const [file, uv] of [
+    ['wind_wing_back_left.json', [0, 0, 8, 16]],
+    ['wind_wing_back_right.json', [8, 0, 16, 16]],
+  ]) {
+    const model = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '..', 'assets', 'rainbow', 'models', 'item', file), 'utf8')
+    );
+    assert.equal(model.textures.layer0, 'rainbow:item/wind_wing_wings');
+    assert.equal(model.elements.length, 1);
+    assert.deepEqual(model.elements[0].faces.north.uv, uv);
+  }
+});
+
+test('背部翼面由注册载体物品承载，保证 #inventory 被烘焙', () => {
+  const startupSource = fs.readFileSync(
+    path.join(__dirname, '..', 'startup_scripts', 'wind_wing', 'main.js'),
+    'utf8'
+  );
+  const clientSource = fs.readFileSync(
+    path.join(__dirname, '..', 'client_scripts', 'wind_wing', 'main.js'),
+    'utf8'
+  );
+  // ModelManager.getModel 只查注册物品的 #inventory；必须注册载体物品，
+  // 否则 wind_wing_back 只会进 overrides 缓存，渲染成 missing model（黑紫块）。
+  assert.match(startupSource, /rainbow:wind_wing_wings_left/);
+  assert.match(startupSource, /rainbow:wind_wing_wings_right/);
+  assert.match(startupSource, /rainbow:item\/wind_wing_back_left/);
+  assert.match(startupSource, /rainbow:item\/wind_wing_back_right/);
+  // KubeJS 总会追加 layer0；载体物品必须显式指定翼面贴图，否则会覆盖父模型并报缺失。
+  assert.match(startupSource, /\.texture\('rainbow:item\/wind_wing_wings'\)/);
+  assert.match(clientSource, /rainbow:wind_wing_wings_left/);
+  assert.match(clientSource, /rainbow:wind_wing_wings_right/);
+});
+
+test('背风回补成功后才播放扇动动画', () => {
+  const clientSource = fs.readFileSync(
+    path.join(__dirname, '..', 'client_scripts', 'wind_wing', 'main.js'),
+    'utf8'
+  );
+  // 扇动只在 ack 回补成功后置位，普通翻滚不触发。
+  assert.match(clientSource, /windWingFlapTicks = WIND_WING_FLAP_TICKS/);
+  assert.match(clientSource, /WIND_WING_FLAP_TICKS/);
+  assert.match(clientSource, /windWingFlapTicks > 0/);
 });
 
 test('翻滚方向与风向相反 45° 内判定为背风', () => {

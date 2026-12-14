@@ -149,12 +149,25 @@ StartupEvents.registry('item', event => {
                     return !hasCurios(entity, WIND_WING_ITEM_ID)
                 })
         )
-})
 
-// 物品模型 wind_wing.json 的 overrides 引用 wind_wing_back，用来把背部 3D 模型
-// 拉进烘焙列表；该属性恒为 0，保证物品栏始终显示 16×16 图标而不是 3D 翼面。
-ItemEvents.modelProperties(event => {
-    event.register('rainbow:wind_wing', 'wind_wing_back', (itemStack, level, entity, seed) => 0.0)
+    // 背部翼面载体：Curios 渲染通过 ModelManager.getModel 取模型，而该方法只查
+    // “注册物品的 #inventory”烘焙表；overrides 引用的模型进的是另一份缓存，
+    // 取不到就会渲染成黑紫 missing model。这里注册两个隐藏物品分别承载左右翼，
+    // 让它们成为真正的 #inventory 烘焙项，也便于各自绕翼根扇动。
+    // 这两个物品不进创造栏，正常玩法拿不到。
+    event.create('rainbow:wind_wing_wings_left')
+        .displayName('风之翼（左翼）')
+        // 必须显式指定贴图：KubeJS 总会追加 layer0，缺省会指向不存在的
+        // item/wind_wing_wings_left，覆盖父模型贴图并报 missing texture。
+        .texture('rainbow:item/wind_wing_wings')
+        .parentModel('rainbow:item/wind_wing_back_left')
+        .maxStackSize(1)
+
+    event.create('rainbow:wind_wing_wings_right')
+        .displayName('风之翼（右翼）')
+        .texture('rainbow:item/wind_wing_wings')
+        .parentModel('rainbow:item/wind_wing_back_right')
+        .maxStackSize(1)
 })
 
 // Combat Roll 真实翻滚开始事件（服务端 Forge 总线）。

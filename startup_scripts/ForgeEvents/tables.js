@@ -33,7 +33,9 @@ const FORGE_ATTACK_CURIO_CODES = {
     "rainbow:gold_glove": 4,
     "rainbow:wandering_gummy_pack": 5,
     // 石之羽：攻击事件中的迅捷效果。
-    "rainbow:stone_feather": 6
+    "rainbow:stone_feather": 6,
+    // 西西弗石：攻击事件中的恢复与冷却。
+    "rainbow:sisyphus_stone": 7
 };
 
 // 根目录 startup 脚本通过 global 读取这些表，遵守项目跨目录调用规范。

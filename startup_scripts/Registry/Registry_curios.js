@@ -3078,6 +3078,26 @@ StartupEvents.registry('item', event => {
         )
 })
 
+// 西西弗石：攻击实体时恢复 10 点生命值，触发后冷却 10 秒。
+// 攻击逻辑位于 startup_scripts/ForgeEvents/handleAttackCurios.js。
+StartupEvents.registry('item', event => {
+    event.create('rainbow:sisyphus_stone')
+        .displayName('西西弗石')
+        .texture('rainbow:item/sisyphus_stone')
+        .rarity('epic')
+        .maxStackSize(1)
+        .tag('curios:charm')
+        .attachCuriosCapability(
+            CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
+                .canEquip((slotContext, stack) => {
+                    let entity = slotContext.entity();
+                    if (entity == null) return false;
+                    if (hasCurios(entity, 'rainbow:sisyphus_stone')) return false;
+                    return true;
+                })
+        )
+})
+
 //撒旦圣歌
 // 功能：每 1% 暴击率增加 2% 暴击效果（连续比例：暴击效果加成 = 暴击率 × 2）
 // 暴击率会随装备/药水效果实时变化，因此 curioTick 每 tick 按当前暴击率刷新暴击伤害临时修饰符；

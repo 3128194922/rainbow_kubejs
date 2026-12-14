@@ -83,6 +83,20 @@ function handleAttackCurios(event, entity, target, context) {
         }
     }
 
+    // 西西弗石：攻击实体时恢复 10 点生命值，触发后冷却 10 秒。
+    if (hasAttackCurio('rainbow:sisyphus_stone', 7)) {
+        try {
+            if (entity != null && entity.isPlayer()) {
+                if (!entity.cooldowns.isOnCooldown('rainbow:sisyphus_stone')) {
+                    entity.heal(10);
+                    entity.cooldowns.addCooldown('rainbow:sisyphus_stone', SecoundToTick(10));
+                }
+            }
+        } catch (err) {
+            console.log('[西西弗石] 攻击恢复生命值失败: ' + err);
+        }
+    }
+
     // 末影之握：攻击时为目标附着末影火 3秒（60 tick）
     // 末影火、生灵火的颜色/伤害/熄灭规则统一由 server_scripts/morefire_compat.js 设定。
     if (hasAttackCurio('rainbow:ender_glove', 1)) {

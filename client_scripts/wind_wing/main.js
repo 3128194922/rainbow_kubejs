@@ -270,21 +270,26 @@ CuriosJSEvents.registerRenderer(event => {
                 // 模型 fixed 缩放为 0.5，这里放大 2 倍，最终等效原版 1 倍大小。
                 matrixStack.scale(2.0, 2.0, 2.0)
 
-                // 扇动幅度：0 = 静止；成功后一个正弦周期完成“收拢 → 展开”。
+                // 扇动幅度：0 = 静止；成功后一个正弦周期完成“向上张开 → 收回”。
+                // 符号约定（已用 Docs/Evidence/20261214-wind-wing-split/simulate_flap.py 验证）：
+                //   左翼 +deg / 右翼 -deg => 翼尖向上、向外张开；负值会向下收拢。
                 let flapDeg = 0.0
                 if (windWingFlapTicks > 0) {
                     let progress = 1.0 - windWingFlapTicks / WIND_WING_FLAP_TICKS
                     flapDeg = Math.sin(progress * 3.141592653589793) * 30.0
                 }
 
-                // 单翼模型元素坐标仍是整翼坐标系（左翼 0..8，右翼 8..16），直接渲染即可。
-                // 扇动要绕翼根 x=8 旋转：先把翼根平移到原点，转完再平移回去。
-                let wingRoot = 8.0 / 16.0
+                // 枢轴在“中间偏上”的翼根处：模型坐标 (8, 12, 8)。
+                // ItemRenderer(FIXED) 先 translate(-0.5) 再 scale(0.5)，所以模型坐标
+                // m 在枢轴空间的落点是 m/32 - 0.25：模型中心 m=8 -> 0，顶边 m=16 -> +0.25。
+                // y=12 对应 +0.125（离顶边 1/4 处），即屏幕上的中间偏上。
+                let pivotX = 8.0 / 32.0 - 0.25
+                let pivotY = 12.0 / 32.0 - 0.25
                 matrixStack.pushPose()
                 try {
-                    matrixStack.translate(wingRoot, 0.0, 0.0)
+                    matrixStack.translate(pivotX, pivotY, 0.0)
                     matrixStack.mulPose(RotationAxis.ZP.deg(flapDeg))
-                    matrixStack.translate(-wingRoot, 0.0, 0.0)
+                    matrixStack.translate(-pivotX, -pivotY, 0.0)
                     Client.itemRenderer.render(
                         stack,
                         'fixed',
@@ -301,9 +306,9 @@ CuriosJSEvents.registerRenderer(event => {
 
                 matrixStack.pushPose()
                 try {
-                    matrixStack.translate(wingRoot, 0.0, 0.0)
+                    matrixStack.translate(pivotX, pivotY, 0.0)
                     matrixStack.mulPose(RotationAxis.ZP.deg(-flapDeg))
-                    matrixStack.translate(-wingRoot, 0.0, 0.0)
+                    matrixStack.translate(-pivotX, -pivotY, 0.0)
                     Client.itemRenderer.render(
                         stack,
                         'fixed',

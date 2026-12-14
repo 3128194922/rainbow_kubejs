@@ -1,5 +1,5 @@
 // priority: 4500
-// 多心经：在护甲、保护、现有饰品减伤及汉剑斩杀伤害写入后，限制过高的单次实际伤害。
+// 多心经：在护甲、保护、现有饰品减伤等伤害写入后，限制过高的单次实际伤害。
 const HEART_SUTRA_ITEM_ID = 'rainbow:the_heart_sutra'
 const HEART_SUTRA_COOLDOWN_TICKS = 400
 const HEART_SUTRA_DAMAGE_RATIO = 0.1

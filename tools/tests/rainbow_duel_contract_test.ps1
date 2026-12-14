@@ -7,9 +7,24 @@ $weapon = Get-Content -Raw (Join-Path $root 'startup_scripts/ForgeEvents/handleW
 $duelMainPath = Join-Path $root 'startup_scripts/rainbow/duel/main.js'
 $tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/tooltips.js')
 $tables = Get-Content -Raw (Join-Path $root 'startup_scripts/ForgeEvents/tables.js')
+$duelModel = Join-Path $root 'assets/rainbow/models/item/duel.json'
+$duelModelTexture = Join-Path $root 'assets/rainbow/textures/item/duel_32.png'
+$duelTexture = Join-Path $root 'assets/rainbow/textures/item/duel.png'
 
 if ($registry -notmatch 'event\.create\("rainbow:duel"[\s\S]*?modifyAttribute\("attributeslib:dodge_chance"\s*,\s*"duel_dodge_chance"\s*,\s*0\.2\s*,\s*"addition"\)') {
     throw 'duel main-hand dodge attribute is missing'
+}
+if ($registry -notmatch 'event\.create\("rainbow:duel"[\s\S]*?\.texture\("rainbow:item/duel"\)[\s\S]*?\.parentModel\("item/handheld"\)') {
+    throw 'duel does not use the 2D handheld texture model'
+}
+if (Test-Path -LiteralPath $duelModel) {
+    throw 'duel still has a custom 3D item model'
+}
+if (Test-Path -LiteralPath $duelModelTexture) {
+    throw 'duel still has the old 3D model texture'
+}
+if (-not (Test-Path -LiteralPath $duelTexture)) {
+    throw 'duel 2D texture is missing'
 }
 if ($weapon -notmatch 'getUuid\(\)\.toString\(\)' -or $weapon -notmatch 'putString\("target_uuid"') {
     throw 'duel target UUID tracking is missing'

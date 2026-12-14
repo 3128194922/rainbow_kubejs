@@ -1207,12 +1207,6 @@ ItemEvents.tooltip((event) => {
             text.add(5, Text.aqua("冷却 2 秒"));
         }
     })
-    // 汉剑为无限耐久的普通剑；近战命中生命低于 25% 的存活实体时触发斩杀。
-    event.addAdvanced('rainbow:han_sword', (item, advanced, text) => {
-        text.add(1, Text.gray('攻击不会损耗耐久，没有主动技能'));
-        text.add(2, Text.red('近战命中当前生命低于最大生命 25% 的目标时斩杀'));
-    })
-
     // 武士刀
     event.addAdvanced('mysticartifacts:katana', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));

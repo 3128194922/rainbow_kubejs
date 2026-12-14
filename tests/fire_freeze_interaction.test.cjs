@@ -428,22 +428,18 @@ test('freezeThreshold 在 Tide 温度采样异常时回退基础阈值', () => {
     assert.equal(h.context.global.freezeThreshold(entity), 120);
 });
 
-test('freezeWetnessFactor：极寒潮湿 -10%，温和/炎热不降低', () => {
+test('freezeWetnessFactor：潮湿固定 -10%，与温度无关', () => {
     const h = freezeHarness();
     const dry = new FakeFreezable();
     const wet = new FakeFreezable();
     wet.wet = true;
     h.context.global.isWet = entity => entity.wet === true;
 
-    assert.equal(h.context.global.freezeWetnessFactor(dry, -1), 1);
-    assert.equal(h.context.global.freezeWetnessFactor(wet, -1), 0.9);
-    assert.equal(h.context.global.freezeWetnessFactor(wet, -0.5), 0.95);
-    assert.equal(h.context.global.freezeWetnessFactor(wet, 0), 1);
-    assert.equal(h.context.global.freezeWetnessFactor(wet, 1), 1);
-    assert.equal(h.context.global.freezeWetnessFactor(wet, null), 1);
+    assert.equal(h.context.global.freezeWetnessFactor(dry), 1);
+    assert.equal(h.context.global.freezeWetnessFactor(wet), 0.9);
 });
 
-test('freezeThreshold 对寒冷潮湿目标按 10% 降低，水栖水中不享受', () => {
+test('freezeThreshold 对潮湿目标固定降低 10%，与温度独立，水栖水中不享受', () => {
     const h = freezeHarness();
     let rawTemp = -1;
     h.context.global.getTideRawTemperature = () => rawTemp;
@@ -457,10 +453,12 @@ test('freezeThreshold 对寒冷潮湿目标按 10% 降低，水栖水中不享�
     assert.equal(h.context.global.freezeStunTicks(70), 11);
 
     rawTemp = 0;
-    assert.equal(h.context.global.freezeThreshold(wet), 120);
+    assert.equal(h.context.global.freezeThreshold(dry), 120);
+    assert.equal(h.context.global.freezeThreshold(wet), 108);
 
     rawTemp = 1;
-    assert.equal(h.context.global.freezeThreshold(wet), 162);
+    assert.equal(h.context.global.freezeThreshold(dry), 162);
+    assert.equal(h.context.global.freezeThreshold(wet), 146);
 
     rawTemp = -1;
     const aquatic = new FakeFreezable();

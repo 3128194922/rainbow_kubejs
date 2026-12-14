@@ -10,7 +10,7 @@ const FREEZE_PLAYER_CAP = 140
 const FREEZE_TEMP_SLOPE = 0.35
 const FREEZE_TEMP_FACTOR_MIN = 0.65
 const FREEZE_TEMP_FACTOR_MAX = 1.35
-const FREEZE_WET_COLD_REDUCTION = 0.10
+const FREEZE_WET_REDUCTION = 0.10
 
 function freezeTags() {
   if (global.__freezeTags == null) {
@@ -75,15 +75,12 @@ function entityIsAquaticInWater(entity) {
   }
 }
 
-// 潮湿只在寒冷环境降低阈值：极寒 -10%，温度 >= 0 时不降低。
+// 潮湿固定降低 10% 阈值，与 Tide 温度系数相互独立。
 // 水栖生物在水中不享受该加成，避免鱼/溺尸天然更容易被冻结。
-global.freezeWetnessFactor = function (entity, temp) {
+global.freezeWetnessFactor = function (entity) {
   if (!entityHasWetness(entity)) return 1
   if (entityIsAquaticInWater(entity)) return 1
-
-  let t = temp == null || isNaN(temp) ? 0 : Math.max(-1, Math.min(1, temp))
-  let cold = Math.max(0, -t)
-  return 1 - FREEZE_WET_COLD_REDUCTION * cold
+  return 1 - FREEZE_WET_REDUCTION
 }
 
 // 阈值：碰撞箱体积 × 3 后取整，再 × 60 tick，最后乘 Tide 温度系数与潮湿系数；不封顶。
@@ -104,7 +101,7 @@ global.freezeThreshold = function (entity) {
   }
 
   let factor = global.freezeTemperatureFactor(temp)
-  let wetFactor = global.freezeWetnessFactor(entity, temp)
+  let wetFactor = global.freezeWetnessFactor(entity)
   return Math.max(1, Math.round(base * factor * wetFactor))
 }
 

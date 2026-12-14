@@ -107,6 +107,12 @@ ServerEvents.tags("item", event => {
     event.add('skillwheel:skills', ['rainbow:glacial_lantern'])
     event.add('skillwheel:skills_ui', ['rainbow:glacial_lantern'])
 
+    // 血肉科技饰品：六件全部走 curios:charm；过载核心与血肉诱饵带主动技能。
+    event.add('curios:charm', ['rainbow:flesh_hunter_medal','rainbow:extraterrestrial_steel_charm',
+        'rainbow:chainsaw_tooth_pendant','rainbow:deep_burn_ember','rainbow:overload_core','rainbow:flesh_lure'])
+    event.add('skillwheel:skills', ['rainbow:overload_core','rainbow:flesh_lure'])
+    event.add('skillwheel:skills_ui', ['rainbow:overload_core','rainbow:flesh_lure'])
+
     //技能饰品二级菜单
     event.add('skillwheel:submenu',['rainbow:lyre'])
 

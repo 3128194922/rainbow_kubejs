@@ -67,6 +67,8 @@ const DamageSource = Java.loadClass('net.minecraft.world.damagesource.DamageSour
 // 电系兼容：给被电系伤害命中的目标附着 eeeabsmobs 感电效果
 const MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance')
 const Registries = Java.loadClass('net.minecraft.core.registries.Registries')
+// 血肉科技饰品：按实体标签识别 clanginghowl:techno_flesh 生物。
+const TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const ResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
 const LootParams = Java.loadClass('net.minecraft.world.level.storage.loot.LootParams')
 const LootContextParams = Java.loadClass('net.minecraft.world.level.storage.loot.parameters.LootContextParams')

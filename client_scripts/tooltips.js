@@ -385,6 +385,65 @@ ItemEvents.tooltip((event) => {
             text.add(4, Text.darkGray("风在背后，步随心动"));
         }
     })
+    // 血肉科技饰品（clanginghowl 联动）
+    event.addAdvanced('rainbow:flesh_hunter_medal', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 击杀血肉生物叠 1 层，最多 10 层"));
+            text.add(2, Text.aqua("▸ 每层对血肉生物伤害 +2%"));
+            text.add(3, Text.aqua("▸ 30 秒无击杀后每 30 秒掉 1 层"));
+            text.add(4, Text.darkGray("血肉越厚，猎手越兴奋"));
+        }
+    })
+    event.addAdvanced('rainbow:extraterrestrial_steel_charm', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 近战命中施加宇宙辐射 20 秒"));
+            text.add(2, Text.aqua("▸ 对血肉生物额外 +4 伤害"));
+            text.add(3, Text.darkGray("天外钢的余温仍在脉动"));
+        }
+    })
+    event.addAdvanced('rainbow:chainsaw_tooth_pendant', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 暴击叠加锯血，最高 IV 级"));
+            text.add(2, Text.aqua("▸ 锯血每级 -5% 最大生命"));
+            text.add(3, Text.aqua("▸ 带锯血的目标无法被治疗"));
+            text.add(4, Text.darkGray("齿痕不会自己长回来"));
+        }
+    })
+    event.addAdvanced('rainbow:deep_burn_ember', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 近战命中施加深燃 10 秒并点燃 4 秒"));
+            text.add(2, Text.aqua("▸ 深燃期间目标受到火焰伤害 +60%"));
+            text.add(3, Text.darkGray("火苗钻进伤口里继续烧"));
+        }
+    })
+    event.addAdvanced('rainbow:overload_core', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 主动：8 秒过载，+45% 移速、+4 攻击"));
+            text.add(2, Text.aqua("▸ 过载结束后护甲 -40%，持续 10 秒"));
+            text.add(3, Text.gray("  冷却 40 秒"));
+            text.add(4, Text.darkGray("推得越狠，壳裂得越深"));
+        }
+    })
+    event.addAdvanced('rainbow:flesh_lure', (item, advanced, text) => {
+        text.add(1, Text.gray("按[SHIFT]查看详细"));
+        if (event.shift) {
+            text.remove(1);
+            text.add(1, Text.aqua("▸ 主动：10 秒内吸引周围怪物"));
+            text.add(2, Text.aqua("▸ 12 格内血肉生物强制锁定你"));
+            text.add(3, Text.gray("  冷却 30 秒"));
+            text.add(4, Text.darkGray("把猎手变成猎物"));
+        }
+    })
     event.addAdvanced('rainbow:big_stomach', (item, advanced, text) => {
       text.add(1, Text.gray("按[SHIFT]查看详细"));
       if (event.shift) {

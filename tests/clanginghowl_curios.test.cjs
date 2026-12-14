@@ -17,6 +17,15 @@ const ITEM_IDS = [
   'rainbow:flesh_lure',
 ];
 
+const ITEM_TEXTURES = {
+  'rainbow:flesh_hunter_medal': 'rainbow:item/flesh_hunter_medal',
+  'rainbow:extraterrestrial_steel_charm': 'rainbow:item/extraterrestrial_steel_charm',
+  'rainbow:chainsaw_tooth_pendant': 'rainbow:item/chainsaw_tooth_pendant',
+  'rainbow:deep_burn_ember': 'rainbow:item/deep_burn_ember',
+  'rainbow:overload_core': 'rainbow:item/overload_core',
+  'rainbow:flesh_lure': 'rainbow:item/flesh_lure',
+};
+
 function makeNbt(initial = {}) {
   const store = new Map(Object.entries(initial));
   return {
@@ -119,6 +128,7 @@ function loadScripts(options = {}) {
   const captured = {
     items: [],
     capabilities: {},
+    textures: {},
     skills: {},
     hurt: null,
     death: null,
@@ -128,6 +138,7 @@ function loadScripts(options = {}) {
   const itemBuilder = id => {
     const builder = {
       displayName() { return builder; },
+      texture(value) { captured.textures[id] = value; return builder; },
       rarity() { return builder; },
       maxStackSize() { return builder; },
       tag() { return builder; },
@@ -211,6 +222,15 @@ test('注册 6 件饰品并全部挂 curios:charm 与 Curios 能力', () => {
     assert.ok(captured.capabilities[id], id + ' 缺少 Curios 能力');
   }
   assert.equal(typeof captured.capabilities['rainbow:flesh_hunter_medal'].curioTick, 'function');
+});
+
+test('6 件饰品都绑定 16x 素材纹理，且路径与物品 id 对应', () => {
+  const { captured } = loadScripts();
+  assert.deepEqual(captured.textures, ITEM_TEXTURES);
+  for (const [id, texture] of Object.entries(ITEM_TEXTURES)) {
+    const png = path.join(__dirname, '..', 'assets', 'rainbow', 'textures', 'item', texture.split('/').pop() + '.png');
+    assert.ok(fs.existsSync(png), id + ' 纹理文件不存在: ' + png);
+  }
 });
 
 test('血肉猎手勋章：对血肉生物按层数增伤，普通生物不加成', () => {

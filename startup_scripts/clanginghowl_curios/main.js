@@ -15,6 +15,16 @@ const CH_DEEP_BURN_EMBER_ID = 'rainbow:deep_burn_ember'
 const CH_OVERLOAD_CORE_ID = 'rainbow:overload_core'
 const CH_FLESH_LURE_ID = 'rainbow:flesh_lure'
 
+// 图标来自 MC-items-16x-01a27376（16×16）；素材名与物品 id 不同时按物品 id 落盘：
+// starsteel_charm→extraterrestrial_steel_charm、sawtooth_pendant→chainsaw_tooth_pendant、
+// deepfire_ember→deep_burn_ember、flesh_bait→flesh_lure。
+const CH_FLESH_HUNTER_MEDAL_TEXTURE = 'rainbow:item/flesh_hunter_medal'
+const CH_STEEL_CHARM_TEXTURE = 'rainbow:item/extraterrestrial_steel_charm'
+const CH_CHAINSAW_PENDANT_TEXTURE = 'rainbow:item/chainsaw_tooth_pendant'
+const CH_DEEP_BURN_EMBER_TEXTURE = 'rainbow:item/deep_burn_ember'
+const CH_OVERLOAD_CORE_TEXTURE = 'rainbow:item/overload_core'
+const CH_FLESH_LURE_TEXTURE = 'rainbow:item/flesh_lure'
+
 // clanginghowl:techno_flesh 标签的静态兜底名单；标签 API 不可用时仍能识别血肉生物。
 const CH_TECHNO_FLESH_IDS = {
     'clanginghowl:heart_of_decay': true,
@@ -306,6 +316,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.player.CriticalHitEvent', e
 StartupEvents.registry('item', event => {
     event.create(CH_FLESH_HUNTER_MEDAL_ID)
         .displayName('血肉猎手勋章')
+        .texture(CH_FLESH_HUNTER_MEDAL_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -318,6 +329,7 @@ StartupEvents.registry('item', event => {
 
     event.create(CH_STEEL_CHARM_ID)
         .displayName('天外钢护符')
+        .texture(CH_STEEL_CHARM_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -329,6 +341,7 @@ StartupEvents.registry('item', event => {
 
     event.create(CH_CHAINSAW_PENDANT_ID)
         .displayName('电锯齿坠饰')
+        .texture(CH_CHAINSAW_PENDANT_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -340,6 +353,7 @@ StartupEvents.registry('item', event => {
 
     event.create(CH_DEEP_BURN_EMBER_ID)
         .displayName('深燃火种')
+        .texture(CH_DEEP_BURN_EMBER_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -351,6 +365,7 @@ StartupEvents.registry('item', event => {
 
     event.create(CH_OVERLOAD_CORE_ID)
         .displayName('过载核心')
+        .texture(CH_OVERLOAD_CORE_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')
@@ -362,6 +377,7 @@ StartupEvents.registry('item', event => {
 
     event.create(CH_FLESH_LURE_ID)
         .displayName('血肉诱饵')
+        .texture(CH_FLESH_LURE_TEXTURE)
         .rarity('epic')
         .maxStackSize(1)
         .tag('curios:charm')

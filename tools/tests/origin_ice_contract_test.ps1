@@ -12,10 +12,14 @@ $itemTexture = Join-Path $root 'assets/rainbow/textures/item/origin_ice.png'
 if ($const -notmatch "const MapColor = Java\.loadClass\('net\.minecraft\.world\.level\.material\.MapColor'\)") {
     throw 'MapColor class is not loaded in CONST.js'
 }
-if ($blockRegistry -notmatch 'event\.create\("rainbow:origin_ice_ore"[\s\S]*?\.defaultTranslucent\(\)') {
-    throw 'origin ice ore does not use the translucent render type'
+$originIceRegistration = [regex]::Match($blockRegistry, 'event\.create\("rainbow:origin_ice_ore"[^\r\n]*').Value
+if (-not $originIceRegistration) {
+    throw 'origin ice ore registration is missing'
 }
-if ($blockRegistry -notmatch 'event\.create\("rainbow:origin_ice_ore"[\s\S]*?\.mapColor\(MapColor\.ICE\)') {
+if ($originIceRegistration -match '\.default(?:Translucent|Cutout)\(\)') {
+    throw 'origin ice ore must use opaque rendering'
+}
+if ($originIceRegistration -notmatch '\.mapColor\(MapColor\.ICE\)') {
     throw 'origin ice ore does not use the ice map color'
 }
 if ($itemRegistry -notmatch 'event\.create\("rainbow:origin_ice",\s*"basic"\)') {
@@ -42,14 +46,14 @@ Add-Type -AssemblyName System.Drawing
 $bitmap = [System.Drawing.Bitmap]::FromFile($blockTexture)
 try {
     if ($bitmap.Width -ne 16 -or $bitmap.Height -ne 16) { throw 'origin ice ore texture is not 16x16' }
-    $semiTransparent = 0
+    $nonOpaque = 0
     for ($y = 0; $y -lt $bitmap.Height; $y++) {
         for ($x = 0; $x -lt $bitmap.Width; $x++) {
             $alpha = $bitmap.GetPixel($x, $y).A
-            if ($alpha -gt 0 -and $alpha -lt 255) { $semiTransparent++ }
+            if ($alpha -ne 255) { $nonOpaque++ }
         }
     }
-    if ($semiTransparent -eq 0) { throw 'origin ice ore texture has no semi-transparent pixels' }
+    if ($nonOpaque -gt 0) { throw "origin ice ore texture has $nonOpaque non-opaque pixels" }
 }
 finally { $bitmap.Dispose() }
 

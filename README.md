@@ -285,7 +285,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 方块ID | 说明 | 实现位置 |
 |--------|------|----------|
 | `rainbow:luckyblock` | 幸运方块，铲子挖掘，草地音效 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js) |
-| `rainbow:origin_ice_ore` | 始冰矿，铁级镐挖掘，半透明冰基底材质，掉落 `rainbow:origin_ice` | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js](server_scripts/Loot.js) |
+| `rainbow:origin_ice_ore` | 始冰矿，铁级镐挖掘，不透光冰基底材质，掉落 `rainbow:origin_ice` | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js](server_scripts/Loot.js) |
 | `rainbow:void_ore` | 虚空矿，铁级镐挖掘，掉落 `rainbow:raw_voidore`，80% 概率挖掘时传送到附近末地石 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，战利品：[server_scripts/Loot.js#L282-L287](server_scripts/Loot.js#L282-L287)，传送：[server_scripts/discord.js#L200-L241](server_scripts/discord.js#L200-L241) |
 | `rainbow:soul_hex_block` | 灵脂蜡块，每 20 tick 标记周围 5 格内非玩家实体 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，tooltip：[client_scripts/tooltips.js#L408-L410](client_scripts/tooltips.js#L408-L410) |
 | `rainbow:number_computer` | 逻辑计算机 | 注册：[startup_scripts/Registry/Registry_block.js#L98](startup_scripts/Registry/Registry_block.js#L98) |

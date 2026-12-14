@@ -225,9 +225,11 @@ test('扇动枢轴在中间偏上的翼根，左右向上张开', () => {
   );
   // 枢轴必须用 m/32-0.25 换算（模型中心 m=8 -> 0）；用 m/16 会把枢轴顶到翼根上沿。
   assert.match(clientSource, /pivotY = 12\.0 \/ 32\.0 - 0\.25/);
-  // 左翼正角、右翼负角才是向上张开；两处符号必须相反。
-  assert.match(clientSource, /RotationAxis\.ZP\.deg\(flapDeg\)/);
-  assert.match(clientSource, /RotationAxis\.ZP\.deg\(-flapDeg\)/);
+  // 左翼负角、右翼正角才是两翼分别向外挥动；两处符号必须相反。
+  const degMatches = [...clientSource.matchAll(/RotationAxis\.ZP\.deg\((-?)flapDeg\)/g)];
+  assert.equal(degMatches.length, 2, '应有两处扇动旋转');
+  assert.equal(degMatches[0][1], '-', '左翼应为 -flapDeg');
+  assert.equal(degMatches[1][1], '', '右翼应为 +flapDeg');
 });
 
 test('翻滚方向与风向相反 45° 内判定为背风', () => {

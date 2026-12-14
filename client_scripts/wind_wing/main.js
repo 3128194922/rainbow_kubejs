@@ -272,7 +272,7 @@ CuriosJSEvents.registerRenderer(event => {
 
                 // 扇动幅度：0 = 静止；成功后一个正弦周期完成“向上张开 → 收回”。
                 // 符号约定（已用 Docs/Evidence/20261214-wind-wing-split/simulate_flap.py 验证）：
-                //   左翼 +deg / 右翼 -deg => 翼尖向上、向外张开；负值会向下收拢。
+                //   左翼 -deg / 右翼 +deg => 两翼分别向外挥动；反号则向内收拢。
                 let flapDeg = 0.0
                 if (windWingFlapTicks > 0) {
                     let progress = 1.0 - windWingFlapTicks / WIND_WING_FLAP_TICKS
@@ -288,7 +288,7 @@ CuriosJSEvents.registerRenderer(event => {
                 matrixStack.pushPose()
                 try {
                     matrixStack.translate(pivotX, pivotY, 0.0)
-                    matrixStack.mulPose(RotationAxis.ZP.deg(flapDeg))
+                    matrixStack.mulPose(RotationAxis.ZP.deg(-flapDeg))
                     matrixStack.translate(-pivotX, -pivotY, 0.0)
                     Client.itemRenderer.render(
                         stack,
@@ -307,7 +307,7 @@ CuriosJSEvents.registerRenderer(event => {
                 matrixStack.pushPose()
                 try {
                     matrixStack.translate(pivotX, pivotY, 0.0)
-                    matrixStack.mulPose(RotationAxis.ZP.deg(-flapDeg))
+                    matrixStack.mulPose(RotationAxis.ZP.deg(flapDeg))
                     matrixStack.translate(-pivotX, -pivotY, 0.0)
                     Client.itemRenderer.render(
                         stack,

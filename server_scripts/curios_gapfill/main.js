@@ -397,7 +397,7 @@ function cgfTickScavengerMagnet(slotContext, stack) {
     try {
         let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(5))
         for (let entity of entities) {
-            if (entity == null || !(entity instanceof ItemEntity) || entity.isRemoved()) continue
+            if (entity == null || !(entity instanceof ItemEntity) || !entity.isAlive()) continue
             let dx = player.getX() - entity.getX()
             let dy = player.getY() + 0.5 - entity.getY()
             let dz = player.getZ() - entity.getZ()
@@ -560,7 +560,8 @@ function cgfOnLivingHurt(event) {
                 if (cgfHas(attacker, CGF_HUNTERS_MARK_ID)) {
                     let markOwner = victim.persistentData.getString(CGF_MARK_OWNER)
                     let markUntil = victim.persistentData.getLong(CGF_MARK_UNTIL)
-                    if (markOwner === cgfUuid(attacker) && (markUntil <= 0 || cgfNow(attacker) <= markUntil)) {
+                    if (markOwner === cgfUuid(attacker)
+                        && markUntil > 0 && cgfNow(attacker) <= markUntil) {
                         event.setAmount(event.getAmount() * 1.15)
                     }
                 }
@@ -682,7 +683,21 @@ function cgfOnShieldParried(event) {
 
 function cgfIsMatureCrop(state) {
     try {
-        if (state == null || !state.hasTag('minecraft:crops')) return false
+        if (state == null) return false
+        let isCrop = false
+        try {
+            isCrop = state.hasTag('minecraft:crops')
+        } catch (e) {
+            isCrop = false
+        }
+        if (!isCrop) {
+            try {
+                isCrop = state.getBlock().hasTag('minecraft:crops')
+            } catch (e) {
+                isCrop = false
+            }
+        }
+        if (!isCrop) return false
         let property = state.getBlock().getStateDefinition().getProperty('age')
         if (property == null) return false
         let value = state.getValue(property)

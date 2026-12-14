@@ -12,7 +12,7 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:cork_charm',
         name: '软木护符',
-        texture: 'stardew_fishing:item/cork_bobber',
+        texture: 'rainbow:item/cork_charm',
         rarity: 'rare',
         attribute: 'stardew_fishing:bar_size',
         amount: 6,
@@ -21,7 +21,7 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:trap_charm',
         name: '陷阱护符',
-        texture: 'stardew_fishing:item/trap_bobber',
+        texture: 'rainbow:item/trap_charm',
         rarity: 'rare',
         attribute: 'stardew_fishing:line_strength',
         amount: 0.15,
@@ -30,7 +30,7 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:treasure_charm',
         name: '宝藏护符',
-        texture: 'stardew_fishing:item/treasure_bobber',
+        texture: 'rainbow:item/treasure_charm',
         rarity: 'rare',
         attribute: 'stardew_fishing:treasure_chance_bonus',
         amount: 0.04,
@@ -39,7 +39,7 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:golden_hook_charm',
         name: '金钩护符',
-        texture: 'tide:item/golden_fishing_bobber',
+        texture: 'rainbow:item/golden_hook_charm',
         rarity: 'epic',
         attribute: 'stardew_fishing:golden_chest_bonus',
         amount: 0.015,
@@ -48,7 +48,7 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:angler_medal',
         name: '渔夫勋章',
-        texture: 'stardew_fishing:item/quality_bobber',
+        texture: 'rainbow:item/angler_medal',
         rarity: 'rare',
         attribute: 'stardew_fishing:exp_multiplier',
         amount: 0.25,
@@ -58,86 +58,86 @@ const FISHING_CURIOS_DEFINITIONS = [
     {
         id: 'rainbow:patience_charm',
         name: '耐心护符',
-        texture: 'tide:item/lunar_calendar',
+        texture: 'rainbow:item/patience_charm',
         rarity: 'rare'
     },
     {
         id: 'rainbow:precision_charm',
         name: '精准护符',
-        texture: 'tide:item/fish_finder',
+        texture: 'rainbow:item/precision_charm',
         rarity: 'epic'
     },
     {
         id: 'rainbow:combo_charm',
         name: '连击护符',
-        texture: 'tide:item/golden_line',
+        texture: 'rainbow:item/combo_charm',
         rarity: 'epic'
     },
     {
         id: 'rainbow:legendary_hunter_charm',
         name: '传说猎人护符',
-        texture: 'tide:item/pearl_fishing_bobber',
+        texture: 'rainbow:item/legendary_hunter_charm',
         rarity: 'epic'
     },
     {
         id: 'rainbow:chest_magnet_charm',
         name: '宝箱磁铁',
-        texture: 'tide:item/nautilus_fishing_bobber',
+        texture: 'rainbow:item/chest_magnet_charm',
         rarity: 'epic'
     },
     {
         id: 'rainbow:sonar_charm',
         name: '声呐护符',
-        texture: 'stardew_fishing:item/sonar_bobber',
+        texture: 'rainbow:item/sonar_charm',
         rarity: 'rare'
     },
     // C. Tide 捕获后额外抽鱼 / 图鉴 / 放生
     {
         id: 'rainbow:tide_heart',
         name: '潮汐之心',
-        texture: 'tide:item/heart_fishing_bobber',
+        texture: 'rainbow:item/tide_heart',
         rarity: 'epic'
     },
     {
         id: 'rainbow:lunar_pendant',
         name: '月相坠饰',
-        texture: 'tide:item/lunar_calendar',
+        texture: 'rainbow:item/lunar_pendant',
         rarity: 'rare'
     },
     {
         id: 'rainbow:magma_pendant',
         name: '熔脉坠饰',
-        texture: 'tide:item/blazing_fishing_rod',
+        texture: 'rainbow:item/magma_pendant',
         rarity: 'rare'
     },
     {
         id: 'rainbow:abyss_compass',
         name: '深渊罗盘',
-        texture: 'tide:item/echo_fishing_bobber',
+        texture: 'rainbow:item/abyss_compass',
         rarity: 'epic'
     },
     {
         id: 'rainbow:storm_bell',
         name: '风暴铃',
-        texture: 'tide:item/weather_radio',
+        texture: 'rainbow:item/storm_bell',
         rarity: 'rare'
     },
     {
         id: 'rainbow:bait_pouch',
         name: '鱼饵袋',
-        texture: 'tide:item/bait',
+        texture: 'rainbow:item/bait_pouch',
         rarity: 'rare'
     },
     {
         id: 'rainbow:journal_scholar',
         name: '图鉴学者徽章',
-        texture: 'tide:item/fishing_journal',
+        texture: 'rainbow:item/journal_scholar',
         rarity: 'epic'
     },
     {
         id: 'rainbow:release_charm',
         name: '放生护符',
-        texture: 'tide:item/fish_slice',
+        texture: 'rainbow:item/release_charm',
         rarity: 'rare'
     }
 ]

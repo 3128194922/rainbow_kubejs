@@ -17,9 +17,6 @@ const CAC_RAT_COOLDOWN_TICKS = 1200
 const CAC_GOLEM_COOLDOWN_TICKS = 1200
 const CAC_REFLUX_COOLDOWN_TICKS = 60
 
-// C&C 的音符叉控制器是现成的跟随 API；类加载失败时降级为普通铜傀儡。
-const CacTuningForkItem = Java.tryLoadClass('com.teamabnormals.caverns_and_chasms.common.item.copper.TuningForkItem')
-
 function cacNbt(stack) {
     if (stack.nbt == null) stack.nbt = {}
     return stack.nbt
@@ -108,15 +105,6 @@ function cacActiveGolem(player, stack) {
     return null
 }
 
-function cacStopGolemControl(player) {
-    if (CacTuningForkItem == null) return
-    try {
-        CacTuningForkItem.setControlledGolem(player, null)
-        CacTuningForkItem.setForgetGolemTime(player, 0)
-    } catch (e) {
-    }
-}
-
 function cacRecallGolem(player, stack) {
     let golem = cacActiveGolem(player, stack)
     if (golem != null) {
@@ -126,7 +114,6 @@ function cacRecallGolem(player, stack) {
         }
     }
     cacNbt(stack).putString('golemUuid', '')
-    cacStopGolemControl(player)
 }
 
 function cacSummonGolem(player, stack) {
@@ -139,25 +126,7 @@ function cacSummonGolem(player, stack) {
     golem.persistentData.putString('CACCurioOwner', player.uuid.toString())
     golem.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_SUMMON_LIFETIME_TICKS)
 
-    if (CacTuningForkItem != null) {
-        try {
-            // 先写入控制器再 spawn，C&C 的跟随目标才会立即生效。
-            CacTuningForkItem.setControlledGolem(player, golem)
-            CacTuningForkItem.setForgetGolemTime(player, 200)
-        } catch (e) {
-            console.log('[铜傀儡发条] 写入音符叉控制失败: ' + e)
-        }
-    }
-
     golem.spawn()
-    if (CacTuningForkItem != null) {
-        try {
-            // spawn 后再写一次，兼容不同加载顺序。
-            CacTuningForkItem.setControlledGolem(player, golem)
-            CacTuningForkItem.setForgetGolemTime(player, 200)
-        } catch (e) {
-        }
-    }
     cacNbt(stack).putString('golemUuid', golem.uuid.toString())
     level.playSound(null, player.x, player.y, player.z, 'caverns_and_chasms:entity.copper_golem.gear', 'players', 0.8, 1.0)
 }
@@ -285,7 +254,6 @@ function cacTickCopperGolemSpring(slotContext, stack) {
         } catch (e) {
         }
         nbt.putString('golemUuid', '')
-        cacStopGolemControl(player)
         return
     }
 
@@ -295,7 +263,6 @@ function cacTickCopperGolemSpring(slotContext, stack) {
         } catch (e) {
         }
         nbt.putString('golemUuid', '')
-        cacStopGolemControl(player)
         return
     }
 
@@ -304,13 +271,10 @@ function cacTickCopperGolemSpring(slotContext, stack) {
         golem.setPos(player.x + 1.0, player.y, player.z + 1.0)
     }
 
-    if (CacTuningForkItem != null) {
-        try {
-            CacTuningForkItem.setControlledGolem(player, golem)
-            CacTuningForkItem.setForgetGolemTime(player, 200)
-            CacTuningForkItem.attractGolemToPos(player.blockPosition(), player)
-        } catch (e) {
-        }
+    // CopperGolem 自带 FollowTuningForkGoal；写入目标点即可让它跟随。
+    try {
+        golem.setTuningForkPos(player.blockPosition())
+    } catch (e) {
     }
 }
 

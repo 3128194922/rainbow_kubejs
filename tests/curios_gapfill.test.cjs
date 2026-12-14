@@ -211,6 +211,7 @@ function loadScripts() {
           create(id) {
             const builder = {
               displayName() { return builder },
+              texture() { return builder },
               rarity() { return builder },
               maxStackSize() { return builder },
               tag(tag) { currentTag = tag; return builder },
@@ -259,6 +260,18 @@ test('注册 18 件补充饰品并绑定目标槽位', () => {
   }
   assert.ok(captured.items.get('rainbow:beastmaster_collar').cap.attributes.length >= 1)
   assert.ok(captured.items.get('rainbow:arcane_prism').cap.attributes.length >= 2)
+})
+
+test('18 件补充饰品均有同名 16x16 PNG 素材', () => {
+  const textureDir = path.join(__dirname, '..', 'assets', 'rainbow', 'textures', 'item')
+  for (const id of Object.keys(ITEMS)) {
+    const pngPath = path.join(textureDir, id.split(':')[1] + '.png')
+    assert.ok(fs.existsSync(pngPath), `缺少贴图 ${pngPath}`)
+    const buffer = fs.readFileSync(pngPath)
+    assert.equal(buffer.toString('ascii', 1, 4), 'PNG', `${pngPath} 不是 PNG`)
+    assert.equal(buffer.readUInt32BE(16), 16, `${pngPath} 宽度不是 16`)
+    assert.equal(buffer.readUInt32BE(20), 16, `${pngPath} 高度不是 16`)
+  }
 })
 
 test('绑定四类 Forge 事件和三个技能轮盘主动技能', () => {

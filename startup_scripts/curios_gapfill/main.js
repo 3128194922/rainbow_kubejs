@@ -73,6 +73,7 @@ function cgfBuildCapability(tickName, unequipName, attributes) {
 function cgfRegisterItem(event, id, displayName, slot, tickName, unequipName, attributes) {
     let builder = event.create(id)
         .displayName(displayName)
+        .texture('rainbow:item/' + id.split(':')[1])
         .rarity('epic')
         .maxStackSize(1)
         .tag(slot)

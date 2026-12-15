@@ -4,7 +4,11 @@ MoreFireEvents.damage(event => {
     let entity = event.getEntity()
     let source = event.getDamageSource()
     if (entity == null || source == null) return
-    if (!(entity instanceof LivingEntity)) {
+    // 运行时实体是 KubeJS 包装对象，instanceof 对 Java 类返回 false，优先用 isLiving()。
+    let entityIsLiving = typeof entity.isLiving === 'function'
+      ? entity.isLiving()
+      : entity instanceof LivingEntity
+    if (!entityIsLiving) {
       if (global.meltFreeze) global.meltFreeze(entity)
       return
     }
@@ -29,8 +33,12 @@ MoreFireEvents.damage(event => {
       return
     }
 
-    // 非感电目标：仍按 MoreFire 自定义伤害结算，但火焰要能融化冻结。
-    if (global.meltFreeze) global.meltFreeze(entity)
+    // 非感电目标：仍按 MoreFire 自定义伤害结算，统一交给元素反应入口处理融冰。
+    if (global.handleElementalFireReaction) {
+      global.handleElementalFireReaction(entity, source)
+    } else if (global.meltFreeze) {
+      global.meltFreeze(entity)
+    }
   } catch (e) {
     console.log('[MoreFire] 自定义火焰兼容处理失败: ' + e)
   }

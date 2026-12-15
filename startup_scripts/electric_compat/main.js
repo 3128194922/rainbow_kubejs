@@ -112,6 +112,9 @@ function electricCompatIsElectricSource(source) {
     }
 }
 
+// 供元素反应模块复用同一套电系来源识别，避免两处维护不同白名单。
+global.isElectricDamageSource = electricCompatIsElectricSource
+
 /**
  * 灾变潮湿增伤默认只处理 #minecraft:is_lightning。
  * 对 eeeabsmobs 的通用伤害类型（magic / mobAttack / bypass_shield）在这里按同一公式补算，

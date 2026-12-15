@@ -8,10 +8,21 @@ function handleFreezeEffects(event, attacker, victim, source, range_damage, thro
         if (event == null || event.isCanceled() || event.getAmount() <= 0) return;
         if (!victim || victim.isDeadOrDying()) return;
 
-        // 火焰融冰：玩家也走这条。已冻结解冻，未冻结当前积累 ×0.5。
+        // 火焰统一交给元素反应入口：直接火伤融化硬控并附加易伤，环境火仍只融冰。
         if (source != null && source.is(DamageTypeTags.IS_FIRE)) {
-            if (global.meltFreeze) global.meltFreeze(victim);
+            if (global.handleElementalFireReaction) {
+                global.handleElementalFireReaction(victim, source);
+            } else if (global.meltFreeze) {
+                global.meltFreeze(victim);
+            }
             return;
+        }
+
+        // 电系直接命中硬控冻结目标时触发超导；传播由元素反应模块限制为一跳。
+        if (global.isElectricDamageSource != null
+            && global.isElectricDamageSource(source)
+            && global.handleElementalSuperconduction != null) {
+            global.handleElementalSuperconduction(victim, source);
         }
 
         if (victim.isPlayer()) return;

@@ -5,6 +5,7 @@
 
 const FREEZE_PAINT_ID = 'freeze_ice'
 const FREEZE_GEN_TAG = 'RainbowFreezeGen'
+const FREEZE_END_TICK_TAG = 'RainbowFreezeEndTick'
 const FREEZE_STUN_DIVISOR = 6
 const FREEZE_PLAYER_CAP = 140
 const FREEZE_TEMP_SLOPE = 0.35
@@ -22,6 +23,70 @@ function freezeTags() {
   }
   return global.__freezeTags
 }
+
+function freezeReadLong(entity, key) {
+  try {
+    if (entity.persistentData != null && typeof entity.persistentData.getLong === 'function') {
+      return entity.persistentData.getLong(key)
+    }
+  } catch (e) {
+    console.log('[冻结] 读取计时数据失败(' + key + '): ' + e)
+  }
+  return 0
+}
+
+function freezeWriteLong(entity, key, value) {
+  try {
+    if (entity.persistentData != null && typeof entity.persistentData.putLong === 'function') {
+      entity.persistentData.putLong(key, value)
+    }
+  } catch (e) {
+    console.log('[冻结] 写入计时数据失败(' + key + '): ' + e)
+  }
+}
+
+function freezeNowTick(entity) {
+  try {
+    if (entity.level != null && typeof entity.level.getTime === 'function') {
+      return entity.level.getTime()
+    }
+  } catch (e) {
+    console.log('[冻结] 读取世界时间失败: ' + e)
+  }
+  return 0
+}
+
+function freezeSetEndTick(entity, tick) {
+  freezeWriteLong(entity, FREEZE_END_TICK_TAG, tick)
+}
+
+function freezeClearEndTick(entity) {
+  freezeWriteLong(entity, FREEZE_END_TICK_TAG, 0)
+}
+
+function freezeIsLiving(entity) {
+  try {
+    if (entity == null) return false
+    if (typeof entity.isLiving === 'function') return entity.isLiving() === true
+    return entity instanceof LivingEntity
+  } catch (e) {
+    console.log('[冻结] 判定生物实体失败: ' + e)
+    return false
+  }
+}
+
+// KubeJS 的 Java 包装对象不能用 instanceof 识别 Tide 混入接口，改查方法是否存在。
+function freezeHasTideControl(entity) {
+  try {
+    return entity != null
+      && typeof entity.tide$isFrozen === 'function'
+      && typeof entity.tide$setFrozen === 'function'
+  } catch (e) {
+    return false
+  }
+}
+
+global.isFreezableEntity = freezeHasTideControl
 
 // KubeJS 的 EntityType 在部分版本没有暴露 is(TagKey)，这里优先用 is，
 // 失败时回退到 ForgeRegistries 的 tag 集合，避免整段冻结逻辑被 TypeError 吞掉。
@@ -114,7 +179,7 @@ global.freezeStunTicks = function (threshold) {
 // 2026-12-13 起停用 Boss / 自定义抗性 / 迷你 Boss 的额外免疫；原判定注释保留，便于回滚。
 global.canFreezeEntity = function (entity) {
   if (entity == null) return false
-  if (!(entity instanceof LivingEntity)) return false
+  if (!freezeIsLiving(entity)) return false
   if (entity.isDeadOrDying()) return false
 
   let vanillaCanFreeze = true
@@ -147,13 +212,38 @@ global.canFreezeEntity = function (entity) {
 }
 
 global.isFrozen = function (entity) {
-  return entity instanceof FreezableMob && entity.tide$isFrozen()
+  return freezeHasTideControl(entity) && entity.tide$isFrozen()
+}
+
+// 供元素反应读取已经生效的硬控剩余时间；0 表示当前没有可传播的硬控。
+global.getRemainingHardFreezeTicks = function (entity) {
+  if (entity == null || !global.isFrozen(entity)) return 0
+  let endTick = freezeReadLong(entity, FREEZE_END_TICK_TAG)
+  if (endTick <= 0) return 0
+  let remaining = endTick - freezeNowTick(entity)
+  return remaining > 0 ? Math.floor(remaining) : 0
+}
+
+// 元素反应只能延长硬控，不能覆盖成更短时长；同时补足霜冻积累和蓝冰视觉。
+global.applyHardFreezeForTicks = function (entity, ticks) {
+  if (entity == null || !global.canFreezeEntity(entity)) return false
+  if (!freezeHasTideControl(entity)) return false
+  let duration = Math.max(1, Math.floor(ticks))
+  if (global.getRemainingHardFreezeTicks(entity) >= duration) return false
+
+  let currentFrozen = entity.getTicksFrozen()
+  let threshold = global.freezeThreshold(entity)
+  if (currentFrozen < threshold) entity.setTicksFrozen(threshold)
+  if (!global.freezeEntityForTicks(entity, duration, FREEZE_PAINT_ID)) return false
+  global.applyIceUV(entity)
+  return true
 }
 
 // 只置位，不负责计时；计时统一走 freezeEntityForTicks。
 global.freezeEntity = function (entity) {
   if (!global.canFreezeEntity(entity)) return false
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
+  freezeClearEndTick(entity)
   entity.tide$setFrozen(true)
   return true
 }
@@ -162,18 +252,20 @@ global.freezeEntity = function (entity) {
 // 旧定时器不会解冻新冻结，也不会误删新 UV。
 global.freezeEntityForTicks = function (entity, ticks, paintId) {
   if (!global.canFreezeEntity(entity)) return false
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
   if (entity.level == null || entity.level.server == null) return false
 
   let duration = Math.max(1, Math.floor(ticks))
   let gen = entity.persistentData.getInt(FREEZE_GEN_TAG) + 1
   entity.persistentData.putInt(FREEZE_GEN_TAG, gen)
+  freezeSetEndTick(entity, freezeNowTick(entity) + duration)
   entity.tide$setFrozen(true)
 
   let server = entity.level.server
   server.scheduleInTicks(duration, function () {
     if (entity.persistentData.getInt(FREEZE_GEN_TAG) !== gen) return
     entity.tide$setFrozen(false)
+    freezeClearEndTick(entity)
     if (paintId != null) {
       try {
         server.runCommandSilent('/dyeing uv remove ' + entity.uuid.toString() + ' ' + paintId)
@@ -186,18 +278,21 @@ global.freezeEntityForTicks = function (entity, ticks, paintId) {
 }
 
 global.unfreezeEntity = function (entity) {
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
   if (!entity.tide$isFrozen()) return false
   entity.tide$setFrozen(false)
+  freezeClearEndTick(entity)
   return true
 }
 
 global.toggleFreeze = function (entity) {
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
   if (entity.tide$isFrozen()) {
     entity.tide$setFrozen(false)
+    freezeClearEndTick(entity)
     return false
   } else {
+    freezeClearEndTick(entity)
     entity.tide$setFrozen(true)
     return true
   }
@@ -252,7 +347,7 @@ global.playBreakFeedback = function (entity) {
 // 已冻结时不重复触发，避免同一次攻击刷新硬控。
 global.tryTriggerFreeze = function (entity) {
   if (!global.canFreezeEntity(entity)) return false
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
   if (entity.tide$isFrozen()) return false
 
   let threshold = global.freezeThreshold(entity)
@@ -275,7 +370,7 @@ global.tryTriggerFreeze = function (entity) {
 global.meltFreeze = function (entity) {
   if (entity == null || entity.isDeadOrDying()) return false
 
-  let wasFrozen = entity instanceof FreezableMob && entity.tide$isFrozen()
+  let wasFrozen = freezeHasTideControl(entity) && entity.tide$isFrozen()
   let current = entity.getTicksFrozen()
 
   if (wasFrozen) {
@@ -283,6 +378,7 @@ global.meltFreeze = function (entity) {
       entity.persistentData.putInt(FREEZE_GEN_TAG, entity.persistentData.getInt(FREEZE_GEN_TAG) + 1)
     }
     entity.tide$setFrozen(false)
+    freezeClearEndTick(entity)
     entity.setTicksFrozen(Math.floor(current * 0.5))
     global.removeIceUV(entity)
     return true
@@ -298,13 +394,14 @@ global.meltFreeze = function (entity) {
 // 破冰：清除冻结与积累，用于 shiledattack 蓄力攻击。
 global.breakFreeze = function (entity) {
   if (entity == null || entity.isDeadOrDying()) return false
-  if (!(entity instanceof FreezableMob)) return false
+  if (!freezeHasTideControl(entity)) return false
   if (!entity.tide$isFrozen()) return false
 
   if (entity.persistentData != null) {
     entity.persistentData.putInt(FREEZE_GEN_TAG, entity.persistentData.getInt(FREEZE_GEN_TAG) + 1)
   }
   entity.tide$setFrozen(false)
+  freezeClearEndTick(entity)
   entity.setTicksFrozen(0)
   global.removeIceUV(entity)
   global.playBreakFeedback(entity)

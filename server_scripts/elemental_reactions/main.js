@@ -12,9 +12,9 @@ const ELEMENTAL_REACTION_SUPERCONDUCTION_MAX_TARGETS = 6
 const ELEMENTAL_REACTION_SUPERCONDUCTION_LOCK_TICKS = 10
 
 const ELEMENTAL_REACTION_TEXT_COLORS = {
-  overload: 0xFF7A32,
-  melt: 0xFFD27F,
-  superconduction: 0x66E0FF
+  overload: 0xFFFFFF,
+  melt: 0xFFFFFF,
+  superconduction: 0xFFFFFF
 }
 
 const ELEMENTAL_REACTION_KEYS = {
@@ -260,18 +260,18 @@ global.applyMeltingVulnerability = function (victim, attacker) {
   }
 }
 
-// 所有火焰路径统一进入这里：命中感电时让超载优先；否则直接火伤融化硬控目标。
+// 所有火焰路径统一进入这里：命中感电时让超载优先；否则任意火源融化硬控目标。
 global.handleElementalFireReaction = function (victim, source) {
   try {
     if (victim == null || victim.isDeadOrDying()) return false
     let wasFrozen = global.isFrozen != null && global.isFrozen(victim)
-    let isDirect = reactionIsDirectAttacker(victim, source)
 
     // 命中前已有感电时由原版/MoreFire 路径触发超载；即使第三方监听器已先清除感电，
     // 仍按快照阻止本次火伤同时触发融化，避免一次命中双反应。
     if (reactionHadElectrifiedBeforeHit(victim, source)) return false
 
-    if (wasFrozen && isDirect) {
+    // 环境火（火焰方块、燃烧等）没有直接攻击者，也允许触发融化和融化易伤。
+    if (wasFrozen) {
       let canReact = reactionTryLock(
         victim,
         ELEMENTAL_REACTION_KEYS.meltLastTick,
@@ -280,7 +280,7 @@ global.handleElementalFireReaction = function (victim, source) {
       if (global.meltFreeze == null || !global.meltFreeze(victim)) return false
 
       if (canReact) {
-        let attacker = source.getActual()
+        let attacker = source != null ? source.getActual() : null
         global.applyMeltingVulnerability(victim, attacker)
         reactionPlayMeltFeedback(victim)
       }

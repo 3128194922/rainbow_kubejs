@@ -247,6 +247,7 @@ test('融化：直接火伤解除硬控、施加 50% 易伤并播放灭火音效
     assert.ok(target.commands.some(command => command.includes('minecraft:block.fire.extinguish')));
     assert.ok(target.commands.some(command => command.includes('particle minecraft:cloud')));
     assert.deepEqual(harness.texts.map(entry => entry.text), ['融化']);
+    assert.equal(harness.texts[0].color, 0xFFFFFF);
 });
 
 test('融化：易伤持续期间再次融化只解除控制，不叠加也不刷新时长', () => {
@@ -264,7 +265,7 @@ test('融化：易伤持续期间再次融化只解除控制，不叠加也不�
     assert.equal(harness.texts.filter(entry => entry.text === '融化').length, 2);
 });
 
-test('融化：感电目标优先超载，环境火只融冰不附加易伤', () => {
+test('融化：感电目标优先超载，环境火也能触发完整融化', () => {
     const harness = loadReactionHarness();
     const shocked = new FakeEntity(1, 0, { effects: ['eeeabsmobs:electrified_effect'] });
     shocked.frozen = true;
@@ -278,10 +279,24 @@ test('融化：感电目标优先超载，环境火只融冰不附加易伤', ()
 
     const environmental = new FakeEntity(3);
     environmental.frozen = true;
-    harness.sandbox.global.handleElementalFireReaction(environmental, makeSource(null));
+    const environmentalReacted = harness.sandbox.global.handleElementalFireReaction(
+        environmental,
+        makeSource(null)
+    );
+    assert.equal(environmentalReacted, true);
     assert.equal(environmental.frozen, false);
-    assert.equal(harness.applied.length, 0);
-    assert.equal(harness.texts.length, 0);
+    assert.equal(harness.applied.length, 1);
+    assert.equal(harness.applied[0].id, 'rainbow:melting_vulnerability');
+    assert.deepEqual(harness.texts.map(entry => entry.text), ['融化']);
+    assert.equal(harness.texts[0].color, 0xFFFFFF);
+
+    const unfrozen = new FakeEntity(4);
+    assert.equal(
+        harness.sandbox.global.handleElementalFireReaction(unfrozen, makeSource(null)),
+        false
+    );
+    assert.equal(harness.applied.length, 1);
+    assert.equal(harness.texts.length, 1);
 });
 
 test('融化：命中前已有感电时，即使第三方先清除感电也不会同次再触发融化', () => {
@@ -346,6 +361,7 @@ test('超导：只复制剩余硬控，按距离取前 6 个合法目标并显�
     assert.ok(!harness.rebuiltFreeze.some(entry => entry.entity.getId() === 16));
     assert.equal(source.commands.filter(command => command.includes('snowflake')).length, 7);
     assert.deepEqual(harness.texts.map(entry => entry.text), ['超导']);
+    assert.equal(harness.texts[0].color, 0xFFFFFF);
 });
 
 test('超导：起始源冷却期间不重复传播，无合法目标时不显示反应', () => {
@@ -404,6 +420,7 @@ test('超载文字：同目标同 tick 只提示一次', () => {
     assert.equal(harness.sandbox.global.showElementalReactionOverload(target), false);
     assert.equal(harness.texts.length, 1);
     assert.equal(harness.texts[0].text, '超载');
+    assert.equal(harness.texts[0].color, 0xFFFFFF);
 });
 
 test('融化易伤：所有伤害包括超载乘以 1.5，仅同 tick 触发伤害不放大', () => {

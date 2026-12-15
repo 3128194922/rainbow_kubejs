@@ -352,7 +352,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 
 > 以上三个效果由 effectification 系统（[startup_scripts/effectification/main.js](startup_scripts/effectification/main.js)）注册，配合 effectification 模组配置将原版抗火/抗性/力量整体替换为 rainbow 自定义效果。
 
-> TheBuff「易伤」：`rainbow:vulnerability` 由 `shiledattack` 蓄力武器命中已冻结目标并破冰后附加，持续 5 秒，目标后续受到的伤害 +50%；破冰当次攻击只结算原有 ×1.35。实现：[startup_scripts/ForgeEvents/handleFreezeShatter.js](startup_scripts/ForgeEvents/handleFreezeShatter.js)，测试：[tests/freeze_shatter_vulnerability.test.cjs](tests/freeze_shatter_vulnerability.test.cjs)。
+> TheBuff「冻结脆弱」：`rainbow:vulnerability` 由 `shiledattack` 蓄力武器命中已冻结目标并破冰后附加，可叠加至 100 层；每级使目标后续受到的伤害 +10%，叠加时新持续时间 = 剩余时间 × 30% + 5 秒；破冰当次攻击只结算原有 ×1.35。实现：[startup_scripts/ForgeEvents/handleFreezeShatter.js](startup_scripts/ForgeEvents/handleFreezeShatter.js)，测试：[tests/freeze_shatter_vulnerability.test.cjs](tests/freeze_shatter_vulnerability.test.cjs)。
 
 ---
 

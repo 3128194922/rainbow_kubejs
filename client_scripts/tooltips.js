@@ -2071,3 +2071,80 @@ ItemEvents.tooltip(event => {
         fishingCuriosAddTooltip(event, itemId, FISHING_INFO_TOOL_TOOLTIPS[itemId])
     }
 })
+
+// Iron's Artifice 枪械 Curios：静态展示属性收益与代价，实际效果由装备属性修饰器提供。
+const IRONS_ARTIFICE_CURIO_TOOLTIPS = {
+    'rainbow:steady_stock': [
+        ['aqua', '后坐力降低 20%'],
+        ['aqua', '腾空射击惩罚降低 20%'],
+        ['red', '装填速度降低 10%']
+    ],
+    'rainbow:quick_reload_belt': [
+        ['aqua', '装填速度提高 25%']
+    ],
+    'rainbow:ballistic_calibration_scope': [
+        ['aqua', '子弹速度提高 10%'],
+        ['aqua', '子弹下坠降低 20%'],
+        ['aqua', '子弹速度保持提高 1%'],
+        ['red', '装填速度降低 10%']
+    ],
+    'rainbow:ammo_recovery_box': [
+        ['aqua', '消耗弹药的概率降低 25%'],
+        ['red', '装填速度降低 10%']
+    ],
+    'rainbow:heavy_bullet': [
+        ['aqua', '子弹伤害提高 15%'],
+        ['aqua', '子弹击退 +1'],
+        ['red', '射速降低 10%'],
+        ['red', '子弹速度降低 5%']
+    ],
+    'rainbow:spread_ring': [
+        ['aqua', '每次射击额外发射 1 枚弹丸'],
+        ['red', '射速降低 15%']
+    ],
+    'rainbow:armor_piercing_spike': [
+        ['aqua', '穿透目标 +1'],
+        ['red', '子弹伤害降低 10%']
+    ],
+    'rainbow:ricochet_charm': [
+        ['aqua', '弹射次数 +1'],
+        ['red', '子弹伤害降低 10%']
+    ],
+    'rainbow:hunter_charm': [
+        ['aqua', '追踪强度 +0.2'],
+        ['red', '子弹伤害降低 15%']
+    ],
+    'rainbow:mag_rail_coil': [
+        ['aqua', '子弹速度提高 20%'],
+        ['aqua', '子弹下坠降低 20%'],
+        ['red', '射速降低 15%']
+    ],
+    'rainbow:full_auto_trigger': [
+        ['aqua', '所有枪械强制切换为全自动'],
+        ['red', '射速降低 10%']
+    ],
+    'rainbow:breach_core': [
+        ['aqua', '子弹可以破坏方块'],
+        ['aqua', '子弹对地形伤害提高 50%'],
+        ['gold', '会改变地形，请谨慎佩戴']
+    ]
+}
+
+ItemEvents.tooltip(event => {
+    for (let itemId in IRONS_ARTIFICE_CURIO_TOOLTIPS) {
+        let lines = IRONS_ARTIFICE_CURIO_TOOLTIPS[itemId]
+        event.addAdvanced(itemId, (item, advanced, text) => {
+            text.add(1, Text.gray('装备时生效'))
+            for (let index = 0; index < lines.length; index++) {
+                let line = lines[index]
+                if (line[0] === 'aqua') {
+                    text.add(2 + index, Text.aqua(line[1]))
+                } else if (line[0] === 'red') {
+                    text.add(2 + index, Text.red(line[1]))
+                } else {
+                    text.add(2 + index, Text.gold(line[1]))
+                }
+            }
+        })
+    }
+})

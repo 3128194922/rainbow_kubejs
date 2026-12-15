@@ -255,8 +255,8 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("▸ 每 2 秒冻结 3 格内非友方单位"));
-            text.add(2, Text.aqua("▸ AABB 内直接填满目标冻结阈值"));
+            text.add(1, Text.aqua("▸ 每 2 秒降低 3 格内非友方单位 25% 寒冷抗性"));
+            text.add(2, Text.aqua("▸ 离开范围后最多 3 秒恢复"));
             text.add(3, Text.aqua("▸ 寒冷群系光环范围 +1"));
             text.add(4, Text.aqua("▸ 佩戴时持续获得霜抗"));
             text.add(5, Text.gray("必须装备在 charm 饰品栏后生效"));

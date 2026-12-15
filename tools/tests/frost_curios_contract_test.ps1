@@ -50,8 +50,17 @@ if ($frost -notmatch 'getBoundingBox\(\)\.inflate\(' -or $frost -notmatch 'getEn
 if ($frost -notmatch 'isSameTeam' -or $frost -notmatch 'isOwnedBy') {
     throw 'permafrost crown friend filter is missing MineTeam checks'
 }
-if ($frost -notmatch 'setTicksFrozen\(Math\.max') {
-    throw 'permafrost crown does not fill the target threshold'
+if ($frost -match 'setTicksFrozen\(Math\.max') {
+    throw 'permafrost crown still fills the target freeze threshold'
+}
+if ($frost -notmatch 'moreattribute:frost_immunity') {
+    throw 'permafrost crown does not lower frost immunity'
+}
+if ($frost -notmatch 'FROST_CROWN_COLD_RESISTANCE_REDUCTION\s*=\s*-0\.25') {
+    throw 'permafrost crown cold resistance reduction is not -0.25'
+}
+if ($frost -notmatch 'TheBuff\.apply\(target, FROST_CROWN_WEAKNESS_ID') {
+    throw 'permafrost crown does not refresh cold weakness'
 }
 if ($frost -notmatch 'canApplySnowSpeed') { throw 'snowstrider does not reuse Windswept snow speed' }
 if ($frost -notmatch 'freezeThreshold' -and $frost -notmatch 'tryTriggerFreeze') { throw 'frost curios are not linked to the freeze pipeline' }

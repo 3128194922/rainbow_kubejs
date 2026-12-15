@@ -16,6 +16,11 @@ const THERMAL_WARD_ID = 'rainbow:thermal_ward'
 const SNOWSTRIDER_SPEED_UUID = UUID.fromString('7f0c5a1e-3b7e-4a5c-9d2b-6e8f1a2b3c4d')
 const FROSTWEAVE_LAST_TICKS_TAG = 'FrostweaveLastTicks'
 const THERMAL_WARD_LAST_TICKS_TAG = 'ThermalWardLastTicks'
+const FROST_CROWN_WEAKNESS_ID = 'rainbow:cold_weakness'
+const FROST_CROWN_WEAKNESS_TICKS = 60
+const FROST_CROWN_COLD_RESISTANCE_MODIFIER_UUID =
+    '9e4b2f61-7c3d-4a58-b1d6-2f8c7e5a9d10'
+const FROST_CROWN_COLD_RESISTANCE_REDUCTION = -0.25
 const FROST_CURIO_DEBUG = false
 const FrostMineTeamUtil = Java.tryLoadClass('com.xiaohunao.mine_team.common.util.TeamUtil')
 
@@ -112,6 +117,49 @@ function frostCurioIsFriendly(target, player) {
     return false
 }
 
+function frostCrownApplyColdWeakness(ctx) {
+    try {
+        let entity = ctx != null ? ctx.entity : null
+        if (entity == null) return
+        let attribute = entity.getAttribute('moreattribute:frost_immunity')
+        if (attribute == null) return
+        let uuid = UUID.fromString(FROST_CROWN_COLD_RESISTANCE_MODIFIER_UUID)
+        attribute.removeModifier(uuid)
+        attribute.addTransientModifier(new AttributeModifier(
+            uuid,
+            'permafrost_crown_cold_weakness',
+            FROST_CROWN_COLD_RESISTANCE_REDUCTION,
+            AttributeModifierOperation.ADDITION
+        ))
+    } catch (e) {
+        console.log('[永冻王冠] 降低寒冷抗性失败: ' + e)
+    }
+}
+
+function frostCrownRemoveColdWeakness(ctx) {
+    try {
+        let entity = ctx != null ? ctx.entity : null
+        if (entity == null) return
+        let attribute = entity.getAttribute('moreattribute:frost_immunity')
+        if (attribute == null) return
+        attribute.removeModifier(UUID.fromString(FROST_CROWN_COLD_RESISTANCE_MODIFIER_UUID))
+    } catch (e) {
+        console.log('[永冻王冠] 清理寒冷抗性降低失败: ' + e)
+    }
+}
+
+StartupEvents.registry('thebuff:buff', event => {
+    event.create(FROST_CROWN_WEAKNESS_ID)
+        .name('寒冷脆弱')
+        .color('#6FC3FF')
+        .category('harmful')
+        .maxLevel(1)
+        .applyImmediately(false)
+        .showInHud(false)
+        .onApply(frostCrownApplyColdWeakness)
+        .onExpire(frostCrownRemoveColdWeakness)
+})
+
 // 霜咬指环：AttackEntityEvent 阶段先叠冻，随后 LivingHurtEvent 的 handleFreezeEffects 会按阈值结算。
 global.frostCurioAttack = function (context, attacker, target) {
     try {
@@ -186,14 +234,13 @@ function frostCurioCrownTick(slotContext, stack) {
             radius = 3
         }
 
-        let hasAmulet = hasCurios(player, FROSTHEART_AMULET_ID)
         let radiusSquared = radius * radius
         let playerUuid = player.getUuid().toString()
         let targets = player.level.getEntitiesWithin(player.getBoundingBox().inflate(radius))
         let affectedCount = 0
-        let frozeCount = 0
+        let weakenedCount = 0
         let friendlyCount = 0
-        let immuneCount = 0
+        let unsupportedCount = 0
 
         targets.forEach(target => {
             try {
@@ -206,27 +253,23 @@ function frostCurioCrownTick(slotContext, stack) {
                 let dz = target.getZ() - player.getZ()
                 if (dx * dx + dy * dy + dz * dz > radiusSquared) return
                 if (target.persistentData != null && String(target.persistentData.OwnerName) === playerUuid) return
+                if (!target.isLiving() || !target.isAlive()) return
 
-                // 玩家只写 140 的冰霜 HUD/短 DoT，不进入失能硬控。
-                if (target.isPlayer()) {
-                    target.setTicksFrozen(140)
+                let coldResistance = null
+                try {
+                    coldResistance = target.getAttribute('moreattribute:frost_immunity')
+                } catch (attributeError) {
+                    coldResistance = null
+                }
+                if (coldResistance == null) {
+                    unsupportedCount++
+                    return
+                }
+
+                // 只刷新隐藏的寒冷脆弱状态；离开范围后由 TheBuff 到期清理属性修饰符。
+                if (TheBuff.apply(target, FROST_CROWN_WEAKNESS_ID, FROST_CROWN_WEAKNESS_TICKS, 0)) {
                     affectedCount++
-                    return
-                }
-
-                if (global.canFreezeEntity && !global.canFreezeEntity(target)) {
-                    immuneCount++
-                    return
-                }
-
-                // AABB 内非友方生物：直接填满当前体积阈值并结算硬控。
-                let threshold = global.freezeThreshold ? global.freezeThreshold(target) : 140
-                target.setTicksFrozen(Math.max(target.getTicksFrozen(), threshold))
-                affectedCount++
-                let froze = global.tryTriggerFreeze ? global.tryTriggerFreeze(target) : false
-                if (froze) {
-                    frozeCount++
-                    if (hasAmulet) frostCurioGiveFrostResistance(player, 100)
+                    weakenedCount++
                 }
             } catch (targetError) {
                 console.log('[永冻王冠] 处理目标失败: ' + targetError)
@@ -235,7 +278,8 @@ function frostCurioCrownTick(slotContext, stack) {
 
         if (FROST_CURIO_DEBUG) {
             console.log('[永冻王冠] targets=' + targets.size() + ' friendly=' + friendlyCount
-                + ' immune=' + immuneCount + ' affected=' + affectedCount + ' froze=' + frozeCount)
+                + ' unsupported=' + unsupportedCount + ' affected=' + affectedCount
+                + ' weakened=' + weakenedCount)
         }
     } catch (e) {
         console.log('[永冻王冠] 光环失败: ' + e)

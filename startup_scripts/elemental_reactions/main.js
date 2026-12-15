@@ -7,6 +7,12 @@
 const ELEMENTAL_REACTION_MELT_ID = 'rainbow:melting_vulnerability'
 const ELEMENTAL_REACTION_MELT_VULNERABILITY = 0.5
 const ELEMENTAL_REACTION_MELT_APPLIED_TICK_KEY = 'ElementalMeltAppliedTick'
+const ELEMENTAL_REACTION_SHATTER_ID = 'rainbow:vulnerability'
+const ELEMENTAL_REACTION_SHATTER_VULNERABILITY_PER_LEVEL = 0.1
+const ELEMENTAL_REACTION_SHATTER_APPLIED_TICK_KEY = 'FreezeShatterVulnerabilityTick'
+const ELEMENTAL_REACTION_PRE_ATTACK_TICK_KEY = 'ElementalFirePreAttackTick'
+const ELEMENTAL_REACTION_PRE_ATTACK_ATTACKER_KEY = 'ElementalFirePreAttackAttacker'
+const ELEMENTAL_REACTION_PRE_ATTACK_SHOCK_KEY = 'ElementalFirePreAttackShock'
 
 const ELEMENTAL_REACTION_OVERLOAD_DAMAGE_TYPES = {
   'eeeabsmobs.overload_explode': true,
@@ -25,6 +31,42 @@ function elementalReactionIsOverloadSource(source) {
   }
 }
 
+function elementalReactionCapturePreAttackState(victim, source) {
+  try {
+    if (victim == null || source == null || victim.level == null
+        || victim.level.isClientSide()) return
+    if (!source.is(DamageTypeTags.IS_FIRE)) return
+    let actual = source.getActual()
+    if (victim.persistentData == null) return
+    let data = victim.persistentData
+    data.putLong(ELEMENTAL_REACTION_PRE_ATTACK_TICK_KEY, victim.level.getTime())
+    data.putInt(
+      ELEMENTAL_REACTION_PRE_ATTACK_ATTACKER_KEY,
+      actual != null ? actual.getId() : -1
+    )
+    data.putBoolean(
+      ELEMENTAL_REACTION_PRE_ATTACK_SHOCK_KEY,
+      victim.hasEffect('eeeabsmobs:electrified_effect')
+    )
+  } catch (e) {
+    console.log('[元素反应] 记录火伤命中前状态失败: ' + e)
+  }
+}
+
+function elementalReactionWasAppliedThisTick(victim, key) {
+  try {
+    let appliedTick = 0
+    if (victim.persistentData != null
+        && typeof victim.persistentData.getLong === 'function') {
+      appliedTick = victim.persistentData.getLong(key)
+    }
+    let now = victim.level.getTime()
+    return appliedTick > 0 && appliedTick === now
+  } catch (e) {
+    return false
+  }
+}
+
 StartupEvents.registry('thebuff:buff', event => {
   event.create(ELEMENTAL_REACTION_MELT_ID)
     .name('融化易伤')
@@ -35,33 +77,46 @@ StartupEvents.registry('thebuff:buff', event => {
     .showInHud(true)
 })
 
+ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', event => {
+  try {
+    if (event == null || event.isCanceled()) return
+    elementalReactionCapturePreAttackState(event.getEntity(), event.getSource())
+  } catch (e) {
+    console.log('[元素反应] LivingAttackEvent 快照失败: ' + e)
+  }
+})
+
 ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', event => {
   try {
     if (event == null || event.isCanceled() || !(event.getAmount() > 0)) return
     let victim = event.getEntity()
     if (victim == null || victim.level == null || victim.level.isClientSide()) return
-    if (elementalReactionIsOverloadSource(event.getSource())) return
-    if (TheBuff.getInstance(victim, ELEMENTAL_REACTION_MELT_ID) == null) return
 
-    let appliedTick = 0
-    try {
-      if (victim.persistentData != null
-          && typeof victim.persistentData.getLong === 'function') {
-        appliedTick = victim.persistentData.getLong(ELEMENTAL_REACTION_MELT_APPLIED_TICK_KEY)
-      }
-    } catch (tickError) {
-      appliedTick = 0
+    let meltBonus = 0
+    if (TheBuff.getInstance(victim, ELEMENTAL_REACTION_MELT_ID) != null
+        && !elementalReactionWasAppliedThisTick(
+          victim,
+          ELEMENTAL_REACTION_MELT_APPLIED_TICK_KEY
+        )) {
+      meltBonus = ELEMENTAL_REACTION_MELT_VULNERABILITY
     }
-    let now = 0
-    try {
-      now = victim.level.getTime()
-    } catch (timeError) {
-      now = 0
+
+    let shatterBonus = 0
+    let shatter = TheBuff.getInstance(victim, ELEMENTAL_REACTION_SHATTER_ID)
+    if (shatter != null
+        && !elementalReactionWasAppliedThisTick(
+          victim,
+          ELEMENTAL_REACTION_SHATTER_APPLIED_TICK_KEY
+        )) {
+      let level = Math.max(1, shatter.amplifier + 1)
+      shatterBonus = level * ELEMENTAL_REACTION_SHATTER_VULNERABILITY_PER_LEVEL
     }
-    if (appliedTick > 0 && appliedTick === now) return
-    event.setAmount(event.getAmount() * (1.0 + ELEMENTAL_REACTION_MELT_VULNERABILITY))
+
+    if (meltBonus <= 0 && shatterBonus <= 0) return
+    // 融化和破冰同属加法易伤乘区；超载派生伤害同样结算融化易伤。
+    event.setAmount(event.getAmount() * (1.0 + meltBonus + shatterBonus))
   } catch (e) {
-    console.log('[元素反应] 融化易伤增伤失败: ' + e)
+    console.log('[元素反应] 加法易伤结算失败: ' + e)
   }
 })
 

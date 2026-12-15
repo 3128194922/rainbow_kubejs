@@ -6,6 +6,8 @@
 const FREEZE_PAINT_ID = 'freeze_ice'
 const FREEZE_GEN_TAG = 'RainbowFreezeGen'
 const FREEZE_END_TICK_TAG = 'RainbowFreezeEndTick'
+const FREEZE_EXTERNAL_END_TICK_TAG = 'RainbowExternalFreezeEstimateEnd'
+const FREEZE_EXTERNAL_GEN_TAG = 'RainbowExternalFreezeEstimateGen'
 const FREEZE_STUN_DIVISOR = 6
 const FREEZE_PLAYER_CAP = 140
 const FREEZE_TEMP_SLOPE = 0.35
@@ -62,6 +64,21 @@ function freezeSetEndTick(entity, tick) {
 
 function freezeClearEndTick(entity) {
   freezeWriteLong(entity, FREEZE_END_TICK_TAG, 0)
+}
+
+function freezeClearExternalEstimate(entity) {
+  try {
+    freezeWriteLong(entity, FREEZE_EXTERNAL_END_TICK_TAG, 0)
+    if (entity.persistentData != null && typeof entity.persistentData.getInt === 'function'
+        && typeof entity.persistentData.putInt === 'function') {
+      entity.persistentData.putInt(
+        FREEZE_EXTERNAL_GEN_TAG,
+        entity.persistentData.getInt(FREEZE_EXTERNAL_GEN_TAG) + 1
+      )
+    }
+  } catch (e) {
+    console.log('[冻结] 清理外部冻结估算失败: ' + e)
+  }
 }
 
 function freezeIsLiving(entity) {
@@ -218,10 +235,38 @@ global.isFrozen = function (entity) {
 // 供元素反应读取已经生效的硬控剩余时间；0 表示当前没有可传播的硬控。
 global.getRemainingHardFreezeTicks = function (entity) {
   if (entity == null || !global.isFrozen(entity)) return 0
+  let now = freezeNowTick(entity)
   let endTick = freezeReadLong(entity, FREEZE_END_TICK_TAG)
-  if (endTick <= 0) return 0
-  let remaining = endTick - freezeNowTick(entity)
-  return remaining > 0 ? Math.floor(remaining) : 0
+  if (endTick > 0) {
+    let remaining = endTick - now
+    return remaining > 0 ? Math.floor(remaining) : 0
+  }
+
+  // 外部来源只置了 Tide 冻结位而没有 KJS 结束时间：首次观测按该实体标准硬控时长估算，
+  // 定时器只清理估算值，不会解除外部硬控。
+  let externalEnd = freezeReadLong(entity, FREEZE_EXTERNAL_END_TICK_TAG)
+  if (externalEnd > now) return Math.floor(externalEnd - now)
+
+  let estimate = global.freezeStunTicks(global.freezeThreshold(entity))
+  let externalGen = 0
+  try {
+    if (entity.persistentData != null && typeof entity.persistentData.getInt === 'function'
+        && typeof entity.persistentData.putInt === 'function') {
+      externalGen = entity.persistentData.getInt(FREEZE_EXTERNAL_GEN_TAG) + 1
+      entity.persistentData.putInt(FREEZE_EXTERNAL_GEN_TAG, externalGen)
+      freezeWriteLong(entity, FREEZE_EXTERNAL_END_TICK_TAG, now + estimate)
+      let server = entity.level != null ? entity.level.server : null
+      if (server != null) {
+        server.scheduleInTicks(estimate, function () {
+          if (entity.persistentData.getInt(FREEZE_EXTERNAL_GEN_TAG) !== externalGen) return
+          freezeWriteLong(entity, FREEZE_EXTERNAL_END_TICK_TAG, 0)
+        })
+      }
+    }
+  } catch (e) {
+    console.log('[冻结] 估算外部冻结剩余时间失败: ' + e)
+  }
+  return estimate
 }
 
 // 元素反应只能延长硬控，不能覆盖成更短时长；同时补足霜冻积累和蓝冰视觉。
@@ -244,6 +289,7 @@ global.freezeEntity = function (entity) {
   if (!global.canFreezeEntity(entity)) return false
   if (!freezeHasTideControl(entity)) return false
   freezeClearEndTick(entity)
+  freezeClearExternalEstimate(entity)
   entity.tide$setFrozen(true)
   return true
 }
@@ -258,6 +304,7 @@ global.freezeEntityForTicks = function (entity, ticks, paintId) {
   let duration = Math.max(1, Math.floor(ticks))
   let gen = entity.persistentData.getInt(FREEZE_GEN_TAG) + 1
   entity.persistentData.putInt(FREEZE_GEN_TAG, gen)
+  freezeClearExternalEstimate(entity)
   freezeSetEndTick(entity, freezeNowTick(entity) + duration)
   entity.tide$setFrozen(true)
 
@@ -282,6 +329,7 @@ global.unfreezeEntity = function (entity) {
   if (!entity.tide$isFrozen()) return false
   entity.tide$setFrozen(false)
   freezeClearEndTick(entity)
+  freezeClearExternalEstimate(entity)
   return true
 }
 
@@ -290,9 +338,11 @@ global.toggleFreeze = function (entity) {
   if (entity.tide$isFrozen()) {
     entity.tide$setFrozen(false)
     freezeClearEndTick(entity)
+    freezeClearExternalEstimate(entity)
     return false
   } else {
     freezeClearEndTick(entity)
+    freezeClearExternalEstimate(entity)
     entity.tide$setFrozen(true)
     return true
   }
@@ -379,6 +429,7 @@ global.meltFreeze = function (entity) {
     }
     entity.tide$setFrozen(false)
     freezeClearEndTick(entity)
+    freezeClearExternalEstimate(entity)
     entity.setTicksFrozen(Math.floor(current * 0.5))
     global.removeIceUV(entity)
     return true
@@ -402,6 +453,7 @@ global.breakFreeze = function (entity) {
   }
   entity.tide$setFrozen(false)
   freezeClearEndTick(entity)
+  freezeClearExternalEstimate(entity)
   entity.setTicksFrozen(0)
   global.removeIceUV(entity)
   global.playBreakFeedback(entity)

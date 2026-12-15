@@ -40,6 +40,7 @@ class FakeEntity extends LivingEntity {
         this.effects = new Set(options.effects || []);
         this.persistentData = makeData();
         this.commands = [];
+        this.scanCount = 0;
         this.time = options.time == null ? 100 : options.time;
         this.nearby = options.nearby || [];
         const owner = this;
@@ -49,7 +50,10 @@ class FakeEntity extends LivingEntity {
             server: {
                 runCommandSilent(command) { owner.commands.push(command); },
             },
-            getEntitiesWithin() { return owner.nearby; },
+            getEntitiesWithin() {
+                owner.scanCount++;
+                return owner.nearby;
+            },
         };
     }
 
@@ -105,6 +109,9 @@ function loadReactionHarness() {
         },
         LivingEntity,
         FreezableMob: FakeEntity,
+        DamageTypeTags: {
+            IS_FIRE: { id: 'minecraft:is_fire' },
+        },
     };
 
     const buffs = new Map();
@@ -144,6 +151,9 @@ function runStartupHarness() {
     const sandbox = {
         console: { log() {} },
         LivingEntity,
+        DamageTypeTags: {
+            IS_FIRE: { id: 'minecraft:is_fire' },
+        },
         StartupEvents: {
             registry(type, callback) {
                 if (type !== 'thebuff:buff') return;
@@ -169,7 +179,13 @@ function runStartupHarness() {
         },
         TheBuff: {
             getInstance(target, id) {
-                return target.activeMelt ? { id } : null;
+                if (target.activeBuffs && target.activeBuffs.has(id)) {
+                    return target.activeBuffs.get(id);
+                }
+                if (id === 'rainbow:melting_vulnerability' && target.activeMelt) {
+                    return { id, amplifier: 0 };
+                }
+                return null;
             },
         },
         global: {
@@ -195,6 +211,22 @@ function makeHurtEvent(victim, amount, damageType) {
         getAmount: () => current,
         setAmount(value) { current = value; },
         currentAmount() { return current; },
+    };
+}
+
+function makeAttackEvent(victim, source) {
+    return {
+        isCanceled: () => false,
+        getEntity: () => victim,
+        getSource: () => source,
+    };
+}
+
+function makeFireSource(attacker) {
+    return {
+        getActual: () => attacker,
+        getType: () => 'minecraft:in_fire',
+        is: tag => tag.id === 'minecraft:is_fire',
     };
 }
 
@@ -252,6 +284,40 @@ test('融化：感电目标优先超载，环境火只融冰不附加易伤', ()
     assert.equal(harness.texts.length, 0);
 });
 
+test('融化：命中前已有感电时，即使第三方先清除感电也不会同次再触发融化', () => {
+    const startup = runStartupHarness();
+    const reaction = loadReactionHarness();
+    const target = new FakeEntity(1, 0, { effects: ['eeeabsmobs:electrified_effect'] });
+    target.frozen = true;
+    const attacker = new FakeEntity(2);
+    const source = makeFireSource(attacker);
+
+    startup.listeners.get('LivingAttackEvent')(makeAttackEvent(target, source));
+    target.effects.clear();
+    const reacted = reaction.sandbox.global.handleElementalFireReaction(target, source);
+
+    assert.equal(reacted, false);
+    assert.equal(target.frozen, true);
+    assert.equal(reaction.applied.length, 0);
+});
+
+test('融化：MoreFire 转成的无攻击者火焰仍能凭命中前快照保持超载优先', () => {
+    const startup = runStartupHarness();
+    const reaction = loadReactionHarness();
+    const target = new FakeEntity(1, 0, { effects: ['eeeabsmobs:electrified_effect'] });
+    target.frozen = true;
+    const source = makeFireSource(null);
+
+    startup.listeners.get('LivingAttackEvent')(makeAttackEvent(target, source));
+    target.effects.clear();
+
+    assert.equal(
+        reaction.sandbox.global.handleElementalFireReaction(target, source),
+        false
+    );
+    assert.equal(target.frozen, true);
+});
+
 test('超导：只复制剩余硬控，按距离取前 6 个合法目标并显示雪粒子与文字', () => {
     const harness = loadReactionHarness();
     const source = new FakeEntity(1);
@@ -294,10 +360,12 @@ test('超导：起始源冷却期间不重复传播，无合法目标时不显�
         harness.sandbox.global.handleElementalSuperconduction(source, makeSource(attacker)),
         true
     );
+    assert.equal(source.scanCount, 1);
     assert.equal(
         harness.sandbox.global.handleElementalSuperconduction(source, makeSource(attacker)),
         false
     );
+    assert.equal(source.scanCount, 1);
     assert.equal(harness.rebuiltFreeze.length, 1);
 
     const isolated = new FakeEntity(3);
@@ -311,6 +379,24 @@ test('超导：起始源冷却期间不重复传播，无合法目标时不显�
     assert.equal(harness.texts.filter(entry => entry.text === '超导').length, 1);
 });
 
+test('超导：候选目标没有实际延长硬控时不显示文字或粒子', () => {
+    const harness = loadReactionHarness();
+    const source = new FakeEntity(1);
+    source.frozen = true;
+    source.remaining = 60;
+    source.nearby = [new FakeEntity(2, 1)];
+    harness.sandbox.global.applyHardFreezeForTicks = () => false;
+
+    const reacted = harness.sandbox.global.handleElementalSuperconduction(
+        source,
+        makeSource(new FakeEntity(99))
+    );
+
+    assert.equal(reacted, false);
+    assert.equal(harness.texts.length, 0);
+    assert.equal(harness.rebuiltFreeze.length, 0);
+});
+
 test('超载文字：同目标同 tick 只提示一次', () => {
     const harness = loadReactionHarness();
     const target = new FakeEntity(1);
@@ -320,7 +406,7 @@ test('超载文字：同目标同 tick 只提示一次', () => {
     assert.equal(harness.texts[0].text, '超载');
 });
 
-test('融化易伤：所有普通伤害乘以 1.5，同 tick 触发伤害与超载不重复放大', () => {
+test('融化易伤：所有伤害包括超载乘以 1.5，仅同 tick 触发伤害不放大', () => {
     const { listeners, buffSpecs } = runStartupHarness();
     assert.equal(buffSpecs[0].id, 'rainbow:melting_vulnerability');
     const handler = listeners.get('LivingHurtEvent');
@@ -335,7 +421,7 @@ test('融化易伤：所有普通伤害乘以 1.5，同 tick 触发伤害与超�
 
     const overload = makeHurtEvent(victim, 10, 'eeeabsmobs:overload_explode');
     handler(overload);
-    assert.equal(overload.currentAmount(), 10);
+    assert.equal(overload.currentAmount(), 15);
 
     victim.persistentData.putLong('ElementalMeltAppliedTick', 100);
     const sameTick = makeHurtEvent(victim, 10, 'minecraft:in_fire');
@@ -443,6 +529,24 @@ test('冻结工具：记录硬控结束时间，融化立即清零，超导可�
     assert.ok(receiver.getTicksFrozen() >= sandbox.global.freezeThreshold(receiver));
     assert.equal(sandbox.global.applyHardFreezeForTicks(receiver, 30), false);
     assert.equal(sandbox.global.getRemainingHardFreezeTicks(receiver), 60);
+});
+
+test('冻结工具：外部硬控没有结束标记时按标准时长估算，清理估算不会解除冻结', () => {
+    const { sandbox, FakeFreezable } = loadFreezeUtility();
+    const external = new FakeFreezable();
+    external.tide$setFrozen(true);
+    const expected = sandbox.global.freezeStunTicks(
+        sandbox.global.freezeThreshold(external)
+    );
+
+    assert.equal(sandbox.global.getRemainingHardFreezeTicks(external), expected);
+    external.now += 5;
+    assert.equal(sandbox.global.getRemainingHardFreezeTicks(external), expected - 5);
+
+    const cleanup = external.scheduled[external.scheduled.length - 1];
+    assert.ok(cleanup);
+    cleanup.callback();
+    assert.equal(external.tide$isFrozen(), true);
 });
 
 test('冻结工具：KubeJS 实体包装无需 instanceof 也能识别生物与 Tide 硬控方法', () => {

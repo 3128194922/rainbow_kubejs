@@ -4,7 +4,6 @@
 const FREEZE_SHATTER_VULNERABILITY_ID = 'rainbow:vulnerability'
 const FREEZE_SHATTER_VULNERABILITY_TICKS = 100
 const FREEZE_SHATTER_VULNERABILITY_INHERIT_RATE = 0.3
-const FREEZE_SHATTER_VULNERABILITY_DAMAGE_PER_LEVEL = 0.1
 const FREEZE_SHATTER_VULNERABILITY_MAX_LEVEL = 100
 const FREEZE_SHATTER_APPLIED_TICK_KEY = 'FreezeShatterVulnerabilityTick'
 
@@ -77,24 +76,5 @@ ForgeEvents.onEvent('com.shiledattack.combat.ChargeAttackEvent', event => {
     }
 })
 
-ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', event => {
-    try {
-        if (event.isCanceled() || event.getAmount() <= 0) return
-        let victim = event.getEntity()
-        if (victim == null || victim.level == null || victim.level.isClientSide()) return
-        let instance = TheBuff.getInstance(victim, FREEZE_SHATTER_VULNERABILITY_ID)
-        if (instance == null) return
-
-        // 破冰触发的那一击发生在同一 tick，只吃 ×1.35，不叠加本次易伤。
-        let data = victim.persistentData
-        let appliedTick = data != null ? data.getLong(FREEZE_SHATTER_APPLIED_TICK_KEY) : 0
-        if (appliedTick > 0 && appliedTick === victim.level.getTime()) {
-            return
-        }
-        let level = Math.max(1, instance.amplifier + 1)
-        event.setAmount(event.getAmount()
-            * (1.0 + level * FREEZE_SHATTER_VULNERABILITY_DAMAGE_PER_LEVEL))
-    } catch (e) {
-        console.log('[破冰] 易伤增伤失败: ' + e)
-    }
-})
+// 破冰脆弱与融化易伤统一由 startup_scripts/elemental_reactions/main.js 按加法结算，
+// 这里只负责叠层与写入同 tick 跳过标记，避免两个监听器按事件顺序重复乘算。

@@ -21,7 +21,10 @@ const ELEMENTAL_REACTION_KEYS = {
   meltAppliedTick: 'ElementalMeltAppliedTick',
   meltLastTick: 'ElementalMeltReactionTick',
   superconductionLastTick: 'ElementalSuperconductionReactionTick',
-  overloadTextTick: 'ElementalOverloadTextTick'
+  overloadTextTick: 'ElementalOverloadTextTick',
+  preAttackTick: 'ElementalFirePreAttackTick',
+  preAttackAttacker: 'ElementalFirePreAttackAttacker',
+  preAttackShock: 'ElementalFirePreAttackShock'
 }
 
 function reactionReadLong(entity, key) {
@@ -47,6 +50,30 @@ function reactionWriteLong(entity, key, value) {
   }
 }
 
+function reactionReadInt(entity, key) {
+  try {
+    if (entity != null && entity.persistentData != null
+        && typeof entity.persistentData.getInt === 'function') {
+      return entity.persistentData.getInt(key)
+    }
+  } catch (e) {
+    console.log('[元素反应] 读取整数数据失败(' + key + '): ' + e)
+  }
+  return 0
+}
+
+function reactionReadBoolean(entity, key) {
+  try {
+    if (entity != null && entity.persistentData != null
+        && typeof entity.persistentData.getBoolean === 'function') {
+      return entity.persistentData.getBoolean(key) === true
+    }
+  } catch (e) {
+    console.log('[元素反应] 读取布尔数据失败(' + key + '): ' + e)
+  }
+  return false
+}
+
 function reactionNowTick(entity) {
   try {
     if (entity != null && entity.level != null
@@ -60,11 +87,20 @@ function reactionNowTick(entity) {
 }
 
 function reactionTryLock(entity, key, lockTicks) {
+  if (reactionIsLocked(entity, key, lockTicks)) return false
+  reactionMarkLock(entity, key)
+  return true
+}
+
+function reactionIsLocked(entity, key, lockTicks) {
   let now = reactionNowTick(entity)
   let last = reactionReadLong(entity, key)
-  if (last > 0 && now - last < lockTicks) return false
+  return last > 0 && now - last < lockTicks
+}
+
+function reactionMarkLock(entity, key) {
+  let now = reactionNowTick(entity)
   reactionWriteLong(entity, key, now)
-  return true
 }
 
 function reactionIsDirectAttacker(victim, source) {
@@ -85,6 +121,25 @@ function reactionHasElectrified(entity) {
   try {
     return entity != null && entity.hasEffect('eeeabsmobs:electrified_effect')
   } catch (e) {
+    return false
+  }
+}
+
+function reactionHadElectrifiedBeforeHit(victim, source) {
+  if (reactionHasElectrified(victim)) return true
+  try {
+    let now = reactionNowTick(victim)
+    let recordedTick = reactionReadLong(victim, ELEMENTAL_REACTION_KEYS.preAttackTick)
+    if (recordedTick <= 0 || recordedTick !== now) return false
+    if (source == null) return false
+    let actual = source.getActual()
+    let actualId = actual != null ? actual.getId() : -1
+    if (actualId !== reactionReadInt(victim, ELEMENTAL_REACTION_KEYS.preAttackAttacker)) {
+      return false
+    }
+    return reactionReadBoolean(victim, ELEMENTAL_REACTION_KEYS.preAttackShock)
+  } catch (e) {
+    console.log('[元素反应] 读取命中前感电快照失败: ' + e)
     return false
   }
 }
@@ -212,8 +267,9 @@ global.handleElementalFireReaction = function (victim, source) {
     let wasFrozen = global.isFrozen != null && global.isFrozen(victim)
     let isDirect = reactionIsDirectAttacker(victim, source)
 
-    // 感电目标仍由原版/MoreFire 路径触发超载；本入口不抢跑融化，避免一次命中双反应。
-    if (reactionHasElectrified(victim)) return false
+    // 命中前已有感电时由原版/MoreFire 路径触发超载；即使第三方监听器已先清除感电，
+    // 仍按快照阻止本次火伤同时触发融化，避免一次命中双反应。
+    if (reactionHadElectrifiedBeforeHit(victim, source)) return false
 
     if (wasFrozen && isDirect) {
       let canReact = reactionTryLock(
@@ -298,22 +354,24 @@ global.handleElementalSuperconduction = function (victim, source) {
     let remaining = global.getRemainingHardFreezeTicks(victim)
     if (remaining <= 0) return false
 
-    let candidates = reactionCollectSuperconductionTargets(
-      victim,
-      ELEMENTAL_REACTION_SUPERCONDUCTION_RADIUS
-    )
-    if (candidates.length <= 0) return false
-    if (!reactionTryLock(
+    if (reactionIsLocked(
       victim,
       ELEMENTAL_REACTION_KEYS.superconductionLastTick,
       ELEMENTAL_REACTION_SUPERCONDUCTION_LOCK_TICKS
     )) return false
 
+    let candidates = reactionCollectSuperconductionTargets(
+      victim,
+      ELEMENTAL_REACTION_SUPERCONDUCTION_RADIUS
+    )
+    if (candidates.length <= 0) return false
+    reactionMarkLock(victim, ELEMENTAL_REACTION_KEYS.superconductionLastTick)
+
     let affected = []
     for (let candidate of candidates) {
       if (global.applyHardFreezeForTicks(candidate, remaining)) affected.push(candidate)
     }
-    reactionPlaySuperconductionFeedback(victim, affected)
+    if (affected.length > 0) reactionPlaySuperconductionFeedback(victim, affected)
     return affected.length > 0
   } catch (e) {
     console.log('[元素反应] 处理电冰超导失败: ' + e)

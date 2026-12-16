@@ -68,6 +68,8 @@ if ($frost -notmatch 'freezeThreshold' -and $frost -notmatch 'tryTriggerFreeze')
 if ($skillwheel -notmatch "registerSkill\('rainbow:glacial_lantern'") { throw 'glacial lantern skill is missing' }
 if ($skillwheel -notmatch 'GLACIAL_LANTERN_RADIUS\s*=\s*6') { throw 'glacial lantern radius is not 6' }
 if ($skillwheel -notmatch 'SecoundToTick\(25\)') { throw 'glacial lantern cooldown is not 25s' }
+if ($skillwheel -notmatch "new ResourceLocation\('minecraft',\s*'snow'\)") { throw 'glacial lantern ground block is not minecraft:snow' }
+if ($skillwheel -match "new ResourceLocation\('windswept',\s*'ice_sheet'\)") { throw 'glacial lantern still places windswept:ice_sheet' }
 if ($tags -notmatch "'skillwheel:skills'.*rainbow:glacial_lantern") { throw 'glacial lantern is not in skillwheel:skills' }
 if ($tags -notmatch "'skillwheel:skills_ui'.*rainbow:glacial_lantern") { throw 'glacial lantern is not in skillwheel:skills_ui' }
 

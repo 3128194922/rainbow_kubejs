@@ -1318,7 +1318,7 @@ registerSkill('windswept:ice_lantern', (event, player, itemStack, isSubmenu, sub
 });
 
 // --- 冰灯坠饰 ---
-// 主动技能：半径 6 格填满冻结阈值并立即结算，落脚点留下冰面；冷却 25 秒。
+// 主动技能：半径 6 格填满冻结阈值并立即结算，落脚点留下积雪；冷却 25 秒。
 const GLACIAL_LANTERN_RADIUS = 6;
 const GLACIAL_LANTERN_COOLDOWN_TICKS = SecoundToTick(25);
 
@@ -1382,22 +1382,22 @@ registerSkill('rainbow:glacial_lantern', (event, player, itemStack, isSubmenu, s
             });
         });
 
-        // 在落脚点铺一小片冰面，强化“冰灯”主题；只替换空气，不覆盖已有方块。
+        // 在落脚点铺一小片积雪（minecraft:snow），强化“冰灯”主题；只替换空气，不覆盖已有方块。
         try {
-            let iceBlock = ForgeRegistries.BLOCKS.getValue(new ResourceLocation('windswept', 'ice_sheet'));
-            if (iceBlock != null) {
+            let snowBlock = ForgeRegistries.BLOCKS.getValue(new ResourceLocation('minecraft', 'snow'));
+            if (snowBlock != null) {
                 let base = player.getBlock().pos;
                 for (let ox = -1; ox <= 1; ox++) {
                     for (let oz = -1; oz <= 1; oz++) {
                         let pos = base.offset(ox, 0, oz);
                         if (player.level.getBlockState(pos).isAir()) {
-                            player.level.setBlockAndUpdate(pos, iceBlock.defaultBlockState());
+                            player.level.setBlockAndUpdate(pos, snowBlock.defaultBlockState());
                         }
                     }
                 }
             }
         } catch (iceError) {
-            console.log('[冰灯坠饰] 铺设冰面失败: ' + iceError);
+            console.log('[冰灯坠饰] 铺设积雪失败: ' + iceError);
         }
 
         player.cooldowns.addCooldown('rainbow:glacial_lantern', GLACIAL_LANTERN_COOLDOWN_TICKS);

@@ -279,7 +279,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸主动：冻结半径 6 格内除自己外的所有实体"));
-            text.add(2, Text.aqua("▸ 落脚点留下冰面，冷却 25 秒"));
+            text.add(2, Text.aqua("▸ 落脚点留下积雪，冷却 25 秒"));
         }
     })
     event.addAdvanced('rainbow:frostheart_amulet', (item, advanced, text) => {

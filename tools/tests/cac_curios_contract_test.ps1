@@ -45,6 +45,10 @@ if ($ratSummon -notmatch 'setPersistenceRequired\(') { throw 'rat summon must ma
 if ($ratSummon -notmatch 'cacFindRatSpawn\(') { throw 'rat summon must pick a collision-free spawn position' }
 if ($server -notmatch 'function cacActiveRats\(player\)') { throw 'rat lookup must scan by owner instead of UUID map' }
 if ($server -notmatch "String\(entity\.getType\(\)\) !== 'caverns_and_chasms:rat'") { throw 'rat lookup must filter rat entity type' }
+if ($ratSummon -match 'cacNbt\(') { throw 'rat summon must not mutate equipped Curios stack NBT' }
+$ratTick = [regex]::Match($server, 'function cacTickRatKingWhistle[\s\S]*?(?=\nfunction cacTickCopperGolemSpring)').Value
+if ($ratTick -match 'cacNbt\(|nbt\.put') { throw 'rat tick must not write equipped stack NBT (Curios treats NBT changes as unequip)' }
+if ($server -match "putString\('ratUuids'") { throw 'rat code must not write ratUuids into item NBT' }
 
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }

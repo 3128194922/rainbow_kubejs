@@ -49,7 +49,7 @@ function cacActiveRats(player) {
     return result
 }
 
-function cacRecallRats(player, stack) {
+function cacRecallRats(player) {
     let rats = cacActiveRats(player)
     for (let i = 0; i < rats.length; i++) {
         try {
@@ -57,7 +57,6 @@ function cacRecallRats(player, stack) {
         } catch (e) {
         }
     }
-    cacNbt(stack).putString('ratUuids', '')
 }
 
 // 检查单个鼠落点：身体占据的两格无碰撞/流体，脚下有可站立方块。
@@ -101,9 +100,8 @@ function cacFindRatSpawn(level, player, baseAngle, usedSpots) {
     return null
 }
 
-function cacSummonRats(player, stack) {
+function cacSummonRats(player) {
     let level = player.level
-    let uuids = []
     let usedSpots = {}
 
     for (let i = 0; i < 3; i++) {
@@ -130,14 +128,11 @@ function cacSummonRats(player, stack) {
         rat.persistentData.putString('CACCurioKind', 'rat_king_whistle')
         rat.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_SUMMON_LIFETIME_TICKS)
         let spawned = rat.spawn()
-        if (rat.isAlive()) {
-            uuids.push(rat.uuid.toString())
-        } else {
+        if (!rat.isAlive()) {
             console.log('[鼠王哨子] 鼠仆从生成失败: ' + spawned)
         }
     }
 
-    cacNbt(stack).putString('ratUuids', uuids.join(','))
     level.playSound(null, player.x, player.y, player.z, 'caverns_and_chasms:entity.rat.ambient', 'players', 0.8, 1.0)
 }
 
@@ -246,19 +241,12 @@ function cacTickRatKingWhistle(slotContext, stack) {
     if (player == null || !player.isPlayer()) return
     if (player.level.isClientSide()) return
 
-    let nbt = cacNbt(stack)
-    let tick = nbt.getInt('tick') + 1
-    nbt.putInt('tick', tick)
-    if (tick % 20 !== 0) return
+    let now = player.level.getTime()
+    if (now % 20 !== 0) return
 
     let rats = cacActiveRats(player)
-    if (rats.length === 0) {
-        if (nbt.getString('ratUuids')) nbt.putString('ratUuids', '')
-        return
-    }
+    if (rats.length === 0) return
 
-    let now = player.level.getTime()
-    let alive = 0
     for (let i = 0; i < rats.length; i++) {
         let rat = rats[i]
         let data = rat.persistentData
@@ -273,12 +261,8 @@ function cacTickRatKingWhistle(slotContext, stack) {
                 rat.discard()
             } catch (e) {
             }
-            continue
         }
-        alive++
     }
-
-    if (alive === 0) nbt.putString('ratUuids', '')
 }
 
 function cacTickCopperGolemSpring(slotContext, stack) {
@@ -338,9 +322,7 @@ function cacUnequipRewindCharm(slotContext, firstStack, secondStack) {
 function cacUnequipRatKingWhistle(slotContext, firstStack, secondStack) {
     let player = slotContext.entity()
     if (player == null || player.level.isClientSide()) return
-    let stack = cacPickStack(CAC_RAT_KING_WHISTLE_ID, firstStack, secondStack)
-    if (stack == null) return
-    cacRecallRats(player, stack)
+    cacRecallRats(player)
 }
 
 function cacUnequipCopperGolemSpring(slotContext, firstStack, secondStack) {
@@ -386,7 +368,7 @@ function cacUseRatKingWhistle(player, stack) {
 
     let active = cacActiveRats(player)
     if (active.length > 0) {
-        cacRecallRats(player, stack)
+        cacRecallRats(player)
         player.setStatusMessage('§7[鼠王哨子] 鼠群已召回')
         return
     }
@@ -395,7 +377,7 @@ function cacUseRatKingWhistle(player, stack) {
         return
     }
 
-    cacSummonRats(player, stack)
+    cacSummonRats(player)
     player.cooldowns.addCooldown(CAC_RAT_KING_WHISTLE_ID, CAC_RAT_COOLDOWN_TICKS)
     player.setStatusMessage('§d[鼠王哨子] 3 只鼠仆从响应召唤，持续 60 秒')
 }

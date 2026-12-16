@@ -1,6 +1,6 @@
 // priority: 500
 // 炸鱼机制：仅原版 TNT 在海洋群系的水中爆炸后，
-// 从整合包 #minecraft:fishes 中无放回抽取 5 种未烹饪鱼，在爆炸位置生成掉落物。
+// 从整合包 #minecraft:fishes 的普通鱼中无放回抽取 5 种，在爆炸位置生成掉落物。
 
 const FISH_BOMB_DROP_COUNT = 5;
 const FISH_BOMB_FISH_TAG = TagKey.create(Registries.ITEM, new ResourceLocation('minecraft', 'fishes'));
@@ -17,7 +17,36 @@ function fishBombIsRawFishId(itemId) {
     return true;
 }
 
-// 运行时解析标签，其他钓鱼模组加入 #minecraft:fishes 的鱼类会自动进入奖池。
+// Tide 只允许 common 档；稀有、极稀有、传说或读取失败一律排除，避免随机到稀有鱼。
+function fishBombIsCommonTideFish(stack) {
+    if (TideFishDataClass == null) return false;
+    try {
+        // FishData.get 有多个重载，Rhino 传入 KubeJS ItemStack 会报方法歧义；
+        // 使用唯一签名的 getOrThrow(ItemStack)，缺失数据时由 catch 安全排除。
+        let data = TideFishDataClass.getOrThrow(stack);
+        if (data == null) return false;
+        let profile = data.profile();
+        if (profile == null) return false;
+        let rarity = profile.rarity();
+        if (rarity == null) return false;
+        return String(rarity.getKey()) === 'common';
+    } catch (error) {
+        console.log('[炸鱼] 读取 Tide 鱼类稀有度失败: ' + error);
+        return false;
+    }
+}
+
+// Stardew 加入 #minecraft:fishes 的鱼全部是传说鱼，整命名空间排除。
+function fishBombIsCommonFish(stack) {
+    if (stack == null || stack.isEmpty()) return false;
+    let id = String(stack.id);
+    if (!fishBombIsRawFishId(id)) return false;
+    if (id.indexOf('stardew_fishing:') === 0) return false;
+    if (id.indexOf('tide:') === 0) return fishBombIsCommonTideFish(stack);
+    return true;
+}
+
+// 运行时解析标签；其他钓鱼模组加入的整条普通鱼自动进入奖池。
 function fishBombCollectFishIds() {
     let result = [];
     let seen = {};
@@ -25,7 +54,9 @@ function fishBombCollectFishIds() {
     let iterator = items.iterator();
     while (iterator.hasNext()) {
         let id = String(iterator.next());
-        if (seen[id] === true || !fishBombIsRawFishId(id)) continue;
+        if (seen[id] === true) continue;
+        let stack = Item.of(id, 1);
+        if (!fishBombIsCommonFish(stack)) continue;
         seen[id] = true;
         result.push(id);
     }

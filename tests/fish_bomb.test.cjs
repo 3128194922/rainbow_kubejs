@@ -26,8 +26,13 @@ function harness(options = {}) {
         'minecraft:cod',
         'minecraft:cod',
         'minecraft:salmon',
+        'tide:carp',
         'tide:rainbow_trout',
+        'tide:walleye',
+        'tide:swordfish',
+        'tide:voidseeker',
         'stardew_fishing:golden_snook',
+        'stardew_fishing:blazing_oarfish',
         'alexsmobs:blobfish',
         'cataclysm:lionfish',
         'spawn:angler_fish',
@@ -37,6 +42,13 @@ function harness(options = {}) {
     ];
     let nextRandom = 0;
     const randomValues = options.randomValues || [0.1, 0.2, 0.3, 0.4, 0.5];
+    const tideRarities = options.tideRarities || {
+        'tide:carp': 'common',
+        'tide:rainbow_trout': 'uncommon',
+        'tide:walleye': 'uncommon',
+        'tide:swordfish': 'rare',
+        'tide:voidseeker': 'legendary'
+    };
     const ingredients = {
         itemIds: setLike(fishIds)
     };
@@ -79,6 +91,19 @@ function harness(options = {}) {
                 count,
                 isEmpty: () => !fishIds.includes(id)
             })
+        },
+        TideFishDataClass: options.tideAvailable === false ? null : {
+            getOrThrow: stack => {
+                const rarity = tideRarities[stack.id];
+                return {
+                    profile: () => ({
+                        rarity: () => {
+                            if (!rarity) throw new Error('missing fish data');
+                            return { getKey: () => rarity };
+                        }
+                    })
+                };
+            }
         },
         ItemEntity,
         console: { log: message => logs.push(String(message)) }
@@ -138,14 +163,25 @@ function explosionEvent({
     };
 }
 
-test('鱼池过滤熟鱼、鱼块并去重', () => {
+test('鱼池只保留普通鱼，过滤熟鱼、鱼块、Tide 非 common 与 Stardew 传说鱼', () => {
     const h = harness();
     const pool = h.context.fishBombCollectFishIds();
     assert.deepEqual([...pool], [
         'minecraft:cod',
         'minecraft:salmon',
-        'tide:rainbow_trout',
-        'stardew_fishing:golden_snook',
+        'tide:carp',
+        'alexsmobs:blobfish',
+        'cataclysm:lionfish',
+        'spawn:angler_fish'
+    ]);
+});
+
+test('Tide 稀有度数据不可用时排除全部 Tide 鱼，其余普通鱼保留', () => {
+    const h = harness({ tideAvailable: false });
+    const pool = h.context.fishBombCollectFishIds();
+    assert.deepEqual([...pool], [
+        'minecraft:cod',
+        'minecraft:salmon',
         'alexsmobs:blobfish',
         'cataclysm:lionfish',
         'spawn:angler_fish'
@@ -155,13 +191,13 @@ test('鱼池过滤熟鱼、鱼块并去重', () => {
 test('五连抽无放回且不重复', () => {
     const h = harness();
     const picked = h.context.fishBombPickFish(
-        ['a', 'b', 'c', 'd', 'e', 'f'],
+        ['minecraft:cod', 'minecraft:salmon', 'tide:carp', 'alexsmobs:blobfish', 'cataclysm:lionfish', 'spawn:angler_fish'],
         5,
         () => 0.9999999999999999
     );
     assert.equal(picked.length, 5);
     assert.equal(new Set(picked).size, 5);
-    assert.ok(picked.every(id => id !== 'a'));
+    assert.ok(picked.every(id => id !== 'minecraft:cod'));
 });
 
 test('原版 TNT 在海洋水下爆炸生成 5 种不同生鱼掉落物', () => {
@@ -174,6 +210,10 @@ test('原版 TNT 在海洋水下爆炸生成 5 种不同生鱼掉落物', () => 
         assert.equal(drop.stack.count, 1);
         assert.ok(!drop.stack.id.includes('cooked'));
         assert.ok(!drop.stack.id.includes('_chunk'));
+        assert.ok(!drop.stack.id.startsWith('stardew_fishing:'));
+        if (drop.stack.id.startsWith('tide:')) {
+            assert.equal(drop.stack.id, 'tide:carp');
+        }
         assert.equal(drop.x, 12.5);
         assert.equal(drop.y, 40.25);
         assert.equal(drop.z, -8.5);

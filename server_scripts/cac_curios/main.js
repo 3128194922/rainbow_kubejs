@@ -73,7 +73,8 @@ function cacSummonRats(player, stack) {
             player.y,
             player.z + Math.sin(angle) * 1.25
         )
-        rat.setYRot(player.yaw + i * 120.0)
+        // KubeJS 实体包装未暴露 setYRot，使用 Entity.setRotation(yaw, pitch)。
+        rat.setRotation(player.yaw + i * 120.0, 0)
 
         try {
             rat.setTame(true)

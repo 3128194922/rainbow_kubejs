@@ -38,6 +38,9 @@ foreach ($id in $skillHandlers.Keys) {
 }
 if ($server -notmatch "event\.add\('skillwheel:skills', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills' }
 if ($server -notmatch "event\.add\('skillwheel:skills_ui', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills_ui' }
+$ratSummon = [regex]::Match($server, 'function cacSummonRats[\s\S]*?(?=\nfunction cacActiveGolem)').Value
+if ($ratSummon -match '\.setYRot\(') { throw 'rat summon uses unsupported setYRot' }
+if ($ratSummon -notmatch '\.setRotation\(') { throw 'rat summon must use setRotation(yaw, pitch)' }
 
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }

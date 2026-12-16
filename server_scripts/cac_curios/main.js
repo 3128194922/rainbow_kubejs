@@ -18,6 +18,7 @@ const CAC_GOLEM_COOLDOWN_TICKS = 1200
 const CAC_REFLUX_COOLDOWN_TICKS = 60
 // Rhino 下圆周率常量不可用，环形召唤坐标必须使用硬编码数值。
 const CAC_PI = 3.141592653589793
+const CAC_RAT_TRACK_RADIUS = 48.0
 
 function cacNbt(stack) {
     if (stack.nbt == null) stack.nbt = {}
@@ -31,27 +32,25 @@ function cacPickStack(id, firstStack, secondStack) {
     return null
 }
 
-function cacActiveRats(player, stack) {
-    let raw = cacNbt(stack).getString('ratUuids')
-    if (!raw) return []
-
+// ServerLevel 的 UUID 查找对这些新生成实体不可靠，改为按主人标记扫描附近鼠实体。
+function cacActiveRats(player) {
+    if (player == null || player.level == null) return []
     let result = []
-    let parts = String(raw).split(',')
-    for (let i = 0; i < parts.length; i++) {
-        let part = parts[i]
-        if (!part) continue
-        try {
-            let entity = player.level.getEntity(UUID.fromString(part))
-            if (entity != null && entity.isAlive()) result.push(entity)
-        } catch (e) {
-            // 损坏的 UUID 直接跳过。
-        }
+    let ownerId = player.uuid.toString()
+    let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(CAC_RAT_TRACK_RADIUS))
+    for (let entity of entities) {
+        if (entity == null || !entity.isAlive()) continue
+        if (String(entity.getType()) !== 'caverns_and_chasms:rat') continue
+        let data = entity.persistentData
+        if (data == null) continue
+        if (String(data.getString('CACCurioOwner')) !== ownerId) continue
+        result.push(entity)
     }
     return result
 }
 
 function cacRecallRats(player, stack) {
-    let rats = cacActiveRats(player, stack)
+    let rats = cacActiveRats(player)
     for (let i = 0; i < rats.length; i++) {
         try {
             rats[i].discard()
@@ -61,20 +60,60 @@ function cacRecallRats(player, stack) {
     cacNbt(stack).putString('ratUuids', '')
 }
 
+// 检查单个鼠落点：身体占据的两格无碰撞/流体，脚下有可站立方块。
+function cacRatSpawnClear(level, bx, by, bz) {
+    if (by <= level.getMinBuildHeight() + 1 || by >= level.getMaxBuildHeight() - 3) return false
+    let feetPos = new BlockPos(bx, by, bz)
+    let feet = level.getBlockState(feetPos)
+    if (!feet.getCollisionShape(level, feetPos).isEmpty() || !feet.getFluidState().isEmpty()) return false
+    let headPos = new BlockPos(bx, by + 1, bz)
+    let head = level.getBlockState(headPos)
+    if (!head.getCollisionShape(level, headPos).isEmpty() || !head.getFluidState().isEmpty()) return false
+    let floorPos = new BlockPos(bx, by - 1, bz)
+    let floor = level.getBlockState(floorPos)
+    if (floor.getCollisionShape(level, floorPos).isEmpty() || !floor.blocksMotion() || !floor.getFluidState().isEmpty()) return false
+    return true
+}
+
+// 优先按 1.25 格环形落点找安全位置；狭窄空间向内收缩并换方向，避免生在墙里或悬空。
+function cacFindRatSpawn(level, player, baseAngle, usedSpots) {
+    let baseBy = Math.floor(Number(player.y))
+    let yList = [baseBy, baseBy + 1]
+    let radii = [1.25, 0.8, 0.0]
+    let angleOffsets = [0, 45, -45, 90, -90, 135, -135, 180]
+    for (let yi = 0; yi < yList.length; yi++) {
+        let by = yList[yi]
+        for (let ri = 0; ri < radii.length; ri++) {
+            let radius = radii[ri]
+            for (let ai = 0; ai < angleOffsets.length; ai++) {
+                let angle = baseAngle + angleOffsets[ai] * CAC_PI / 180.0
+                let bx = Math.floor(player.x + Math.cos(angle) * radius)
+                let bz = Math.floor(player.z + Math.sin(angle) * radius)
+                let key = bx + ',' + by + ',' + bz
+                if (usedSpots[key] === true) continue
+                if (cacRatSpawnClear(level, bx, by, bz)) {
+                    usedSpots[key] = true
+                    return { x: bx + 0.5, y: by, z: bz + 0.5, yaw: angle * 180.0 / CAC_PI }
+                }
+            }
+        }
+    }
+    return null
+}
+
 function cacSummonRats(player, stack) {
     let level = player.level
     let uuids = []
+    let usedSpots = {}
 
     for (let i = 0; i < 3; i++) {
-        let angle = (CAC_PI * 2.0 / 3.0) * i
+        let baseAngle = (CAC_PI * 2.0 / 3.0) * i
+        let spot = cacFindRatSpawn(level, player, baseAngle, usedSpots)
         let rat = level.createEntity('caverns_and_chasms:rat')
-        rat.setPos(
-            player.x + Math.cos(angle) * 1.25,
-            player.y,
-            player.z + Math.sin(angle) * 1.25
-        )
+        if (spot != null) rat.setPos(spot.x, spot.y, spot.z)
+        else rat.setPos(player.x, player.y, player.z)
         // KubeJS 实体包装未暴露 setYRot，使用 Entity.setRotation(yaw, pitch)。
-        rat.setRotation(player.yaw + i * 120.0, 0)
+        rat.setRotation(spot != null ? spot.yaw : player.yaw + i * 120.0, 0)
 
         try {
             rat.setTame(true)
@@ -82,14 +121,20 @@ function cacSummonRats(player, stack) {
             rat.setOrderedToSit(false)
             rat.setTarget(null)
             rat.setDirty(false)
+            rat.setPersistenceRequired()
         } catch (e) {
             console.log('[鼠王哨子] 鼠仆从初始化失败: ' + e)
         }
 
         rat.persistentData.putString('CACCurioOwner', player.uuid.toString())
+        rat.persistentData.putString('CACCurioKind', 'rat_king_whistle')
         rat.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_SUMMON_LIFETIME_TICKS)
-        rat.spawn()
-        uuids.push(rat.uuid.toString())
+        let spawned = rat.spawn()
+        if (rat.isAlive()) {
+            uuids.push(rat.uuid.toString())
+        } else {
+            console.log('[鼠王哨子] 鼠仆从生成失败: ' + spawned)
+        }
     }
 
     cacNbt(stack).putString('ratUuids', uuids.join(','))
@@ -206,23 +251,24 @@ function cacTickRatKingWhistle(slotContext, stack) {
     nbt.putInt('tick', tick)
     if (tick % 20 !== 0) return
 
-    let rats = cacActiveRats(player, stack)
+    let rats = cacActiveRats(player)
     if (rats.length === 0) {
         if (nbt.getString('ratUuids')) nbt.putString('ratUuids', '')
         return
     }
 
+    let now = player.level.getTime()
     let alive = 0
     for (let i = 0; i < rats.length; i++) {
         let rat = rats[i]
-        if (String(rat.level.dimension) !== String(player.level.dimension)) {
-            try {
-                rat.discard()
-            } catch (e) {
-            }
-            continue
+        let data = rat.persistentData
+        let expire = data.getDouble('CACCurioExpire')
+        // 缺失到期时间时补写，避免旧 NBT 或异常数据被误判为立即过期。
+        if (expire <= 0) {
+            expire = now + CAC_SUMMON_LIFETIME_TICKS
+            data.putDouble('CACCurioExpire', expire)
         }
-        if (rat.persistentData.getDouble('CACCurioExpire') <= player.level.getTime()) {
+        if (expire <= now) {
             try {
                 rat.discard()
             } catch (e) {
@@ -338,7 +384,7 @@ function cacUseRewind(player, stack) {
 function cacUseRatKingWhistle(player, stack) {
     if (player == null || stack == null || player.level.isClientSide()) return
 
-    let active = cacActiveRats(player, stack)
+    let active = cacActiveRats(player)
     if (active.length > 0) {
         cacRecallRats(player, stack)
         player.setStatusMessage('§7[鼠王哨子] 鼠群已召回')
@@ -553,7 +599,8 @@ ServerEvents.tick(event => {
                 if (entity == null || !entity.isAlive()) continue
                 let data = entity.persistentData
                 if (data == null || !data.contains('CACCurioExpire')) continue
-                if (data.getDouble('CACCurioExpire') > now) continue
+                let expire = data.getDouble('CACCurioExpire')
+                if (expire <= 0 || expire > now) continue
                 entity.discard()
             }
         }

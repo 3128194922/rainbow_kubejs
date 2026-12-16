@@ -41,6 +41,10 @@ if ($server -notmatch "event\.add\('skillwheel:skills_ui', \[CAC_RAT_KING_WHISTL
 $ratSummon = [regex]::Match($server, 'function cacSummonRats[\s\S]*?(?=\nfunction cacActiveGolem)').Value
 if ($ratSummon -match '\.setYRot\(') { throw 'rat summon uses unsupported setYRot' }
 if ($ratSummon -notmatch '\.setRotation\(') { throw 'rat summon must use setRotation(yaw, pitch)' }
+if ($ratSummon -notmatch 'setPersistenceRequired\(') { throw 'rat summon must mark rats persistence required' }
+if ($ratSummon -notmatch 'cacFindRatSpawn\(') { throw 'rat summon must pick a collision-free spawn position' }
+if ($server -notmatch 'function cacActiveRats\(player\)') { throw 'rat lookup must scan by owner instead of UUID map' }
+if ($server -notmatch "String\(entity\.getType\(\)\) !== 'caverns_and_chasms:rat'") { throw 'rat lookup must filter rat entity type' }
 
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }

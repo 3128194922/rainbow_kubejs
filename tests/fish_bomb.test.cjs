@@ -180,11 +180,11 @@ test('原版 TNT 在海洋水下爆炸生成 5 种不同生鱼掉落物', () => 
     }
 });
 
-test('Oreganized 破片炸弹在海洋水下爆炸同样触发', () => {
+test('Oreganized 破片炸弹在海洋水下爆炸不触发', () => {
     const h = harness();
     const { event, world } = explosionEvent({ sourceId: 'oreganized:shrapnel_bomb' });
-    assert.equal(h.context.fishBombOnExplosion(event), true);
-    assert.equal(world.added.length, 5);
+    assert.equal(h.context.fishBombOnExplosion(event), false);
+    assert.equal(world.added.length, 0);
 });
 
 test('不在水里、非海洋群系和非目标炸弹都不触发', () => {
@@ -192,6 +192,7 @@ test('不在水里、非海洋群系和非目标炸弹都不触发', () => {
         { inWater: false },
         { ocean: false },
         { sourceId: 'minecraft:creeper' },
+        { sourceId: 'oreganized:shrapnel_bomb' },
         { sourceId: 'oreganized:shrapnel_bomb_minecart' },
         { noSource: true }
     ]) {

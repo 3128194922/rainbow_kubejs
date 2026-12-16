@@ -1,11 +1,7 @@
 // priority: 500
-// 炸鱼机制：原版 TNT 或 Oreganized 破片炸弹在海洋群系的水中爆炸后，
+// 炸鱼机制：仅原版 TNT 在海洋群系的水中爆炸后，
 // 从整合包 #minecraft:fishes 中无放回抽取 5 种未烹饪鱼，在爆炸位置生成掉落物。
 
-const FISH_BOMB_SOURCE_IDS = {
-    'minecraft:tnt': true,
-    'oreganized:shrapnel_bomb': true
-};
 const FISH_BOMB_DROP_COUNT = 5;
 const FISH_BOMB_FISH_TAG = TagKey.create(Registries.ITEM, new ResourceLocation('minecraft', 'fishes'));
 const FISH_BOMB_OCEAN_TAG = TagKey.create(Registries.BIOME, new ResourceLocation('minecraft', 'is_ocean'));
@@ -86,7 +82,7 @@ function fishBombOnExplosion(event) {
         if (source == null) return false;
 
         let sourceId = String(source.getType());
-        if (FISH_BOMB_SOURCE_IDS[sourceId] !== true) return false;
+        if (sourceId !== 'minecraft:tnt') return false;
         if (!source.isInWater()) return false;
 
         // Explosion.getPosition() 的 Vec3 字段在 Rhino 中仍是 FieldAndMethods，

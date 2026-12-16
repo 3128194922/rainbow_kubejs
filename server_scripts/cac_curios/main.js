@@ -16,6 +16,8 @@ const CAC_REWIND_COOLDOWN_TICKS = 600
 const CAC_RAT_COOLDOWN_TICKS = 1200
 const CAC_GOLEM_COOLDOWN_TICKS = 1200
 const CAC_REFLUX_COOLDOWN_TICKS = 60
+// Rhino 下圆周率常量不可用，环形召唤坐标必须使用硬编码数值。
+const CAC_PI = 3.141592653589793
 
 function cacNbt(stack) {
     if (stack.nbt == null) stack.nbt = {}
@@ -64,7 +66,7 @@ function cacSummonRats(player, stack) {
     let uuids = []
 
     for (let i = 0; i < 3; i++) {
-        let angle = (Math.PI * 2.0 / 3.0) * i
+        let angle = (CAC_PI * 2.0 / 3.0) * i
         let rat = level.createEntity('caverns_and_chasms:rat')
         rat.setPos(
             player.x + Math.cos(angle) * 1.25,
@@ -379,6 +381,12 @@ global.CACCurios = {
     unequipRatKingWhistle: cacUnequipRatKingWhistle,
     unequipCopperGolemSpring: cacUnequipCopperGolemSpring
 }
+
+// 鼠王哨子接入技能轮盘：skills 提供服务端功能，skills_ui 负责轮盘显示。
+ServerEvents.tags('item', event => {
+    event.add('skillwheel:skills', [CAC_RAT_KING_WHISTLE_ID])
+    event.add('skillwheel:skills_ui', [CAC_RAT_KING_WHISTLE_ID])
+})
 
 // 主动饰品统一接入现有技能轮盘；右键仅作为 Curios 主动触发/手持测试的补充入口。
 if (typeof registerSkill === 'function') {

@@ -26,6 +26,7 @@ if ($startup -notmatch 'curioTick') { throw 'curioTick callbacks are missing' }
 if ($startup -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading must stay in CONST.js' }
 if ($server -match 'Java\.(loadClass|tryLoadClass)') { throw 'Java class loading must stay in CONST.js' }
 if ($startup -match '\?\.' -or $server -match '\?\.') { throw 'optional chaining is forbidden' }
+if ($server -match 'Math\.PI') { throw 'Math.PI is undefined in Rhino; use a numeric constant' }
 
 $skillHandlers = @{
     'rainbow:rewind_talisman' = 'CAC_REWIND_TALISMAN_ID'
@@ -35,6 +36,8 @@ $skillHandlers = @{
 foreach ($id in $skillHandlers.Keys) {
     if ($server -notmatch ('registerSkill\(' + [regex]::Escape($skillHandlers[$id]))) { throw "missing skill wheel handler: $id" }
 }
+if ($server -notmatch "event\.add\('skillwheel:skills', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills' }
+if ($server -notmatch "event\.add\('skillwheel:skills_ui', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills_ui' }
 
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }

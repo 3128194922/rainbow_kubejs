@@ -114,3 +114,39 @@ test('西西弗石注册了中文名称且语言文件有兜底译文', () => {
   const lang = JSON.parse(langText);
   assert.equal(lang['item.rainbow.sisyphus_stone'], '西西弗石');
 });
+
+test('西西弗石在 tooltips.js 中声明治疗、冷却与卸下限制提示', () => {
+  const source = fs.readFileSync(path.join(root, 'client_scripts', 'tooltips.js'), 'utf8');
+  const start = source.indexOf("event.addAdvanced('rainbow:sisyphus_stone'");
+  assert.notEqual(start, -1, '缺少 rainbow:sisyphus_stone tooltip 声明');
+  const endMarker = '\n    })';
+  const end = source.indexOf(endMarker, start);
+  assert.notEqual(end, -1, '无法截取西西弗石 tooltip 回调');
+  const block = source.slice(start, end + endMarker.length);
+
+  let registeredId = null;
+  let handler = null;
+  const text = {
+    aqua(value) { return value; },
+  };
+  vm.runInNewContext(block, {
+    event: {
+      addAdvanced(id, callback) {
+        registeredId = id;
+        handler = callback;
+      },
+    },
+    Text: text,
+  });
+  assert.equal(registeredId, 'rainbow:sisyphus_stone');
+
+  const lines = [];
+  handler({}, false, {
+    add(index, line) { lines[index] = line; },
+  });
+  const tooltip = lines.join('\n');
+  assert.match(tooltip, /charm 栏位/);
+  assert.match(tooltip, /攻击实体时恢复 10 点生命值/);
+  assert.match(tooltip, /触发后冷却 10 秒/);
+  assert.match(tooltip, /冷却期间无法卸下/);
+});

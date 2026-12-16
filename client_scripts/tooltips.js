@@ -1592,6 +1592,12 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.aqua("▸ 佩戴于 charm 栏位：暴击率 +20%"));
         text.add(2, Text.aqua("▸ 攻击实体时获得迅捷 II，持续 3 秒"));
     })
+    // 西西弗石：提示 charm 栏位治疗触发、恢复量与冷却限制。
+    event.addAdvanced('rainbow:sisyphus_stone', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 佩戴于 charm 栏位"));
+        text.add(2, Text.aqua("▸ 攻击实体时恢复 10 点生命值（5 颗心）"));
+        text.add(3, Text.aqua("▸ 触发后冷却 10 秒，冷却期间无法卸下"));
+    })
     // 撒旦圣歌
     // 机制：每 1% 暴击率增加 2% 暴击效果（暴击率×2），动态修饰符见 Registry_curios.js 的 updateSatanHymnCritDamage
     event.addAdvanced('rainbow:satan_hymn', (item, advanced, text) => {

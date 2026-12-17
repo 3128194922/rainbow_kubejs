@@ -26,3 +26,6 @@ const Axis = Java.loadClass("com.mojang.math.Axis")
 const ForgeRegistries = Java.loadClass("net.minecraftforge.registries.ForgeRegistries")
 // StealthAPI 客户端边框控制器（潜行黑边 / 超级激素黄边；mod 未安装时为 null）
 const StealthOverlay = Java.tryLoadClass('com.stealthapi.client.StealthOverlay')
+
+// 自动装弹盒：读取 Iron's Artifice 原生弹药盒 NBT，用于动态 tooltip。
+const BulletContainerContents = Java.tryLoadClass('io.redspace.irons_artifice.item.BulletContainerContents')

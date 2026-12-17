@@ -322,3 +322,10 @@ console.log(`属性列表初始化：${global.attributes.length}`)
 const TideHookAccessorClass = Java.tryLoadClass('com.li64.tide.registries.entities.misc.fishing.HookAccessor')
 const TideModClass = Java.tryLoadClass('com.li64.tide.Tide')
 const TideFishDataClass = Java.tryLoadClass('com.li64.tide.data.fishing.FishData')
+
+// 自动装弹盒：Iron's Artifice 枪械/弹药盒原生 API；缺失模组时由脚本自行跳过。
+const GunItem = Java.tryLoadClass('io.redspace.irons_artifice.item.GunItem')
+const GunplayManager = Java.tryLoadClass('io.redspace.irons_artifice.item.GunplayManager')
+const BulletContainerItem = Java.tryLoadClass('io.redspace.irons_artifice.item.BulletContainerItem')
+const BulletContainerContents = Java.tryLoadClass('io.redspace.irons_artifice.item.BulletContainerContents')
+const BulletContainerMutable = Java.tryLoadClass('io.redspace.irons_artifice.item.BulletContainerContents$Mutable')

@@ -2134,6 +2134,13 @@ const IRONS_ARTIFICE_CURIO_TOOLTIPS = {
         ['aqua', '子弹可以破坏方块'],
         ['aqua', '子弹对地形伤害提高 50%'],
         ['gold', '会改变地形，请谨慎佩戴']
+    ],
+    'rainbow:automatic_bullet_box': [
+        ['aqua', '每 2 秒检查一次，为物品栏中一把枪械装弹'],
+        ['aqua', '连续切换快捷栏可提高装弹速度，最高每 2 秒 5 发'],
+        ['aqua', '切换计数会随时间衰减'],
+        ['gold', '拾取弹药会自动存入盒中，最多储存 256 发'],
+        ['gold', '手持缺弹枪械时会自动从盒中取弹供手动换弹']
     ]
 }
 
@@ -2154,4 +2161,20 @@ ItemEvents.tooltip(event => {
             }
         })
     }
+})
+
+// 自动装弹盒：动态显示原生弹药盒格式中的当前储量。
+ItemEvents.tooltip(event => {
+    event.addAdvanced('rainbow:automatic_bullet_box', (item, advanced, text) => {
+        let stored = 0
+        try {
+            if (BulletContainerContents != null) {
+                let contents = BulletContainerContents.get(item)
+                if (contents != null) stored = contents.count()
+            }
+        } catch (error) {
+            console.log('[自动装弹盒] 读取 tooltip 弹药数量失败: ' + error)
+        }
+        text.add(Text.gold('已储存弹药：' + stored + ' / 256'))
+    })
 })

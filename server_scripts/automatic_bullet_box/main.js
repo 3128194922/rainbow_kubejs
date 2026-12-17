@@ -132,6 +132,14 @@ function abbIsReloadableGun(gunStack) {
     }
 }
 
+// 仅当切换前后都是 Iron's Artifice 枪械，且快捷栏起点与终点间隔至少 2 格时，才计入切槽加速。
+function abbIsQualifiedGunSwitch(previousSlot, currentSlot, previousStack, currentStack) {
+    let fromSlot = Number(previousSlot)
+    let toSlot = Number(currentSlot)
+    if (Math.abs(toSlot - fromSlot) < 2) return false
+    return abbIsGunStack(previousStack) && abbIsGunStack(currentStack)
+}
+
 function abbCountInventoryAmmo(player) {
     if (player == null || GunplayManager == null) return 0
     try {
@@ -259,8 +267,13 @@ global.automaticBulletBoxOnSelectedSlotChange = function (event) {
         if (event == null) return
         let player = event.getPlayer()
         if (player == null || player.level == null || player.level.isClientSide()) return
-        if (event.getPreviousSlot() === event.getCurrentSlot()) return
         if (abbGetEquippedBox(player) == null) return
+        if (!abbIsQualifiedGunSwitch(
+            event.getPreviousSlot(),
+            event.getCurrentSlot(),
+            event.getPreviousItemStack(),
+            event.getCurrentItemStack()
+        )) return
 
         let data = player.persistentData
         let nowTick = Number(player.level.getTime())

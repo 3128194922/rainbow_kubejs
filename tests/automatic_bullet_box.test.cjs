@@ -385,6 +385,16 @@ function installCurio(player) {
     return player.curioStack
 }
 
+function makeSelectedSlotEvent(player, previousSlot, currentSlot, previousStack, currentStack) {
+    return {
+        getPlayer: () => player,
+        getPreviousSlot: () => previousSlot,
+        getCurrentSlot: () => currentSlot,
+        getPreviousItemStack: () => previousStack,
+        getCurrentItemStack: () => currentStack
+    }
+}
+
 function addAmmoToBox(boxStack, count, item = createAmmoItem()) {
     let stack = new FakeStack(item, count)
     let contents = FakeBulletContainerContents.get(boxStack) || FakeBulletContainerContents.empty(256)
@@ -504,13 +514,11 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
     let box = installCurio(player)
     addAmmoToBox(box, 64)
     let gun = createGunStack(20, 0)
+    let swapGun = createGunStack(6, 0)
     player.inventory.setItem(0, gun)
+    player.inventory.setItem(2, swapGun)
 
-    let event = {
-        getPlayer: () => player,
-        getPreviousSlot: () => 0,
-        getCurrentSlot: () => 1
-    }
+    let event = makeSelectedSlotEvent(player, 0, 2, gun, swapGun)
     for (let index = 0; index < 20; index++) handlers.automaticBulletBoxOnSelectedSlotChange(event)
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 10)
 
@@ -524,6 +532,38 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
     context.abbRunCycle(player, box)
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 9)
     assert.equal(FakeGunItem.getMagazine(gun).count(), 5)
+})
+
+test('切槽事件仅在前后均为 Iron 枪械且栏位差至少 2 时增加计数', () => {
+    const { handlers } = loadServer()
+    let player = new FakePlayer(1000)
+    installCurio(player)
+    let gunA = createGunStack(6, 0)
+    let gunB = createGunStack(6, 0)
+    let ammo = new FakeStack(createAmmoItem(), 16)
+    let otherGun = new FakeStack({ id: 'tkgun:test_gun', ammo: false, maxStackSize: 1 }, 1)
+    let key = 'rainbowAutomaticBulletBoxSwitchCount'
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 1, gunA, gunB))
+    assert.equal(player.persistentData.getInt(key), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, ammo))
+    assert.equal(player.persistentData.getInt(key), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, ammo, gunB))
+    assert.equal(player.persistentData.getInt(key), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, otherGun))
+    assert.equal(player.persistentData.getInt(key), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, gunB))
+    assert.equal(player.persistentData.getInt(key), 1)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 2, 0, gunB, gunA))
+    assert.equal(player.persistentData.getInt(key), 2)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 8, gunA, gunB))
+    assert.equal(player.persistentData.getInt(key), 3)
 })
 
 test('装弹数量超过剩余容量时按剩余容量截断', () => {
@@ -545,11 +585,9 @@ test('装弹数量超过剩余容量时按剩余容量截断', () => {
 test('未佩戴饰品时切槽事件不增加计数', () => {
     const { handlers } = loadServer()
     let player = new FakePlayer(1000)
-    handlers.automaticBulletBoxOnSelectedSlotChange({
-        getPlayer: () => player,
-        getPreviousSlot: () => 0,
-        getCurrentSlot: () => 1
-    })
+    let gunA = createGunStack(6, 0)
+    let gunB = createGunStack(6, 0)
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, gunB))
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 0)
 })
 
@@ -755,4 +793,5 @@ test('贴图已部署为 16x16 且 tooltip 已声明', () => {
     const tooltipSource = fs.readFileSync(tooltipPath, 'utf8')
     assert.ok(tooltipSource.includes(`'${ITEM_ID}'`))
     assert.ok(tooltipSource.includes('已储存弹药'))
+    assert.ok(tooltipSource.includes('间隔 ≥2 格的 Iron 枪械槽位间切换'))
 })

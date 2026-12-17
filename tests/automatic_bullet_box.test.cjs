@@ -170,8 +170,8 @@ const FakeBulletContainerContents = {
 }
 
 class FakeGunItem {
-    constructor(capacity) {
-        this.id = 'irons_artifice:test_gun'
+    constructor(capacity, id = 'irons_artifice:test_gun') {
+        this.id = id
         this.capacity = capacity
         this.ammo = false
         this.maxStackSize = 1
@@ -246,6 +246,7 @@ const FakeGunplayManager = {
 
 class FakeInventory {
     constructor(size = 41) {
+        this.selected = 0
         this.slots = []
         for (let index = 0; index < size; index++) this.slots.push(new FakeStack(null, 0))
     }
@@ -303,12 +304,19 @@ class FakeTag {
     putLong(key, value) {
         this.data[key] = value
     }
+
+    getString(key) {
+        return this.data[key] || ''
+    }
+
+    putString(key, value) {
+        this.data[key] = value
+    }
 }
 
 class FakePlayer {
     constructor(nowTick = 1000) {
         this.inventory = new FakeInventory(41)
-        this.selectedSlot = 0
         this.persistentData = new FakeTag()
         this.creative = false
         this.curioStack = null
@@ -326,7 +334,11 @@ class FakePlayer {
     }
 
     getMainHandItem() {
-        return this.inventory.getItem(this.selectedSlot)
+        return this.inventory.getItem(this.inventory.selected)
+    }
+
+    isPlayer() {
+        return true
     }
 
     isCreative() {
@@ -347,8 +359,8 @@ function createBoxStack() {
     return new FakeStack({ id: ITEM_ID, ammo: false, maxStackSize: 1 }, 1)
 }
 
-function createGunStack(capacity = 6, count = 0) {
-    return new FakeStack(new FakeGunItem(capacity), 1, { magazine: new FakeMagazine(count) })
+function createGunStack(capacity = 6, count = 0, id = 'irons_artifice:test_gun') {
+    return new FakeStack(new FakeGunItem(capacity, id), 1, { magazine: new FakeMagazine(count) })
 }
 
 function loadServer() {
@@ -392,6 +404,15 @@ function makeSelectedSlotEvent(player, previousSlot, currentSlot, previousStack,
         getCurrentSlot: () => currentSlot,
         getPreviousItemStack: () => previousStack,
         getCurrentItemStack: () => currentStack
+    }
+}
+
+function makeGunShotEvent(player, firedStack) {
+    return {
+        getEntity: () => player,
+        getShotProfile: () => ({
+            itemStack: () => firedStack
+        })
     }
 }
 
@@ -513,14 +534,20 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
     let player = new FakePlayer(1000)
     let box = installCurio(player)
     addAmmoToBox(box, 64)
-    let gun = createGunStack(20, 0)
-    let swapGun = createGunStack(6, 0)
+    let gun = createGunStack(20, 0, 'irons_artifice:flintlock')
+    let swapGun = createGunStack(6, 0, 'irons_artifice:musket')
     player.inventory.setItem(0, gun)
     player.inventory.setItem(2, swapGun)
+    player.inventory.setItem(10, new FakeStack(createAmmoItem(), 1))
 
     let event = makeSelectedSlotEvent(player, 0, 2, gun, swapGun)
-    for (let index = 0; index < 20; index++) handlers.automaticBulletBoxOnSelectedSlotChange(event)
+    for (let index = 0; index < 20; index++) {
+        handlers.automaticBulletBoxOnSelectedSlotChange(event)
+        player.inventory.selected = 2
+        handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, swapGun))
+    }
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 10)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
 
     context.abbRunCycle(player, box)
     assert.equal(FakeGunItem.getMagazine(gun).count(), 6)
@@ -534,36 +561,105 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
     assert.equal(FakeGunItem.getMagazine(gun).count(), 5)
 })
 
-test('切槽事件仅在前后均为 Iron 枪械且栏位差至少 2 时增加计数', () => {
+test('切槽后必须由目标枪械在目标槽位真实开火后才计数', () => {
     const { handlers } = loadServer()
     let player = new FakePlayer(1000)
     installCurio(player)
-    let gunA = createGunStack(6, 0)
-    let gunB = createGunStack(6, 0)
-    let ammo = new FakeStack(createAmmoItem(), 16)
-    let otherGun = new FakeStack({ id: 'tkgun:test_gun', ammo: false, maxStackSize: 1 }, 1)
+    let gunA = createGunStack(6, 0, 'irons_artifice:flintlock')
+    let gunB = createGunStack(6, 0, 'irons_artifice:musket')
+    player.inventory.setItem(0, gunA)
+    player.inventory.setItem(1, gunB)
     let key = 'rainbowAutomaticBulletBoxSwitchCount'
 
     handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 1, gunA, gunB))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 1)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingSlot'), 1)
+    assert.equal(player.persistentData.getString('rainbowAutomaticBulletBoxPendingGunId'), 'irons_artifice:musket')
     assert.equal(player.persistentData.getInt(key), 0)
 
-    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, ammo))
-    assert.equal(player.persistentData.getInt(key), 0)
+    player.inventory.selected = 1
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt(key), 1)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
 
-    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, ammo, gunB))
-    assert.equal(player.persistentData.getInt(key), 0)
-
-    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, otherGun))
-    assert.equal(player.persistentData.getInt(key), 0)
-
-    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, gunB))
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
     assert.equal(player.persistentData.getInt(key), 1)
 
-    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 2, 0, gunB, gunA))
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 1, gunA, gunB))
+    player.inventory.selected = 1
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunA))
+    assert.equal(player.persistentData.getInt(key), 1)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 1)
+
+    player.inventory.selected = 2
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt(key), 1)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 1)
+
+    player.inventory.selected = 1
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
     assert.equal(player.persistentData.getInt(key), 2)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
+})
+
+test('切槽前后必须均为 Iron 枪械，任意槽位间距均可', () => {
+    const { handlers } = loadServer()
+    let player = new FakePlayer(1000)
+    installCurio(player)
+    let gunA = createGunStack(6, 0, 'irons_artifice:flintlock')
+    let gunB = createGunStack(6, 0, 'irons_artifice:musket')
+    let ammo = new FakeStack(createAmmoItem(), 16)
+    let otherGun = new FakeStack({ id: 'tkgun:test_gun', ammo: false, maxStackSize: 1 }, 1)
+    let key = 'rainbowAutomaticBulletBoxSwitchCount'
+    let pendingKey = 'rainbowAutomaticBulletBoxPendingActive'
+    player.inventory.setItem(0, gunA)
+    player.inventory.setItem(1, gunB)
+    player.inventory.setItem(2, ammo)
+    player.inventory.setItem(8, gunB)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, ammo))
+    assert.equal(player.persistentData.getInt(pendingKey), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, otherGun))
+    assert.equal(player.persistentData.getInt(pendingKey), 0)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 1, 0, gunB, gunA))
+    assert.equal(player.persistentData.getInt(pendingKey), 1)
+    player.inventory.selected = 0
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunA))
+    assert.equal(player.persistentData.getInt(key), 1)
 
     handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 8, gunA, gunB))
-    assert.equal(player.persistentData.getInt(key), 3)
+    assert.equal(player.persistentData.getInt(pendingKey), 1)
+    player.inventory.selected = 8
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt(key), 2)
+})
+
+test('新的切槽会覆盖旧的待验证状态', () => {
+    const { handlers } = loadServer()
+    let player = new FakePlayer(1000)
+    installCurio(player)
+    let gunA = createGunStack(6, 0, 'irons_artifice:flintlock')
+    let gunB = createGunStack(6, 0, 'irons_artifice:musket')
+    let gunC = createGunStack(6, 0, 'irons_artifice:clockwork_rifle')
+    player.inventory.setItem(0, gunA)
+    player.inventory.setItem(1, gunB)
+    player.inventory.setItem(2, gunC)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 1, gunA, gunB))
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 1, 2, gunB, gunC))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingSlot'), 2)
+    assert.equal(player.persistentData.getString('rainbowAutomaticBulletBoxPendingGunId'), 'irons_artifice:clockwork_rifle')
+
+    player.inventory.selected = 1
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 0)
+
+    player.inventory.selected = 2
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunC))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 1)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
 })
 
 test('装弹数量超过剩余容量时按剩余容量截断', () => {
@@ -585,9 +681,35 @@ test('装弹数量超过剩余容量时按剩余容量截断', () => {
 test('未佩戴饰品时切槽事件不增加计数', () => {
     const { handlers } = loadServer()
     let player = new FakePlayer(1000)
-    let gunA = createGunStack(6, 0)
-    let gunB = createGunStack(6, 0)
+    let gunA = createGunStack(6, 0, 'irons_artifice:flintlock')
+    let gunB = createGunStack(6, 0, 'irons_artifice:musket')
+    player.inventory.setItem(0, gunA)
+    player.inventory.setItem(1, gunB)
     handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 2, gunA, gunB))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
+    player.inventory.selected = 2
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 0)
+})
+
+test('卸下饰品后开火会清除待验证状态', () => {
+    const { handlers } = loadServer()
+    let player = new FakePlayer(1000)
+    installCurio(player)
+    let gunA = createGunStack(6, 0, 'irons_artifice:flintlock')
+    let gunB = createGunStack(6, 0, 'irons_artifice:musket')
+    player.inventory.setItem(0, gunA)
+    player.inventory.setItem(1, gunB)
+
+    handlers.automaticBulletBoxOnSelectedSlotChange(makeSelectedSlotEvent(player, 0, 1, gunA, gunB))
+    player.curioStack = null
+    player.inventory.selected = 1
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxPendingActive'), 0)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 0)
+
+    installCurio(player)
+    handlers.automaticBulletBoxOnGunShot(makeGunShotEvent(player, gunB))
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 0)
 })
 
@@ -781,6 +903,7 @@ test('注册自动装弹盒饰品并监听匹配、切槽与拾取事件', () =>
     assert.equal(item.capability.equipCheck(slotContext, {}), false)
 
     assert.ok(events.includes('com.morecallback.event.PlayerSelectedSlotChangeEvent'))
+    assert.ok(events.includes('io.redspace.irons_artifice.api.GunShootEvent$Post'))
     assert.ok(events.includes('net.minecraftforge.event.entity.player.EntityItemPickupEvent'))
 })
 
@@ -793,5 +916,5 @@ test('贴图已部署为 16x16 且 tooltip 已声明', () => {
     const tooltipSource = fs.readFileSync(tooltipPath, 'utf8')
     assert.ok(tooltipSource.includes(`'${ITEM_ID}'`))
     assert.ok(tooltipSource.includes('已储存弹药'))
-    assert.ok(tooltipSource.includes('间隔 ≥2 格的 Iron 枪械槽位间切换'))
+    assert.ok(tooltipSource.includes('切换到的枪械需至少开火一次'))
 })

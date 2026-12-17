@@ -11,6 +11,9 @@ const ABB_MAX_BULLETS_PER_CHECK = 6
 const ABB_SWITCH_COUNT_KEY = 'rainbowAutomaticBulletBoxSwitchCount'
 const ABB_LAST_DECAY_KEY = 'rainbowAutomaticBulletBoxLastDecayTick'
 const ABB_TARGET_SLOT_KEY = 'rainbowAutomaticBulletBoxTargetSlot'
+const ABB_PENDING_ACTIVE_KEY = 'rainbowAutomaticBulletBoxPendingActive'
+const ABB_PENDING_SLOT_KEY = 'rainbowAutomaticBulletBoxPendingSlot'
+const ABB_PENDING_GUN_ID_KEY = 'rainbowAutomaticBulletBoxPendingGunId'
 
 // 按经过时间衰减切换计数；保留不足一个衰减周期的余数，避免频繁切槽把衰减计时不断清零。
 function abbApplyCounterDecay(switchCount, lastDecayTick, nowTick) {
@@ -132,12 +135,51 @@ function abbIsReloadableGun(gunStack) {
     }
 }
 
-// 仅当切换前后都是 Iron's Artifice 枪械，且快捷栏起点与终点间隔至少 2 格时，才计入切槽加速。
-function abbIsQualifiedGunSwitch(previousSlot, currentSlot, previousStack, currentStack) {
-    let fromSlot = Number(previousSlot)
-    let toSlot = Number(currentSlot)
-    if (Math.abs(toSlot - fromSlot) < 2) return false
+// 仅当切换前后都是 Iron's Artifice 枪械时，才生成待验证切槽状态。
+function abbIsQualifiedGunSwitch(previousStack, currentStack) {
     return abbIsGunStack(previousStack) && abbIsGunStack(currentStack)
+}
+
+function abbGetStackItemId(stack) {
+    if (stack == null || stack.isEmpty()) return ''
+    try {
+        return String(stack.getId())
+    } catch (error) {
+        try {
+            return String(stack.id)
+        } catch (fallbackError) {
+            return ''
+        }
+    }
+}
+
+function abbGetSelectedSlot(player) {
+    if (player == null) return -1
+    try {
+        return Number(player.getInventory().selected)
+    } catch (error) {
+        console.log('[自动装弹盒] 读取当前快捷栏槽位失败: ' + error)
+        return -1
+    }
+}
+
+function abbClearPendingGunSwitch(player) {
+    if (player == null) return
+    let data = player.persistentData
+    if (data.getInt(ABB_PENDING_ACTIVE_KEY) !== 0) {
+        data.putInt(ABB_PENDING_ACTIVE_KEY, 0)
+        data.putInt(ABB_PENDING_SLOT_KEY, -1)
+        data.putString(ABB_PENDING_GUN_ID_KEY, '')
+    }
+}
+
+function abbArmPendingGunSwitch(player, currentSlot, currentStack) {
+    if (player == null || !abbIsGunStack(currentStack)) return false
+    let data = player.persistentData
+    data.putInt(ABB_PENDING_ACTIVE_KEY, 1)
+    data.putInt(ABB_PENDING_SLOT_KEY, Number(currentSlot))
+    data.putString(ABB_PENDING_GUN_ID_KEY, abbGetStackItemId(currentStack))
+    return true
 }
 
 function abbCountInventoryAmmo(player) {
@@ -267,16 +309,42 @@ global.automaticBulletBoxOnSelectedSlotChange = function (event) {
         if (event == null) return
         let player = event.getPlayer()
         if (player == null || player.level == null || player.level.isClientSide()) return
-        if (abbGetEquippedBox(player) == null) return
-        if (!abbIsQualifiedGunSwitch(
-            event.getPreviousSlot(),
-            event.getCurrentSlot(),
-            event.getPreviousItemStack(),
-            event.getCurrentItemStack()
-        )) return
+        if (event.getPreviousSlot() === event.getCurrentSlot()) return
+        if (abbGetEquippedBox(player) == null) {
+            abbClearPendingGunSwitch(player)
+            return
+        }
+        if (!abbIsQualifiedGunSwitch(event.getPreviousItemStack(), event.getCurrentItemStack())) {
+            abbClearPendingGunSwitch(player)
+            return
+        }
+        abbArmPendingGunSwitch(player, event.getCurrentSlot(), event.getCurrentItemStack())
+    } catch (error) {
+        console.log('[自动装弹盒] 处理快捷栏切换事件失败: ' + error)
+    }
+}
 
-        let data = player.persistentData
-        let nowTick = Number(player.level.getTime())
+global.automaticBulletBoxOnGunShot = function (event) {
+    try {
+        if (event == null) return
+        let shooter = event.getEntity()
+        if (shooter == null || !shooter.isPlayer() || shooter.level == null || shooter.level.isClientSide()) return
+        let data = shooter.persistentData
+        if (data.getInt(ABB_PENDING_ACTIVE_KEY) !== 1) return
+        if (abbGetEquippedBox(shooter) == null) {
+            abbClearPendingGunSwitch(shooter)
+            return
+        }
+
+        let shotProfile = event.getShotProfile()
+        if (shotProfile == null) return
+        let firedStack = shotProfile.itemStack()
+        if (!abbIsGunStack(firedStack)) return
+        let pendingGunId = String(data.getString(ABB_PENDING_GUN_ID_KEY))
+        if (pendingGunId === '' || abbGetStackItemId(firedStack) !== pendingGunId) return
+        if (abbGetSelectedSlot(shooter) !== data.getInt(ABB_PENDING_SLOT_KEY)) return
+
+        let nowTick = Number(shooter.level.getTime())
         let next = abbIncrementSwitchCounter(
             data.getInt(ABB_SWITCH_COUNT_KEY),
             data.getLong(ABB_LAST_DECAY_KEY),
@@ -284,8 +352,9 @@ global.automaticBulletBoxOnSelectedSlotChange = function (event) {
         )
         data.putInt(ABB_SWITCH_COUNT_KEY, next.count)
         data.putLong(ABB_LAST_DECAY_KEY, next.lastTick)
+        abbClearPendingGunSwitch(shooter)
     } catch (error) {
-        console.log('[自动装弹盒] 处理快捷栏切换事件失败: ' + error)
+        console.log('[自动装弹盒] 处理枪械开火验证失败: ' + error)
     }
 }
 

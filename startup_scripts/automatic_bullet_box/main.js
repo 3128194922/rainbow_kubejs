@@ -49,6 +49,10 @@
         automaticBulletBoxDispatch('automaticBulletBoxOnSelectedSlotChange', event)
     })
 
+    ForgeEvents.onEvent('io.redspace.irons_artifice.api.GunShootEvent$Post', event => {
+        automaticBulletBoxDispatch('automaticBulletBoxOnGunShot', event)
+    })
+
     ForgeEvents.onEvent('net.minecraftforge.event.entity.player.EntityItemPickupEvent', event => {
         automaticBulletBoxDispatch('automaticBulletBoxOnItemPickup', event)
     })

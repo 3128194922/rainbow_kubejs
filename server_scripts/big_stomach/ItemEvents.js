@@ -38,7 +38,8 @@ ItemEvents.foodEaten(event => {
         }
 
         var foodName = item.getDisplayName().getString();
-        player.tell("§a[贪咀护符] 满足！吃到 §6" + foodName + "§a，任务进度 §6" + streak + "/" + CRUNCHER_EVOLVE_STREAK + "§a");
+        // 进食任务进度属于短时状态反馈，使用状态栏，避免持续占用聊天栏。
+        global.curioStatus(player, Text.green("[贪咀护符] 任务完成 · 吃到 " + foodName + " · 进度 " + streak + "/" + CRUNCHER_EVOLVE_STREAK));
         console.log(`[贪咀护符] ${player.getDisplayName().getString()} 完成进食任务，连击：${streak}`);
     } catch (e) {
         console.log("[贪咀护符] 进食完成检测出错：" + e);
@@ -91,7 +92,8 @@ function evolveCruncherToBigStomach(player, data, foodItem) {
     }
 
     var foodName = foodItem != null ? foodItem.getDisplayName().getString() : "";
-    player.tell("§d[贪咀护符] 吃下 §6" + foodName + "§d，连续完成 §6" + CRUNCHER_EVOLVE_STREAK + "§d 个进食任务，§l进化为大胃袋§r§d！");
+    // 永久进化是明确的状态边界，用单行状态栏提示结果。
+    global.curioStatus(player, Text.gold("[贪咀护符] 已进化 · 吃下 " + foodName + "，变为大胃袋"));
     try {
         player.runCommandSilent("playsound minecraft:entity.player.levelup master @s");
     } catch (e2) {

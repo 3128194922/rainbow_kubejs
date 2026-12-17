@@ -14,8 +14,24 @@ assert.ok(start >= 0 && end > start, '心脏系列代码段标记缺失');
 function loadHarness(options) {
   const handlers = {};
   const teamCalls = [];
+  const statusMessages = [];
   const sandbox = {
     console,
+    Text: {
+      red: value => value,
+      gray: value => value,
+      aqua: value => value,
+      green: value => value,
+      gold: value => value,
+      yellow: value => value
+    },
+    global: {
+      curioStatus: (player, message) => {
+        statusMessages.push({ player, message });
+        player.statusMessages.push(message);
+        return true;
+      }
+    },
     SecoundToTick: seconds => Math.round(seconds * 20),
     Item: { of: id => ({ id, enchant: () => ({ id }) }) },
     registerSkill: (id, handler) => { handlers[id] = handler; },
@@ -31,12 +47,13 @@ function loadHarness(options) {
     }
   };
   vm.runInNewContext(script.slice(start, end), sandbox, { filename: 'Skillwheel.js#heart' });
-  return { handlers, teamCalls };
+  return { handlers, teamCalls, statusMessages };
 }
 
 function makePlayer() {
   const player = {
     messages: [],
+    statusMessages: [],
     effects: [],
     cooldownCalls: [],
     cooldowns: {
@@ -83,8 +100,9 @@ test('白队玩家无法召唤僵尸，也不进入冷却', () => {
   assert.equal(player.level.created, null);
   assert.deepEqual(player.cooldownCalls, []);
   assert.deepEqual(teamCalls, []);
-  assert.equal(player.messages.length, 1);
-  assert.match(player.messages[0], /白色队伍/);
+  assert.equal(player.messages.length, 0);
+  assert.equal(player.statusMessages.length, 1);
+  assert.match(player.statusMessages[0], /需先加入非白队/);
 });
 
 test('颜色队伍玩家的僵尸召唤后加入同一 MineTeam 队伍', () => {

@@ -47,7 +47,8 @@ function pickCruncherFood() {
 function notifyCruncherTask(player, foodId) {
     if (foodId == null || foodId == "") return;
     let foodName = Item.of(foodId).getDisplayName().getString();
-    player.tell("§e[贪咀护符] 我想吃：§6" + foodName + "§e（§7" + foodId + "§e）");
+    // 新目标只在任务切换时提示，不把完整规则塞进状态栏。
+    global.curioStatus(player, Text.yellow("[贪咀护符] 新目标 · " + foodName + "（" + foodId + "）"));
 }
 
 // 把 persistentData 中的任务同步到玩家佩戴的所有贪咀护符饰品 NBT（含距下次换食的剩余时间）
@@ -153,9 +154,10 @@ PlayerEvents.tick(event => {
             let wearing = getCuriosItem(player, "rainbow:cruncher_charm") != null;
             if (wearing) {
                 if (failed) {
-                    player.tell("§c[贪咀护符] 你没有吃下想吃的东西，连击已清零！");
+                    // 连击失效和本轮完成都是状态边界，分别说明结果与原因。
+                    global.curioStatus(player, Text.red("[贪咀护符] 连击已清零 · 未吃到目标食物"));
                 } else if (streak > 0) {
-                    player.tell("§a[贪咀护符] 上一轮进食任务完成！连击保持 §6x" + streak + "§a（§7" + streak + "/" + CRUNCHER_EVOLVE_STREAK + "§a）");
+                    global.curioStatus(player, Text.green("[贪咀护符] 本轮完成 · 连击保持 x" + streak));
                 }
                 notifyCruncherTask(player, foodId);
             }

@@ -94,7 +94,8 @@ function fishingCuriosBonusRoll(player, context, chance, label) {
             if (stack == null || stack.isEmpty()) continue
             player.give(stack)
         }
-        player.tell(Text.aqua('[钓鱼饰品] ' + label + '触发，额外获得一钓'))
+        // 单次触发结果只需当前查看，使用状态栏提示并保留简短原因。
+        global.curioStatus(player, Text.aqua('[钓鱼饰品] ' + label + '已触发 · 额外获得一钓'))
         console.log('[钓鱼饰品] ' + player.name.string + ' 触发 ' + label)
         return true
     } catch (error) {
@@ -154,7 +155,7 @@ function fishingCuriosGiveBait(player) {
     let index = Math.floor(Math.random() * FISHING_CURIOS_BAIT_IDS.length)
     let baitId = FISHING_CURIOS_BAIT_IDS[index]
     player.give(Item.of(baitId, 1))
-    player.tell(Text.green('[钓鱼饰品] 鱼饵袋返还了 1 个 ' + baitId))
+    global.curioStatus(player, Text.green('[钓鱼饰品] 鱼饵袋已返还 1 个 ' + baitId))
 }
 
 // 把玩家级计数同步给客户端，tooltip 才能显示“当前层数/进度”而不是只有静态说明。
@@ -218,7 +219,7 @@ function fishingCuriosHandleTideCatch(player, context, drops) {
             if (!fishingCuriosIsNewFish(player, stack)) continue
             player.give(Item.of('minecraft:emerald', 1))
             player.giveExperiencePoints(3)
-            player.tell(Text.green('[钓鱼饰品] 图鉴新增：' + stack.getHoverName().getString()))
+            global.curioStatus(player, Text.green('[钓鱼饰品] 图鉴已新增 · ' + stack.getHoverName().getString()))
         }
     }
 
@@ -314,7 +315,7 @@ global.fishingCuriosOnStardewStarted = function(event) {
             if (count >= 20) {
                 event.setForcedTreasureChest(true)
                 player.persistentData.putInt(FISHING_CURIOS_MAGNET_KEY, 0)
-                player.tell(Text.gold('[钓鱼饰品] 宝箱磁铁：本次必出宝箱'))
+                global.curioStatus(player, Text.gold('[钓鱼饰品] 宝箱磁铁已触发 · 本次必出宝箱'))
             }
         }
 
@@ -326,13 +327,13 @@ global.fishingCuriosOnStardewStarted = function(event) {
                 event.setBarSize(event.getBarSize() + 8)
                 event.setTopSpeed(event.getTopSpeed() * 0.85)
                 player.persistentData.putBoolean(FISHING_CURIOS_LEGENDARY_KEY, true)
-                player.tell(Text.gold('[钓鱼饰品] 传说猎人：传说鱼上钩，钓鱼条已加宽'))
+                global.curioStatus(player, Text.gold('[钓鱼饰品] 传说猎人已触发 · 钓鱼条已加宽'))
             } else {
                 player.persistentData.putBoolean(FISHING_CURIOS_LEGENDARY_KEY, false)
             }
 
             if (fishingCuriosHas(player, 'rainbow:sonar_charm')) {
-                player.tell(Text.aqua('[钓鱼饰品] 声呐：上钩的是 '
+                global.curioStatus(player, Text.aqua('[钓鱼饰品] 声呐 · 上钩的是 '
                     + fish.getHoverName().getString()))
             }
         }
@@ -385,13 +386,13 @@ global.fishingCuriosOnStardewModifyRewards = function(event) {
         if (player.persistentData.getBoolean(FISHING_CURIOS_PRECISION_KEY)) {
             player.persistentData.putBoolean(FISHING_CURIOS_PRECISION_KEY, false)
             rewards.add(Item.of('minecraft:emerald', 2))
-            player.tell(Text.green('[钓鱼饰品] 精准护符：高准确率额外奖励 2 个绿宝石'))
+            global.curioStatus(player, Text.green('[钓鱼饰品] 精准护符已触发 · 额外获得 2 个绿宝石'))
         }
 
         if (player.persistentData.getBoolean(FISHING_CURIOS_LEGENDARY_KEY)) {
             player.persistentData.putBoolean(FISHING_CURIOS_LEGENDARY_KEY, false)
             rewards.add(Item.of('minecraft:diamond', 1))
-            player.tell(Text.gold('[钓鱼饰品] 传说猎人：额外获得 1 个钻石'))
+            global.curioStatus(player, Text.gold('[钓鱼饰品] 传说猎人已结算 · 额外获得 1 个钻石'))
         }
 
         fishingCuriosSyncState(player)
@@ -420,8 +421,8 @@ ItemEvents.rightClicked(event => {
         if (hasReleaseCharm && Math.random() < 0.25) {
             player.give(Item.of('tide:bait', 1))
         }
-        player.tell(Text.green('[钓鱼饰品] 已放生 ' + fishName
-            + (hasReleaseCharm ? '，获得 8 点经验' : '，获得 3 点经验')))
+        global.curioStatus(player, Text.green('[钓鱼饰品] 已放生 ' + fishName
+            + (hasReleaseCharm ? ' · 获得 8 点经验' : ' · 获得 3 点经验')))
         event.cancel()
     } catch (error) {
         console.log('[钓鱼饰品] 放生处理失败: ' + error)

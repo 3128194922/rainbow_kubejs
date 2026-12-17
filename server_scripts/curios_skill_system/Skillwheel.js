@@ -84,7 +84,8 @@ Object.keys(heartEntityMap).forEach(heartId => {
 
         // 白队玩家无法召唤僵尸，且不进入冷却，加入颜色队伍后可立即使用。
         if (heartId === HEART_TEAM_REQUIRED_ENTITY && teamColor == null) {
-            player.tell('§7你处于白色队伍，无法召唤僵尸；请先在物品栏点击队伍图标加入颜色队伍。');
+            // 触发失败属于短暂不可用状态；具体入队方法保留在 tooltip 中。
+            global.curioStatus(player, Text.gray('[腐烂心脏] 无法激活 · 需先加入非白队'));
             return;
         }
 
@@ -197,7 +198,8 @@ registerSkill('rainbow:chronos', (event, player, itemStack, isSubmenu, submenuIn
                 }
             });
 
-            player.tell(Text.gray("发条怀表·时停领域：10 秒内半径 8 格区域时间停止"));
+            // 技能激活和冷却属于状态边界，分别说明持续时间与冷却。
+            global.curioStatus(player, Text.aqua("[发条怀表] 时停领域已激活 · 持续 10 秒 · 冷却 120 秒"));
             player.cooldowns.addCooldown("rainbow:chronos", 120 * 20); // 时停冷却 120 秒
         } catch (err) {
             console.log("[chronos] 时停领域错误: " + err);
@@ -206,7 +208,7 @@ registerSkill('rainbow:chronos', (event, player, itemStack, isSubmenu, submenuIn
     }
 
     if (!itemStack || !itemStack.nbt || !itemStack.nbt.history || itemStack.nbt.history.length <= 0) {
-        player.tell(Text.gray("发条怀表尚未记录到足够的时间信息。"));
+        global.curioStatus(player, Text.gray("[发条怀表] 无法回溯 · 尚未记录足够的时间"));
         return;
     }
     if (player.persistentData.getBoolean("ChronosRewinding")) return;
@@ -233,7 +235,7 @@ registerSkill('rainbow:chronos', (event, player, itemStack, isSubmenu, submenuIn
         });
     }
     if (history.length <= 0) {
-        player.tell(Text.gray("发条怀表尚未记录到可回溯的位置。"));
+        global.curioStatus(player, Text.gray("[发条怀表] 无法回溯 · 尚未记录可返回的位置"));
         return;
     }
 
@@ -338,7 +340,7 @@ registerSkill('rainbow:beacon_ball', (event, player, itemStack, isSubmenu, subme
     if (player.cooldowns.isOnCooldown("rainbow:beacon_ball")) return;
 
     if (!itemStack.nbt || !itemStack.nbt.contains("X")) {
-        player.tell(Text.gray("该信标球尚未绑定任何机器。"));
+        global.curioStatus(player, Text.gray("[信标球] 无法使用 · 尚未绑定机器"));
         return;
     }
 
@@ -356,7 +358,7 @@ registerSkill('rainbow:beacon_ball', (event, player, itemStack, isSubmenu, subme
         let boundBlockId = boundBlock.id;
 
         if (itemStack.nbt.getString("MACHINE") != boundBlockId) {
-            player.tell(Text.gray("绑定机器不对应！"));
+            global.curioStatus(player, Text.gray("[信标球] 无法使用 · 目标不是已绑定的机器"));
         } else {
             switch (boundBlockId) {
                 case 'mbd2:nuke_machine':
@@ -375,7 +377,7 @@ registerSkill('rainbow:beacon_ball', (event, player, itemStack, isSubmenu, subme
 
                         player.cooldowns.addCooldown('rainbow:beacon_ball', SecoundToTick(5));
                     } else {
-                        player.tell(Text.gray(`该核装置未组装完成或没有核弹！`));
+                        global.curioStatus(player, Text.gray("[信标球] 无法发射 · 核装置未完成或缺少核弹"));
                     }
                     break;
             }
@@ -414,7 +416,7 @@ registerSkill('rainbow:short_core', (event, player, itemStack, isSubmenu, submen
         let maskId = headItem.nbt.getString("id");
         switch (maskId) {
             case "minecraft:iron_golem":
-                player.tell("触发幻影之躯效果");
+                global.curioStatus(player, Text.aqua("[幻影之躯] 已触发 · 铁傀儡姿态"));
                 break;
         }
     }
@@ -428,7 +430,7 @@ registerSkill('rainbow:ccb', (event, player, itemStack, isSubmenu, submenuIndex,
         let BLACKLIST = ['minecraft:wither', 'minecraft:ender_dragon'];
 
         if (BLACKLIST.includes(target.type.toString())) {
-            player.tell(Text.red("该生物无法被寄生！"));
+            global.curioStatus(player, Text.red("[幻影之躯] 无法寄生该生物"));
         } else {
             let lastUUID = player.persistentData.getString("SymbiosisLastVehicleUUID");
             let HEALTH_UUID = UUID.fromString("c8c8c8c8-c8c8-c8c8-c8c8-c8c8c8c8c801");
@@ -886,7 +888,7 @@ registerSkill('rainbow:whistle', (event, player, itemStack, isSubmenu, submenuIn
             movedCount++;
         }
         // 正常情况下按 200 tick 准时返回；持久数据与上方 tick 检查负责热重载后的恢复。
-        player.tell(Text.aqua('鸦羽骨哨已将你和附近 ' + movedCount + ' 个实体传送进个人维度，10 秒后返回原位置。'));
+        global.curioStatus(player, Text.aqua('鸦羽骨哨已激活 · 已传送 ' + movedCount + ' 个实体 · 10 秒后返回'));
         player.cooldowns.addCooldown('rainbow:whistle', WHISTLE_PERSONAL_WORLD_COOLDOWN_TICKS);
     } catch (error) {
         console.log('[鸦羽骨哨] 个人维度传送失败: ' + error);
@@ -906,7 +908,6 @@ registerSkill('alexsmobs:void_worm_eye', (event, player, itemStack, isSubmenu, s
 // --- 天琴座 ---
 registerSkillSound('rainbow:lyre', 'rainbow:voice.null');
 registerSkill('rainbow:lyre', (event, player, itemStack, isSubmenu, submenuIndex,shiftDown) => {
-    player.tell(submenuIndex)
     if (itemStack && isSubmenu) 
     {
         if(player.cooldowns.isOnCooldown(itemStack.id))
@@ -1196,7 +1197,7 @@ registerSkill('rainbow:dead_river', (event, player, itemStack, isSubmenu, submen
 
     let souls = nbt.getInt("Souls") || 0;
     if (souls <= 0) {
-        player.tell(Text.gray("死河中没有任何灵魂。"));
+        global.curioStatus(player, Text.gray("[死河] 无法释放 · 尚未收集灵魂"));
         return;
     }
 
@@ -1229,7 +1230,7 @@ registerSkill('rainbow:dead_river', (event, player, itemStack, isSubmenu, submen
 
     // 消耗所有灵魂
     nbt.putInt("Souls", 0);
-    player.tell(Text.aqua("死河释放了 " + totalConsumed + " 个灵魂。"));
+    global.curioStatus(player, Text.aqua("[死河] 已释放 " + totalConsumed + " 个灵魂 · 冷却 10 秒"));
     player.cooldowns.addCooldown("rainbow:dead_river", SecoundToTick(10));
 });
 
@@ -1523,7 +1524,7 @@ registerSkill('mysticartifacts:witch_pot', (event, player, itemStack, isSubmenu,
     }
 
     if (slots.length <= 0) {
-        player.tell(Text.gray('末影箱中没有喷溅型或滞留型药水。'));
+        global.curioStatus(player, Text.gray("[女巫坩埚] 无法使用 · 末影箱中没有可投掷药水"));
         return;
     }
 
@@ -1545,7 +1546,7 @@ registerSkill('mysticartifacts:witch_pot', (event, player, itemStack, isSubmenu,
         }
 
         if (tries >= slots.length) {
-            player.tell(Text.aqua('女巫坩埚从末影箱中投掷了 ' + thrownCount + ' 瓶药水！'));
+            global.curioStatus(player, Text.aqua('[女巫坩埚] 已触发 · 投掷了 ' + thrownCount + ' 瓶药水'));
             return;
         }
 
@@ -2306,7 +2307,7 @@ registerSkill('rainbow:kuchiyosenojutsu', (event, player, itemStack, isSubmenu, 
     }
     if (!hasThrowable) {
         // console.log('[Kuchiyose] 阶段3-末影箱无可投掷物, 返回 (ec=' + (ec ? '存在' : 'null') + ')');
-        player.tell(Text.gray('末影箱中没有可投掷物（雪球、箭、投掷药水等）。'));
+        global.curioStatus(player, Text.gray('[通灵之术] 无法使用 · 末影箱中没有可投掷物'));
         return;
     }
     // console.log('[Kuchiyose] 阶段3-末影箱预检通过');
@@ -2442,7 +2443,7 @@ registerSkill('mysticartifacts:emergency_plan', (event, player, itemStack, isSub
     }); // global.perfTime 包裹结束
 
     if (!nearestPlayer) {
-        player.tell(Text.gray('周围16格内没有其他玩家。'));
+        global.curioStatus(player, Text.gray('[应急方案] 无法使用 · 16 格内没有其他玩家'));
         return;
     }
 
@@ -2459,14 +2460,14 @@ registerSkill('mysticartifacts:emergency_plan', (event, player, itemStack, isSub
     });
 
     if (clearedCount <= 0) {
-        player.tell(Text.gray(nearestPlayer.username + ' 的饰品均未处于冷却。'));
+        global.curioStatus(player, Text.gray('[应急方案] 无法使用 · ' + nearestPlayer.username + ' 没有冷却中的饰品'));
         return;
     }
 
     // 把剩余冷却转移到本物品
     player.cooldowns.addCooldown('mysticartifacts:emergency_plan', maxRemaining);
-    player.tell(Text.green('已吸收 ' + nearestPlayer.username + ' 的 ' + clearedCount + ' 件饰品冷却，本物品进入 ' + Math.ceil(maxRemaining / 20) + ' 秒冷却。'));
-    nearestPlayer.tell(Text.yellow(player.username + ' 吸收了你饰品的冷却！'));
+    global.curioStatus(player, Text.green('[应急方案] 已吸收 ' + nearestPlayer.username + ' 的 ' + clearedCount + ' 件饰品冷却 · 自身冷却 ' + Math.ceil(maxRemaining / 20) + ' 秒'));
+    global.curioStatus(nearestPlayer, Text.yellow('[饰品冷却] ' + player.username + ' 吸收了你的饰品冷却'));
 });
 
 // ==========================================
@@ -2479,19 +2480,19 @@ registerSkill('rainbow:arcane_codex', (event, player, itemStack, isSubmenu, subm
         if (player == null || player.level == null || player.level.isClientSide()) return;
         let hit = player.rayTrace(32, false);
         if (hit == null || hit.entity == null) {
-            player.tell(Text.gray('奥数法典：射线没有命中生物。'));
+            global.curioStatus(player, Text.gray('[奥数法典] 无法变形 · 射线没有命中生物'));
             return;
         }
         let target = hit.entity;
         if (target == null || !target.isAlive()) {
-            player.tell(Text.gray('奥数法典：目标当前无法变身。'));
+            global.curioStatus(player, Text.gray('[奥数法典] 无法变形 · 目标当前无法变身'));
             return;
         }
         if (!arcaneCodexTransformToPig(target)) {
-            player.tell(Text.gray('奥数法典：该目标无法变成猪。'));
+            global.curioStatus(player, Text.gray('[奥数法典] 无法变形 · 该目标不能变成猪'));
             return;
         }
-        player.tell(Text.green('奥数法典：目标已变成猪，持续 10 秒。'));
+        global.curioStatus(player, Text.green('[奥数法典] 已激活 · 目标变成猪，持续 10 秒'));
     } catch (e) {
         console.log('[奥数法典] 主动技能执行失败: ' + e);
     }

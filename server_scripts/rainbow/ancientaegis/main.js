@@ -82,7 +82,8 @@ ItemEvents.rightClicked(ANCIENT_AEGIS_ID, event => {
     try {
         if (event.hand != null && String(event.hand) !== 'MAIN_HAND') return;
 
-        event.player.tell('§e打开物品栏，点击 MineTeam 队伍图标选择队伍；白队伍视为未组队。');
+        // 右键反馈只提示当前不可用原因，完整组队规则由 tooltip 说明。
+        global.curioStatus(event.player, Text.yellow('[远古之庇护] 需加入非白队 · 在物品栏点击队伍图标'));
     } catch (e) {
         console.log('[远古之庇护] 显示 MineTeam 队伍提示失败: ' + e);
     }

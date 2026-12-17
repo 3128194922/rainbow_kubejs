@@ -36,7 +36,8 @@ function handleRide(event) {
     // 必须获取玩家身上实际装备的饰品才能正确写入 NBT
     let realItem = getCuriosItem(player, "rainbow:ccb")
     if (!realItem) {
-        player.tell(Text.red("你必须装备共生徽章才能使用！"))
+        // 未装备是不可用原因，使用简短状态提示；完整规则由 tooltip 说明。
+        global.curioStatus(player, Text.red("[共生徽章] 无法使用 · 尚未装备"))
         return
     }
 
@@ -46,7 +47,7 @@ function handleRide(event) {
         // 黑名单检查
         let entityType = target.type.toString()
         if (SymbiosisServerConfig.BLACKLIST.includes(entityType)) {
-            player.tell(Text.red("该生物无法被寄生！"))
+            global.curioStatus(player, Text.red("[共生徽章] 无法寄生该生物"))
             return
         }
 

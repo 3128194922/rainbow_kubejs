@@ -2179,3 +2179,72 @@ ItemEvents.tooltip(event => {
         text.add(Text.gold('已储存弹药：' + stored + ' / 256'))
     })
 })
+
+// 切槽主题 Curios：仅代码注册，无贴图；工具提示在此统一声明。
+const SLOT_SWAP_CURIO_TOOLTIPS = {
+    'rainbow:blade_swap_pendant': [
+        ['aqua', '在近战武器之间切换后，下一次近战命中伤害 +30%'],
+        ['gold', '需切换为不同近战武器；冷却 2 秒，5 秒内有效']
+    ],
+    'rainbow:gun_blade_link_badge': [
+        ['aqua', '近战切枪后下一次开枪返还 1 发弹药并获得迅捷 I'],
+        ['aqua', '枪切近战后下一次近战命中伤害 +25%'],
+        ['gold', '两方向共用冷却 3 秒，5 秒内有效']
+    ],
+    'rainbow:rhythm_switch_watch': [
+        ['aqua', '3 秒内连续切槽叠加节拍，最高 5 层'],
+        ['aqua', '获得迅捷与急迫，每 2 层 +1 级（最高 III）']
+    ],
+    'rainbow:high_low_step_music_box': [
+        ['aqua', '在低槽 0–2 与高槽 6–8 之间往返切换叠加舞步，最高 4 层'],
+        ['aqua', '获得跳跃提升与迅捷 I'],
+        ['gold', '4 秒未续切或切入其他槽位会重置舞步']
+    ],
+    'rainbow:odd_even_beat_hourglass': [
+        ['aqua', '在奇偶栏位之间交替切换叠加节拍，最高 4 层'],
+        ['aqua', '2 层起获得力量 I，4 层为力量 II'],
+        ['gold', '切错奇偶或超过 3 秒会重置节拍']
+    ],
+    'rainbow:empty_hand_dice': [
+        ['aqua', '切到空栏获得 2 秒隐身与迅捷'],
+        ['aqua', '空栏切回近战武器后下一次近战命中伤害 +35%'],
+        ['gold', '两方向共用冷却 6 秒']
+    ],
+    'rainbow:tool_rotation_artisan_button': [
+        ['aqua', '在不同镐/斧/锹/锄之间切换后获得 5 秒急迫 I'],
+        ['gold', '冷却 3 秒']
+    ],
+    'rainbow:consumable_rotation_vial_pendant': [
+        ['aqua', '从食物或药水切到武器后获得 3 秒生命恢复 I 与迅捷 I'],
+        ['gold', '冷却 6 秒']
+    ],
+    'rainbow:weapon_collector_display_case': [
+        ['aqua', '15 秒内切换并收藏 5 种不同武器后获得 10 秒力量 I 与迅捷 I'],
+        ['gold', '冷却 30 秒']
+    ],
+    'rainbow:swap_reload_trigger_latch': [
+        ['aqua', '切换到未满的 Iron 枪械时立即装填最多 2 发弹药'],
+        ['gold', '消耗背包或原生弹药盒弹药；冷却 3 秒']
+    ]
+}
+
+ItemEvents.tooltip(event => {
+    for (let itemId in SLOT_SWAP_CURIO_TOOLTIPS) {
+        let lines = SLOT_SWAP_CURIO_TOOLTIPS[itemId]
+        event.addAdvanced(itemId, (item, advanced, text) => {
+            text.add(1, Text.gray('装备时生效'))
+            for (let index = 0; index < lines.length; index++) {
+                let line = lines[index]
+                if (line[0] === 'aqua') {
+                    text.add(2 + index, Text.aqua(line[1]))
+                } else if (line[0] === 'red') {
+                    text.add(2 + index, Text.red(line[1]))
+                } else if (line[0] === 'gray') {
+                    text.add(2 + index, Text.gray(line[1]))
+                } else {
+                    text.add(2 + index, Text.gold(line[1]))
+                }
+            }
+        })
+    }
+})

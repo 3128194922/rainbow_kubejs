@@ -92,17 +92,20 @@ function rebalanceDealDamage(attacker, victim, type, amount, kind, parent, noKno
 }
 
 function rebalanceSplitDamage(event, attacker, victim, source, context) {
-    // 雷电瓶连锁 zap 不参与神圣三段分裂：分裂产生的玩家归属派生会再次满足 mod 连锁条件形成递归。
+    // 雷电瓶连锁 zap 不参与神圣分裂：分裂产生的玩家归属派生会再次满足 mod 连锁条件形成递归。
     if (rebalanceIsBottleZap(context)) return false;
     if (attacker == null || !attacker.isPlayer() || !(event.getAmount() > 0)) return false;
     if (rebalanceActiveHit(victim, source) != null) return false;
     if (!hasContextCurio(context, 'attacker', attacker, 'rainbow:holy_cross')) return false;
     let amount = event.getAmount();
-    // 原事件不再扣血；物理、法术、真实伤害各按原始伤害的20%结算，各自过对应防御且不重复应用攻击方加成。
+    // 原事件不再扣血；物理、法术各按原始伤害的35%结算，合计70%，各自过对应防御且不重复应用攻击方加成。
     event.setAmount(0);
-    rebalanceDealDamage(attacker, victim, 'holy_physical', amount * 0.2, 'holy', context);
-    rebalanceDealDamage(attacker, victim, 'holy_magic', amount * 0.2, 'holy', context);
-    rebalanceDealDamage(attacker, victim, 'holy_true', amount * 0.2, 'holy', context);
+    // 旧三段分解（物理/法术/真实各20%，合计60%），按要求停用并保留原样。
+    // rebalanceDealDamage(attacker, victim, 'holy_physical', amount * 0.2, 'holy', context);
+    // rebalanceDealDamage(attacker, victim, 'holy_magic', amount * 0.2, 'holy', context);
+    // rebalanceDealDamage(attacker, victim, 'holy_true', amount * 0.2, 'holy', context);
+    rebalanceDealDamage(attacker, victim, 'holy_physical', amount * 0.35, 'holy', context);
+    rebalanceDealDamage(attacker, victim, 'holy_magic', amount * 0.35, 'holy', context);
     return true;
 }
 

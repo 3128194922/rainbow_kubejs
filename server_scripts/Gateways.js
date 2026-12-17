@@ -37,7 +37,7 @@ ServerEvents.recipes(event => {
                 wave.addEntity('minecraft:zombie', 18).modify(entity => {
                     entity.setDescription('rainbow.zombie_horde.assault')
                     // baby + 装备通过 NBT 设置（HandItems 2槽：主手/副手；ArmorItems 4槽：脚、腿、胸、头）
-                    entity.addNbt('{IsBaby:1b,HandItems:[{id:"caverns_and_chasms:necromium_axe",Count:1b},{id:"piglinproliferation:buckler",Count:1b}],ArmorItems:[{id:"caverns_and_chasms:necromium_boots",Count:1b},{id:"caverns_and_chasms:necromium_leggings",Count:1b},{id:"caverns_and_chasms:necromium_chestplate",Count:1b},{id:"caverns_and_chasms:necromium_helmet",Count:1b}]}')
+                    entity.addNbt('{IsBaby:1b,HandItems:[{id:"mysticartifacts:griefer_spear",Count:1b},{id:"minecraft:shield",Count:1b}],ArmorItems:[{id:"caverns_and_chasms:necromium_boots",Count:1b},{id:"caverns_and_chasms:necromium_leggings",Count:1b},{id:"caverns_and_chasms:necromium_chestplate",Count:1b},{id:"caverns_and_chasms:necromium_helmet",Count:1b}]}')
                     entity.finalizeSpawn(false)  // 关闭 finalizeSpawn 随机装备/宝宝逻辑，保持固定配置
                 })
                 wave.addEntityLootReward('minecraft:zombie', 10)  // 波次奖励：僵尸战利品表抽取 10 次

@@ -9,6 +9,15 @@ ServerEvents.tags("item", event => {
         event.add("rainbow:food",food)
     })
 
+    //双手武器
+    event.add('shiledattack:is_hands', ['savage_and_ravage:cleaver_of_beheading']);
+
+    //蓄力武器
+    event.add('shiledattack:charge_attack', ['savage_and_ravage:cleaver_of_beheading']);
+
+    //禁止放入副手
+    event.add('shiledattack:cannot_equip_offhand', ['savage_and_ravage:cleaver_of_beheading']);
+
     // 武器标签：供“非武器近战给目标 1 秒无敌帧”机制读取。
     // 只收录近战武器；弓弩、枪械、法杖和投掷武器由 CONST.js 的远程名单排除。
     let weaponValues = [];
@@ -46,7 +55,14 @@ ServerEvents.tags("item", event => {
     );
     event.add('rainbow:weapons', weaponValues);
 
-    event.add('shiledattack:charge_attack',['minecraft:wooden_sword']);
+    //蓄力tag
+    //event.add('shiledattack:charge_attack',['minecraft:wooden_sword']);
+
+    //双持tag
+    event.add('shiledattack:dual_wield',['minecraft:wooden_sword']);
+
+    //穿草tag
+    //event.add('shiledattack:attack_through_plants',['minecraft:wooden_sword']);
 
     // 饰品相关标签
     event.add("curios:charm",['windswept:ice_lantern','mysticartifacts:lightning_bottle','mysticartifacts:emergency_plan','mysticartifacts:demonic_gestation','mysticartifacts:ancestors_letter','tide:fishing_journal','mysticartifacts:survival_jade','create:copper_backtank', 'create:netherite_backtank','royalvariations:royal_staff','mysticartifacts:death_eye','mysticartifacts:sword_swarm_charm'

@@ -1553,8 +1553,9 @@ ItemEvents.tooltip((event) => {
     })
     // 新增法球饰品与圣主之血说明。
     event.addAdvanced('rainbow:holy_cross', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 造成伤害时分解为 20% 物理、20% 法术、20% 真实伤害"));
-        text.add(2, Text.gray("  三段独立结算并触发多段伤害机制"));
+        text.add(1, Text.aqua("▸ 造成伤害时分解为 35% 物理 + 35% 法术（合计 70%）"));
+        text.add(2, Text.gray("  两段独立结算；物理受护甲影响，法术无视护甲"));
+        text.add(3, Text.gray("  两段均可触发亵渎等伤害派生"));
     })
     event.addAdvanced('rainbow:holy_blood', (item, advanced, text) => {
         text.add(1, Text.aqua("▸ 周围 5 格内敌人陷入火焰易伤特殊状态"));

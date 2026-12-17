@@ -33,11 +33,11 @@ function entity(id='victim') {
   e.attack=(source,amount)=>{e.hits.push({source,amount});e.lastHurt=amount;e.health-=amount;return true;};
   return e;
 }
-test('神圣十字架以20点预算产生8/8/4，原事件归零且无敌帧/lastHurt恢复',()=>{
+test('神圣十字架以20点预算产生7/7（合计70%），原事件归零且无敌帧/lastHurt恢复',()=>{
   const {ctx}=harness(),a=entity('player'),v=entity();a.curios=['rainbow:holy_cross'];
   const ev={amount:20,getAmount(){return this.amount;},setAmount(x){this.amount=x;}};
   assert.equal(ctx.rebalanceSplitDamage(ev,a,v,{},null),true);
-  assert.equal(ev.amount,0);assert.deepEqual(v.hits.map(x=>x.amount),[8,8,4]);
+  assert.equal(ev.amount,0);assert.deepEqual(v.hits.map(x=>x.amount),[7,7]);
   assert.equal(v.invulnerableTime,17);assert.equal(v.lastHurt,9);
 });
 test('异常子伤害也必须恢复伤害链、无敌帧和lastHurt',()=>{
@@ -46,7 +46,7 @@ test('异常子伤害也必须恢复伤害链、无敌帧和lastHurt',()=>{
   assert.equal(v.invulnerableTime,17);assert.equal(v.lastHurt,9);
   assert.equal(ctx.rebalanceActiveHit(v,null),null);
 });
-test('派生矩阵单向终止，同时允许神圣三段各触发亵渎',()=>{
+test('派生矩阵单向终止，同时允许神圣各段触发亵渎',()=>{
   const {ctx}=harness();
   for(const kind of ['root','holy','kinetic','lpecac']) assert.equal(ctx.rebalanceCanProc(kind,'unholy'),true);
   for(const proc of ['holy','kinetic','lpecac','unholy']) assert.equal(ctx.rebalanceCanProc('unholy',proc),false);

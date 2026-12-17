@@ -2,7 +2,7 @@
 
 本文档说明 `startup_scripts/ForgeEvents` 当前的代码组织方式，便于后续定位逻辑、添加功能和排查启动错误。
 
-适用环境：Minecraft 1.20.1、Forge 47.4.20、KubeJS 6（当前项目使用 KubeJS 2001.6.5）。
+适用环境：Minecraft 1.20.1、客户端/服务端 Forge 47.4.28、KubeJS 6（当前项目使用 KubeJS 2001.6.5）。
 
 ## 一、目录关系
 
@@ -25,9 +25,12 @@ startup_scripts/
    ├─ handleFreezeEffects.js      # 冻结效果
    ├─ handleWeaponEffects.js      # 受伤时的武器特效
    ├─ handleCuriosEffects.js      # 受伤时的饰品特效
+   ├─ handleCurioRework.js        # 兽性/狂怒面具等饰品重做逻辑
    ├─ handleDespairInsigniaDeath.js # 极限证相关受伤逻辑
    ├─ handleTheBible.js           # 圣经伤害抵消
    ├─ handleBigStomach.js         # 大胃袋伤害抵消
+   ├─ handleAncientSkull.js       # 古圣头骨：伤害转债务与真实伤害结算
+   ├─ handleUnholyCross.js        # 亵渎十字架：额外 1 点真实伤害
    ├─ handleCoreCharging.js       # 核心充能和狂怒面具逻辑
    ├─ handleNonPlayerDamage.js    # 非玩家攻击者伤害处理
    ├─ customAttributeDamage.js    # 自定义伤害属性
@@ -104,7 +107,8 @@ LivingDamageEvent
 ### 3. 其他事件入口
 
 - `ForgeEvent.js`：注册 `EntityJoinLevelEvent`，负责实体召唤和安全生成位置。
-- `handleFireworkDash.js`：注册 `LivingTickEvent`，处理烟花拳套冲撞状态。
+- `handleFireworkDash.js`：不再注册 `LivingTickEvent`；由 `global.startFireworkDashImpact` 在命中时登记，再用 `scheduleInTicks` 驱动 10 tick 击退/撞墙伤害。
+- Boss 专属每 tick 逻辑优先使用 EntityJS `CustomGoal`，示例见 `server_scripts/Harbinger.js`（只挂载到先驱者、观测者、徘徊者）。
 
 ## 三、上下文和分发表
 
@@ -136,7 +140,7 @@ Curios 索引在同一维度 tick 的多个同步伤害事件间复用，该维�
 ### 攻击入口
 
 - `handleAttackWeapon.js`：泰拉刃；先驱者动力剑已注释停用。通过物品 ID 查表后使用 `switch` 分发；决斗剑的 UUID 伤害逻辑位于 `handleWeaponEffects.js`，闪避效果位于 `rainbow/duel/main.js`。
-- `handleAttackCurios.js`：末影手套、生灵手套、天秤座、点金手套、流浪软糖包、石之羽（攻击触发迅捷 II）。复用攻击事件的 Curios 索引。
+- `handleAttackCurios.js`：末影手套、生灵手套、天秤座、点金手套、流浪软糖包、石之羽（攻击触发迅捷 II）、西西弗石（攻击回 10 血，10 秒冷却）。复用攻击事件的 Curios 索引。
 - `handleDemonParchmentCrit.js`：佩戴恶魔羊皮纸并成功触发神化暴击或原版跳劈暴击时，给予 3 秒暴击率增幅药水效果。
 
 ### 受伤前
@@ -152,6 +156,7 @@ Curios 索引在同一维度 tick 的多个同步伤害事件间复用，该维�
 - `handleFreezeEffects.js`：冻结时长、体积和贴图效果。
 - `handleWeaponEffects.js`：武器触发的受伤效果。
 - `handleCuriosEffects.js`：饰品触发的受伤效果。
+- `handleCurioRework.js`：兽性面具叠层/极限闪避回血、狂怒面具累计伤害与攻击回血等重做逻辑。
 - `handleDespairInsigniaDeath.js`：极限证相关伤害逻辑。
 - `onPlayerHurt.js` / `onNonPlayerHurt.js` / `onEntityHurt.js`：按受害者类型分发受伤逻辑。
 - `customAttributeDamage.js`：自定义伤害属性和伤害类型修正。
@@ -181,7 +186,7 @@ Curios 索引在同一维度 tick 的多个同步伤害事件间复用，该维�
 
 - 战斗事件：优先放入 `main.js`，只保留一个事件入口。
 - 实体加入世界：放入 `ForgeEvent.js`。
-- 独立 tick 功能：放入对应的 `handle*.js`，并在文件内注册事件。
+- 独立 tick 功能：优先用 `scheduleInTicks`、`PlayerEvents.tick` 或 EntityJS `CustomGoal`；不要恢复已删除的全局 `living_tick_dispatcher.js`，也不要在根入口按所有 LivingEntity 分发 tick。
 - 根目录 `ForgeEvents.js` 只用于已有的通用/历史入口，避免继续扩大成为新的巨型文件。
 
 ## 六、编码约定
@@ -210,7 +215,7 @@ Curios 索引在同一维度 tick 的多个同步伤害事件间复用，该维�
 本目录的本地静态测试可在 `kubejs/` 根目录执行：
 
 ```text
-node --test tests/*.test.js
+node --test "tests/*.test.cjs"
 ```
 
 测试文件位于 `tests/`，主要覆盖上下文缓存和固定 ID 分发表；它不能替代 Minecraft 实际运行验证。

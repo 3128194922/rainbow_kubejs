@@ -74,7 +74,7 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingHurtEvent", ev
     // 饰品特效
     handleCuriosEffects(event, attacker, victim, source, range_damage, thrown_damage, soure_magic, boom_damage, context);
 
-    // 攻击方通用加成只计算一次，再按相同预算进行神圣三段分解。
+    // 攻击方通用加成只计算一次，再按相同预算进行神圣两段分解。
     onEntityHurt(event, attacker, victim, source, range_damage, thrown_damage, soure_magic, boom_damage, context);
     customAttributeDamage(event, attacker, victim, source, range_damage, thrown_damage, soure_magic, boom_damage, context);
     if (rebalanceSplitDamage(event, attacker, victim, source, context)) return;
@@ -184,7 +184,7 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingDamageEvent", 
 
     // 护甲/保护及圣经/大胃袋结算后转移25%；剩余部分才进入古圣头骨债务。
     if (context.victimIsPlayer) rebalanceShareDamage(event, victim, source, context);
-    // 有限法球链：饮料→吐根→亵渎；神圣三段分别进入这个入口。
+    // 有限法球链：饮料→吐根→亵渎；神圣两段分别进入这个入口。
     rebalanceProcDamage(event, attacker, victim, source, context);
 
     // 古圣头骨：佩戴者受到的最终伤害转为债务并取消扣血（逻辑在 handleAncientSkull.js）

@@ -692,7 +692,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 怪肉消化 | 食用 `#rainbow:monster_meat` 30% 概率获得半怪物化，累计 5 分钟转怪物化 |
 | 虚空嬗变 | `rainbow:raw_voidore` 可转化为 `createutilities:void_steel_ingot` |
 | 睡眠噩梦 | 玩家醒来时概率在周围生成幻翼 |
-| 下班时间 | `rainbow:off_work_time` 效果结束时丢弃手上物品 |
+| 下班时间 | `rainbow:off_work_time` 效果结束时清除对应召唤物（如鼠群） |
 | 宝箱吊坠计数 | 击杀生物记录到 `kill` NBT |
 | 大师球灵魂 | 击杀生物储存灵魂到 `Souls` NBT |
 | 短射buff到期 | `rainbow:short_buff` 结束时射出 `alexscaves:ice_chunk` 投射物 |

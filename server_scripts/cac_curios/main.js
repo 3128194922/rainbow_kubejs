@@ -13,6 +13,7 @@ const CAC_COPPER_GOLEM_KEY_ID = 'rainbow:copper_golem_key'
 
 const CAC_SUMMON_LIFETIME_TICKS = 1200
 const CAC_REWIND_COOLDOWN_TICKS = 600
+// 鼠群存在时间与鼠王哨子主动技能冷却共用该常量，避免两处时长漂移。
 const CAC_RAT_COOLDOWN_TICKS = 1200
 const CAC_GOLEM_COOLDOWN_TICKS = 1200
 const CAC_REFLUX_COOLDOWN_TICKS = 60
@@ -103,6 +104,12 @@ function cacFindRatSpawn(level, player, baseAngle, usedSpots) {
 function cacSummonRats(player) {
     let level = player.level
     let usedSpots = {}
+    let offWorkEffect = null
+    try {
+        offWorkEffect = ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation('rainbow', 'off_work_time'))
+    } catch (e) {
+        console.log('[鼠王哨子] 获取下班时间效果失败: ' + e)
+    }
 
     for (let i = 0; i < 3; i++) {
         let baseAngle = (CAC_PI * 2.0 / 3.0) * i
@@ -126,10 +133,20 @@ function cacSummonRats(player) {
 
         rat.persistentData.putString('CACCurioOwner', player.uuid.toString())
         rat.persistentData.putString('CACCurioKind', 'rat_king_whistle')
-        rat.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_SUMMON_LIFETIME_TICKS)
+        rat.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_RAT_COOLDOWN_TICKS)
         let spawned = rat.spawn()
         if (!rat.isAlive()) {
             console.log('[鼠王哨子] 鼠仆从生成失败: ' + spawned)
+            continue
+        }
+        if (offWorkEffect != null) {
+            try {
+                rat.potionEffects.add(offWorkEffect, CAC_RAT_COOLDOWN_TICKS, 0, false, false)
+            } catch (e) {
+                console.log('[鼠王哨子] 附加下班时间效果失败: ' + e)
+            }
+        } else {
+            console.log('[鼠王哨子] 未找到下班时间效果，使用实体到期时间兜底')
         }
     }
 
@@ -253,7 +270,7 @@ function cacTickRatKingWhistle(slotContext, stack) {
         let expire = data.getDouble('CACCurioExpire')
         // 缺失到期时间时补写，避免旧 NBT 或异常数据被误判为立即过期。
         if (expire <= 0) {
-            expire = now + CAC_SUMMON_LIFETIME_TICKS
+            expire = now + CAC_RAT_COOLDOWN_TICKS
             data.putDouble('CACCurioExpire', expire)
         }
         if (expire <= now) {
@@ -379,7 +396,7 @@ function cacUseRatKingWhistle(player, stack) {
 
     cacSummonRats(player)
     player.cooldowns.addCooldown(CAC_RAT_KING_WHISTLE_ID, CAC_RAT_COOLDOWN_TICKS)
-    player.setStatusMessage('§d[鼠王哨子] 3 只鼠仆从响应召唤，持续 60 秒')
+    player.setStatusMessage('§d[鼠王哨子] 3 只鼠仆从响应召唤，持续 ' + (CAC_RAT_COOLDOWN_TICKS / 20) + ' 秒')
 }
 
 function cacUseCopperGolemSpring(player, stack) {

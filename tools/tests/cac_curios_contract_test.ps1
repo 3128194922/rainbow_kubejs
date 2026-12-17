@@ -43,16 +43,23 @@ if ($ratSummon -match '\.setYRot\(') { throw 'rat summon uses unsupported setYRo
 if ($ratSummon -notmatch '\.setRotation\(') { throw 'rat summon must use setRotation(yaw, pitch)' }
 if ($ratSummon -notmatch 'setPersistenceRequired\(') { throw 'rat summon must mark rats persistence required' }
 if ($ratSummon -notmatch 'cacFindRatSpawn\(') { throw 'rat summon must pick a collision-free spawn position' }
+if ($ratSummon -notmatch "new ResourceLocation\('rainbow', 'off_work_time'\)") { throw 'rat summon must resolve the off_work_time effect' }
+if ($ratSummon -notmatch 'potionEffects\.add\(offWorkEffect, CAC_RAT_COOLDOWN_TICKS, 0, false, false\)') { throw 'rat summon must apply off_work_time with the active cooldown duration' }
+if ($ratSummon -notmatch "putDouble\('CACCurioExpire', level\.getTime\(\) \+ CAC_RAT_COOLDOWN_TICKS\)") { throw 'rat fallback expiry must match the active cooldown' }
 if ($server -notmatch 'function cacActiveRats\(player\)') { throw 'rat lookup must scan by owner instead of UUID map' }
 if ($server -notmatch "String\(entity\.getType\(\)\) !== 'caverns_and_chasms:rat'") { throw 'rat lookup must filter rat entity type' }
 if ($ratSummon -match 'cacNbt\(') { throw 'rat summon must not mutate equipped Curios stack NBT' }
 $ratTick = [regex]::Match($server, 'function cacTickRatKingWhistle[\s\S]*?(?=\nfunction cacTickCopperGolemSpring)').Value
 if ($ratTick -match 'cacNbt\(|nbt\.put') { throw 'rat tick must not write equipped stack NBT (Curios treats NBT changes as unequip)' }
+if ($ratTick -notmatch 'now \+ CAC_RAT_COOLDOWN_TICKS') { throw 'rat fallback lifetime must match the active cooldown' }
 if ($server -match "putString\('ratUuids'") { throw 'rat code must not write ratUuids into item NBT' }
 
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }
 if ($server -notmatch 'CAC_SUMMON_LIFETIME_TICKS = 1200') { throw 'summon lifetime is missing' }
+if ($server -notmatch 'CAC_RAT_COOLDOWN_TICKS = 1200') { throw 'rat king whistle cooldown is missing' }
+$ratUse = [regex]::Match($server, 'function cacUseRatKingWhistle[\s\S]*?(?=\nfunction cacUseCopperGolemSpring)').Value
+if ($ratUse -notmatch 'addCooldown\(CAC_RAT_KING_WHISTLE_ID, CAC_RAT_COOLDOWN_TICKS\)') { throw 'rat active skill must use CAC_RAT_COOLDOWN_TICKS' }
 if ($server -notmatch 'setTuningForkPos') { throw 'copper golem follow target is missing' }
 if ($server -notmatch "caverns_and_chasms:rat") { throw 'rat summon is missing' }
 if ($server -notmatch "caverns_and_chasms:copper_golem") { throw 'copper golem summon is missing' }

@@ -16,7 +16,7 @@ ItemEvents.tooltip(event => {
     event.addAdvanced('rainbow:rat_king_whistle', (item, advanced, text) => {
         text.add(Text.gray('▸ 技能轮盘使用：召唤 3 只鼠仆从'))
         text.add(Text.gray('▸ 再次使用：召回鼠群'))
-        text.add(Text.gray('▸ 鼠仆从持续 60 秒，会跟随并攻击你的目标'))
+        text.add(Text.gray('▸ 鼠仆从持续 60 秒（与技能冷却相同），会跟随并攻击你的目标'))
     })
 
     event.addAdvanced('rainbow:reflux_ring', (item, advanced, text) => {

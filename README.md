@@ -245,9 +245,9 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 |--------|------|----------|
 | `rainbow:instance_pass1` ~ `rainbow:instance_pass5` | 副本通行证 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
 | `rainbow:bounty_contract` | 傻子村民悬赏界面接取后获得的专属委托书 | 注册与 GUI：[startup_scripts/bounty_system/](startup_scripts/bounty_system/)，逻辑：[server_scripts/bounty_system/](server_scripts/bounty_system/) |
-| `rainbow:super_mechanism` | 超精密构件，合成材料 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L346-L355](server_scripts/Recipes.js#L346-L355) |
+| `rainbow:super_mechanism` | 超精密构件，合成材料 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L268-L279](server_scripts/Recipes.js#L268-L279) |
 | `rainbow:rainbow_stone` | 七彩石 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L447](server_scripts/Recipes.js#L447) |
-| `rainbow:miracle` | 奇迹物质 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L361](server_scripts/Recipes.js#L361) |
+| `rainbow:miracle` | 奇迹物质 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L283-L284](server_scripts/Recipes.js#L283-L284) |
 | ~~`rainbow:coin_1` / `rainbow:coin_2`~~ | 货币（**注册已注释**） | 注册：[startup_scripts/Registry/Registry_item.js#L182-L183](startup_scripts/Registry/Registry_item.js#L182-L183) |
 | `rainbow:amber_bee` | 秘封琥珀，原基因提取器；实体基因系统已停用，右键不再写入基因 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js](server_scripts/Recipes.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
 | `rainbow:cleaver_upgrade` | 斩切刀升级模板 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L513-L517](server_scripts/Recipes.js#L513-L517) |
@@ -289,7 +289,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:soul_hex_block` | 灵脂蜡块，每 20 tick 标记周围 5 格内非玩家实体 | 注册：[startup_scripts/Registry/Registry_block.js](startup_scripts/Registry/Registry_block.js)，tooltip：[client_scripts/tooltips.js#L408-L410](client_scripts/tooltips.js#L408-L410) |
 | `rainbow:number_computer` | 逻辑计算机 | 注册：[startup_scripts/Registry/Registry_block.js#L98](startup_scripts/Registry/Registry_block.js#L98) |
 | `rainbow:luban_lock` | 鲁班锁，空手右键捕获上方 3×3×3 结构（含方块状态与方块实体），破坏保留结构到物品，放置时自动还原 | 注册：[startup_scripts/Registry/Registry_docker.js#L574](startup_scripts/Registry/Registry_docker.js#L574)，交互：[server_scripts/luban_lock/luban_lock.js](server_scripts/luban_lock/luban_lock.js)，tooltip：[client_scripts/tooltips.js#L680-L688](client_scripts/tooltips.js#L680-L688) |
-| `rainbow:docker_nether_on` | 下界反应堆，收集附近唱片机音乐产生下界之音 | 注册：[startup_scripts/Registry/Registry_docker.js#L460](startup_scripts/Registry/Registry_docker.js#L460) |
+| 下界反应堆（已停用） | `Registry_docker.js` 中整段注释保留，不再注册该方块；超精密构件改用缠魂粉 | 保留源码 |
 | ~~`rainbow:artillery_radio`~~ | 炮兵电台（**已注释停用，模型/贴图/音效已迁移至 BackroomRoguelike 的 `extraction_point` 撤离方块**）；原效果为每秒扫描 16×1×16 范围内已组装火炮供信标球齐射调度 | 注册：[startup_scripts/Registry/Registry_block.js#L100](startup_scripts/Registry/Registry_block.js#L100)（注释），逻辑：[server_scripts/cannon_target/main.js](server_scripts/cannon_target/main.js)（注释） |
 | `rainbow:food_stall_chairs` | 帕瓦椅子（cardinal 朝向方块），右键坐下（隐形盔甲架座位）、潜行右键收回，坐椅玩家无敌 | 注册：[startup_scripts/Registry/Registry_block.js#L47](startup_scripts/Registry/Registry_block.js#L47)，交互：[server_scripts/food_stall/food_stall_chairs.js](server_scripts/food_stall/food_stall_chairs.js) |
 
@@ -1253,10 +1253,10 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 
 | 输出 | 配方简述 | 代码行 |
 |------|----------|--------|
-| `rainbow:super_mechanism` | 精密构件 + 下界之星 + 下界音之器 + 下界之声 → 序列组装（概率产出 + 废料返回） | L346-L355 |
+| `rainbow:super_mechanism` | 精密构件 + 下界之星 + 缠魂粉 → 序列组装（概率产出 + 废料返回） | L268-L279 |
 | `rainbow:oil` (流体) | 粑粑 + 蟑螂翅碎片 → 加热搅拌 | L337 |
-| `rainbow:number_water` (流体) | 超精密构件 + 石油 → 超高热搅拌 | L358 |
-| `rainbow:miracle` | 液态逻辑 1000mb → 七彩石 | L361 |
+| `rainbow:number_water` (流体) | 超精密构件 + 石油 → 50mB 液态逻辑（60 tick） | L281 |
+| `rainbow:miracle` | 液态逻辑 50mb → 七彩石 | L284 |
 | `rainbow:rainbow_stone` | 9 种刚玉簇 → 9 个七彩石 | L447 |
 | 逻辑数字合成 | 360 个配方：Num1 + Op + Num2 = 结果 | L460-L494 |
 | `create:creative_motor` | 7x7 大型配方，消耗大量超精密构件 | L392-L400 |
@@ -1285,7 +1285,7 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 | 下界岩量产 | 岩浆 + 圆石 + 煤粉 → 搅拌 | L316 |
 | 黄铜块 | 锌块 + 铜块 → 加热搅拌 | L416 |
 | 液态经验 → 青金石 | 200mb 经验 + 精炼石棉 | L419 |
-| 超经验 | 古籍 + 青金石 + 1000mb 经验 → 超高热搅拌 | L423 |
+| 超经验 | 古籍 + 青金石 + 1000mb 经验 → 超经验粒 → 超高热搅拌 | L344-L346 |
 | 腐肉制作 | 咖喱肉类 → 缠魂 | L282 |
 | 煤炭转化 | 木炭 → 缠魂（75% 概率） | L291 |
 | 缠魂棒 | 烈焰棒 → 缠魂（75% 概率） | L300 |
@@ -1638,7 +1638,7 @@ Alex's Mobs 虚空蠕虫体节经传送门时（`PortalTicks==5`）自动施加 
 | [docs/superpowers/](docs/superpowers/) | 功能设计文档，specs（设计）与 plans（实现）成对维护：炮击标定器（2026-09-04）、小宇宙物品（2026-09-07）、使徒实体（2026-09-27） |
 | [model_sources/](model_sources/) | Blockbench 工程源文件（`apostle/` 使徒实体含改版备份与渲染图），最终导出到 `assets/rainbow/geo` 与 `textures` |
 | [probe/](probe/) | ProbeJS 生成的 TypeScript 类型（`probe/generated/`），配合 [jsconfig.json](jsconfig.json) 与 [.vscode/settings.json](.vscode/settings.json) 提供编辑器补全 |
-| [config-manager/](config-manager/) / [default-config-manager/](default-config-manager/) | 各模组配置的受管备份与默认配置（含 `createbigcannons-server.toml` 中文注释版） |
+| [config-manager/](config-manager/) / [default-config-manager/](default-config-manager/) | 各模组配置的受管备份与默认配置（含 `createbigcannons-server.toml` 中文注释版、`create-server.toml` 风扇 39 tick 配平） |
 | [startup_scripts/ForgeEvents/README.md](startup_scripts/ForgeEvents/README.md) | 战斗事件目录自述：主入口调用顺序契约、新增伤害功能六步流程、编码约定与验证清单 |
 | 杂项 | [startup_scripts/Title.js](startup_scripts/Title.js)（模组显示名改为 Crafty Core Builders）、[startup_scripts/Modification.js](startup_scripts/Modification.js)（火盆匣挖掘速度 / 隐匿腰带潜行属性）、[client_scripts/utils/getUI.js](client_scripts/utils/getUI.js)（GUI 调试，默认关闭）、[server_scripts/Tag.js](server_scripts/Tag.js)（`shiledattack:charge_attack` 标签添加原版木剑） |
 

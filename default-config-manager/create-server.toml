@@ -1,0 +1,4 @@
+# Create 服务器默认配置；Config Manager 版本提升后写入 defaultconfigs。
+[kinetics]
+    # 39 + 1 = 40 tick，与 128 RPM 下 400 tick 粉碎配方（约 40 tick）配平
+    fanProcessingTime = 39

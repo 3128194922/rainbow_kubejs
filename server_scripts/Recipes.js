@@ -24,6 +24,26 @@ ServerEvents.recipes(event => {
     // 移除虚空钢锭的混合配方
     event.remove({ id: "createutilities:mixing/void_steel_ingot" })
 
+    // 修复外部模组 Create 配方缺失 processingTime 的问题（Create 6.0.8 缺省为 0）
+    event.remove({ id: 'oreganized:milling/datura' })
+    event.recipes.create.milling([
+        Item.of('2x minecraft:white_dye'),
+        Item.of('minecraft:green_dye').withChance(0.05)
+    ], 'oreganized:datura').processingTime(50).id('oreganized:milling/datura')
+    event.remove({ id: 'oreganized:milling/purple_datura' })
+    event.recipes.create.milling([
+        Item.of('2x minecraft:purple_dye'),
+        Item.of('minecraft:green_dye').withChance(0.05)
+    ], 'oreganized:purple_datura').processingTime(50).id('oreganized:milling/purple_datura')
+    event.remove({ id: 'create_enchantment_industry:crushing/infested_cobblestone' })
+    event.recipes.create.crushing([
+        Item.of('minecraft:gravel'),
+        Item.of('create:experience_nugget').withChance(0.5)
+    ], 'minecraft:infested_cobblestone').processingTime(100).id('create_enchantment_industry:crushing/infested_cobblestone')
+    event.remove({ id: 'create_enchantment_industry:cutting/experience_cake_slice' })
+    event.recipes.create.cutting('4x create_enchantment_industry:experience_cake_slice', 'create_enchantment_industry:experience_cake')
+        .processingTime(50).id('create_enchantment_industry:cutting/experience_cake_slice')
+
     // --- 音乐播放器相关配方修改 ---
     /*event.remove({ output: 'netmusic:music_player' })
     event.shaped('netmusic:music_player', [
@@ -253,14 +273,15 @@ ServerEvents.recipes(event => {
         Item.of('create:precision_mechanism') // 例如，失败时返还一个精密机械结构
     ], 'create:precision_mechanism', [
         event.recipes.createDeploying('create:incomplete_precision_mechanism', ['create:incomplete_precision_mechanism', 'minecraft:nether_star']),
-        event.recipes.createDeploying('create:incomplete_precision_mechanism', ['create:incomplete_precision_mechanism', 'rainbow:docker_nether_on'])
+        // 下界反应堆方块与旧“下界之声”均已移除，改用同主题且当前已注册的缠魂粉
+        event.recipes.createDeploying('create:incomplete_precision_mechanism', ['create:incomplete_precision_mechanism', 'netherexp:banshee_powder'])
     ]).transitionalItem('create:incomplete_precision_mechanism').loops(1)
 
-    // 液态逻辑
-    event.recipes.create.mixing(Fluid.of("rainbow:number_water", 50), ["rainbow:super_mechanism", Fluid.of("rainbow:oil", 50)]).superheated()
+    // 液态逻辑：60 tick 在 128 RPM 下约 19 tick，与下方 20 tick 填充配平
+    event.recipes.create.mixing(Fluid.of("rainbow:number_water", 50), ["rainbow:super_mechanism", Fluid.of("rainbow:oil", 50)]).processingTime(60).superheated()
 
-    // 奇迹物质
-    event.recipes.create.filling('rainbow:miracle', [Fluid.of("rainbow:number_water", 1000), 'rainbow:rainbow_stone'])
+    // 奇迹物质：每次只消耗一批液态逻辑，避免 20:1 的机器节拍失配
+    event.recipes.create.filling('rainbow:miracle', [Fluid.of("rainbow:number_water", 50), 'rainbow:rainbow_stone'])
 
     // 逻辑运算符
     event.recipes.create.crushing([Item.of('rainbow:plus').withChance(0.25), Item.of('rainbow:minus').withChance(0.25), Item.of('rainbow:multiply').withChance(0.25), Item.of('rainbow:divide').withChance(0.25)], 'rainbow:miracle').processingTime(150)
@@ -320,9 +341,9 @@ ServerEvents.recipes(event => {
     // 青金石
     event.recipes.create.filling('minecraft:lapis_lazuli', [Fluid.of("create_enchantment_industry:experience", 200), Item.of('oreganized:refined_asbestos')])
 
-    // 超经验配方
+    // 超经验配方：附魔工业 2.x 已移除 hyper_experience 流体，改为当前存在的超经验粒
     event.remove({ id: 'create_enchantment_industry:mixing/hyper_experience' })
-    event.recipes.create.mixing(Fluid.of("create_enchantment_industry:hyper_experience", 100), ['#rainbow:oldbook', 'minecraft:lapis_lazuli', Fluid.of("create_enchantment_industry:experience", 1000)]).superheated()
+    event.recipes.create.mixing('create_enchantment_industry:super_experience_nugget', ['#rainbow:oldbook', 'minecraft:lapis_lazuli', Fluid.of("create_enchantment_industry:experience", 1000)]).superheated()
 
     // SFM电脑配方
     event.replaceInput({input:"minecraft:repeater"},"minecraft:repeater",'rainbow:super_mechanism');

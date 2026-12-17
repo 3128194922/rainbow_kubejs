@@ -5,9 +5,9 @@ const ABB_ITEM_ID = 'rainbow:automatic_bullet_box'
 const ABB_BOX_CAPACITY = 256
 const ABB_CHECK_INTERVAL_TICKS = 20
 const ABB_DECAY_INTERVAL_TICKS = 40
-const ABB_MAX_SWITCH_COUNT = 40
-const ABB_SWITCHES_PER_SPEED_TIER = 10
-const ABB_MAX_BULLETS_PER_CHECK = 5
+const ABB_MAX_SWITCH_COUNT = 10
+const ABB_SWITCHES_PER_SPEED_TIER = 2
+const ABB_MAX_BULLETS_PER_CHECK = 6
 const ABB_SWITCH_COUNT_KEY = 'rainbowAutomaticBulletBoxSwitchCount'
 const ABB_LAST_DECAY_KEY = 'rainbowAutomaticBulletBoxLastDecayTick'
 const ABB_TARGET_SLOT_KEY = 'rainbowAutomaticBulletBoxTargetSlot'
@@ -41,7 +41,7 @@ function abbIncrementSwitchCounter(switchCount, lastDecayTick, nowTick) {
     }
 }
 
-// 每 10 次切槽提升 1 发/20tick，计数上限 40 时每 20tick 装填 5 发。
+// 每 2 层切槽提升 1 发/20tick，计数上限 10 时每 20tick 装填 6 发。
 function abbBulletsPerCheck(switchCount) {
     let count = Math.floor(Number(switchCount) || 0)
     if (count < 0) count = 0

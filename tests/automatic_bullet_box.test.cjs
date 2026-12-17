@@ -402,15 +402,15 @@ test('切槽计数会累积、封顶并按时间衰减', () => {
 
     result = context.abbIncrementSwitchCounter(9, 1000, 1000)
     assert.equal(result.count, 10)
-    assert.equal(context.abbBulletsPerCheck(10), 2)
-    assert.equal(context.abbBulletsPerCheck(40), 5)
+    assert.equal(context.abbBulletsPerCheck(10), 6)
 
-    result = context.abbIncrementSwitchCounter(40, 1000, 1000)
-    assert.equal(result.count, 40)
+    result = context.abbIncrementSwitchCounter(10, 1000, 1000)
+    assert.equal(result.count, 10)
 
-    result = context.abbApplyCounterDecay(25, 1000, 1080)
-    assert.equal(result.count, 23)
+    result = context.abbApplyCounterDecay(10, 1000, 1080)
+    assert.equal(result.count, 8)
     assert.equal(result.lastTick, 1080)
+    assert.equal(context.abbBulletsPerCheck(8), 5)
 
     result = context.abbApplyCounterDecay(5, 1000, 1081)
     assert.equal(result.count, 3)
@@ -421,16 +421,18 @@ test('切槽计数会累积、封顶并按时间衰减', () => {
     assert.equal(result.lastTick, 1080)
 })
 
-test('加速档位为每 10 次切槽增加 1 发，最高 5 发', () => {
+test('加速档位为每 2 次切槽增加 1 发，最高 6 发', () => {
     const { context } = loadServer()
     assert.equal(context.abbBulletsPerCheck(0), 1)
-    assert.equal(context.abbBulletsPerCheck(9), 1)
-    assert.equal(context.abbBulletsPerCheck(10), 2)
-    assert.equal(context.abbBulletsPerCheck(19), 2)
-    assert.equal(context.abbBulletsPerCheck(20), 3)
-    assert.equal(context.abbBulletsPerCheck(30), 4)
-    assert.equal(context.abbBulletsPerCheck(40), 5)
-    assert.equal(context.abbBulletsPerCheck(999), 5)
+    assert.equal(context.abbBulletsPerCheck(1), 1)
+    assert.equal(context.abbBulletsPerCheck(2), 2)
+    assert.equal(context.abbBulletsPerCheck(3), 2)
+    assert.equal(context.abbBulletsPerCheck(4), 3)
+    assert.equal(context.abbBulletsPerCheck(6), 4)
+    assert.equal(context.abbBulletsPerCheck(8), 5)
+    assert.equal(context.abbBulletsPerCheck(9), 5)
+    assert.equal(context.abbBulletsPerCheck(10), 6)
+    assert.equal(context.abbBulletsPerCheck(999), 6)
 })
 
 test('弹药盒按原生格式存取弹药，容量 256，支持取出整组', () => {
@@ -501,7 +503,7 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
     let player = new FakePlayer(1000)
     let box = installCurio(player)
     addAmmoToBox(box, 64)
-    let gun = createGunStack(10, 0)
+    let gun = createGunStack(20, 0)
     player.inventory.setItem(0, gun)
 
     let event = {
@@ -510,17 +512,34 @@ test('切槽事件会累积计数并让下一次装弹加速，计数同时在�
         getCurrentSlot: () => 1
     }
     for (let index = 0; index < 20; index++) handlers.automaticBulletBoxOnSelectedSlotChange(event)
-    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 20)
-
-    context.abbRunCycle(player, box)
-    assert.equal(FakeGunItem.getMagazine(gun).count(), 3)
-
-    player.persistentData.putInt('rainbowAutomaticBulletBoxSwitchCount', 20)
-    player.persistentData.putLong('rainbowAutomaticBulletBoxLastDecayTick', 1000)
-    player.level.now = 1400
-    context.abbRunCycle(player, box)
     assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 10)
+
+    context.abbRunCycle(player, box)
+    assert.equal(FakeGunItem.getMagazine(gun).count(), 6)
+
+    FakeGunItem.setMagazine(gun, new FakeMagazine(0))
+    player.persistentData.putInt('rainbowAutomaticBulletBoxSwitchCount', 10)
+    player.persistentData.putLong('rainbowAutomaticBulletBoxLastDecayTick', 1000)
+    player.level.now = 1040
+    context.abbRunCycle(player, box)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxSwitchCount'), 9)
     assert.equal(FakeGunItem.getMagazine(gun).count(), 5)
+})
+
+test('装弹数量超过剩余容量时按剩余容量截断', () => {
+    const { context } = loadServer()
+    let player = new FakePlayer(1000)
+    let box = installCurio(player)
+    addAmmoToBox(box, 64)
+    let gun = createGunStack(5, 4)
+    player.inventory.setItem(2, gun)
+    player.persistentData.putInt('rainbowAutomaticBulletBoxSwitchCount', 10)
+    player.persistentData.putLong('rainbowAutomaticBulletBoxLastDecayTick', 1000)
+
+    context.abbRunCycle(player, box)
+    assert.equal(FakeGunItem.getMagazine(gun).count(), 5)
+    assert.equal(context.abbGetBoxAmmoCount(box), 63)
+    assert.equal(player.persistentData.getInt('rainbowAutomaticBulletBoxTargetSlot'), 2)
 })
 
 test('未佩戴饰品时切槽事件不增加计数', () => {

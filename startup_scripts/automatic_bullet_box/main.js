@@ -25,7 +25,7 @@
             .displayName('自动装弹盒')
             .rarity('epic')
             .maxStackSize(1)
-            .tag('curios:back')
+            .tag('curios:charm')
             .attachCuriosCapability(
                 CuriosJSCapabilityBuilder.create()
                     .canUnequip(canUnequipNotOnCooldown)

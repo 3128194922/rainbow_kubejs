@@ -893,7 +893,7 @@ test('注册自动装弹盒饰品并监听匹配、切槽与拾取事件', () =>
     assert.equal(item.name, '自动装弹盒')
     assert.equal(item.itemRarity, 'epic')
     assert.equal(item.stackSize, 1)
-    assert.deepEqual(item.tags, ['curios:back'])
+    assert.deepEqual(item.tags, ['curios:charm'])
     assert.equal(typeof item.capability.tick, 'function')
 
     const slotContext = { entity: () => ({}) }

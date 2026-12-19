@@ -129,6 +129,10 @@ ServerEvents.tags("item", event => {
     event.add('skillwheel:skills', ['rainbow:overload_core','rainbow:flesh_lure'])
     event.add('skillwheel:skills_ui', ['rainbow:overload_core','rainbow:flesh_lure'])
 
+    // 冒险饰品：归乡罗盘、时滞沙漏、疾时沙漏接入技能轮盘。
+    event.add('skillwheel:skills', ['rainbow:homeward_compass','rainbow:stasis_hourglass','rainbow:haste_hourglass'])
+    event.add('skillwheel:skills_ui', ['rainbow:homeward_compass','rainbow:stasis_hourglass','rainbow:haste_hourglass'])
+
     //技能饰品二级菜单
     event.add('skillwheel:submenu',['rainbow:lyre'])
 

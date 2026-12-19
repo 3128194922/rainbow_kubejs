@@ -8,6 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.resolve(__dirname, '..');
 const STARTUP_SCRIPT = path.join(ROOT, 'startup_scripts/wazkii_390/main.js');
 const SERVER_SCRIPT = path.join(ROOT, 'server_scripts/wazkii_390/main.js');
+const TEXTURE_FILE = path.join(ROOT, 'assets/rainbow/textures/item/wazkii_390.png');
 
 function makeLevel(clientSide = false) {
     return {
@@ -89,14 +90,25 @@ function loadServer() {
     return { deathHandler, logs };
 }
 
-test('注册普通物品并使用带引号的精确名称，不设置素材', () => {
+test('注册带自定义材质的普通物品并使用带引号的精确名称', () => {
     const records = loadStartup();
     assert.equal(records.length, 1);
     assert.equal(records[0].registryType, 'item');
     assert.equal(records[0].id, 'rainbow:wazkii_390');
     assert.equal(records[0].itemType, 'basic');
     assert.equal(records[0].displayName, '“凋零合金碎片”');
-    assert.equal(records[0].texture, null);
+    assert.equal(records[0].texture, 'rainbow:item/wazkii_390');
+});
+
+test('凋零合金碎片贴图存在且为 16x16 PNG', () => {
+    const texture = fs.readFileSync(TEXTURE_FILE);
+    assert.deepEqual(
+        Array.from(texture.subarray(0, 8)),
+        [137, 80, 78, 71, 13, 10, 26, 10]
+    );
+    assert.equal(texture.toString('ascii', 12, 16), 'IHDR');
+    assert.equal(texture.readUInt32BE(16), 16);
+    assert.equal(texture.readUInt32BE(20), 16);
 });
 
 test('玩家击杀 wazkii_390 时在受害者位置生成一个物品', () => {

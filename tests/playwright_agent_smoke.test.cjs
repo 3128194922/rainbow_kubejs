@@ -1,0 +1,33 @@
+// 契约：Playwright 冒烟驱动必须保持 opt-in，普通客户端和未安装该模组时不得执行。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const script = path.join(__dirname, '..', 'client_scripts', 'agent_test', 'main.js');
+const source = fs.readFileSync(script, 'utf8');
+
+test('没有 PlaywrightTest 绑定时脚本完整空跑', () => {
+    const context = vm.createContext({});
+    assert.doesNotThrow(() => vm.runInContext(source, context, { filename: script }));
+});
+
+test('驱动只通过真实菜单进入本地测试服务器并保留证据', () => {
+    assert.match(source, /typeof PlaywrightTest === 'undefined'/);
+    assert.match(source, /translation=menu\.multiplayer/);
+    assert.match(source, /SafetyScreen/);
+    assert.match(source, /translation=gui\.proceed/);
+    assert.match(source, /JoinMultiplayerScreen/);
+    assert.match(source, /translation=selectServer\.direct/);
+    assert.match(source, /addServer\.enterIp/);
+    assert.match(source, /127\.0\.0\.1:25565/);
+    assert.match(source, /translation=selectServer\.select/);
+    assert.match(source, /page\.status\(\)\.ready\(300000\)/);
+    assert.match(source, /screenshotPath\('playwright-agent-joined'\)/);
+    assert.match(source, /PlaywrightTest\.finish\('PASS'/);
+    assert.match(source, /translation=menu\.singleplayer/);
+    assert.match(source, /world=' \+ worldName/);
+    assert.match(source, /runId\.indexOf\('pwsp-'\) === 0/);
+    assert.doesNotMatch(source, /\?\./);
+});

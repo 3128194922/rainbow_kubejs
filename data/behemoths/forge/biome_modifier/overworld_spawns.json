@@ -1,0 +1,22 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:cherry_grove",
+    "windswept:lavender_hills"
+  ],
+  "spawners": [
+    {
+      "type": "behemoths:archzombie",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 15
+    },
+    {
+      "type": "behemoths:hollowborne_turret",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 5
+    }
+  ]
+}

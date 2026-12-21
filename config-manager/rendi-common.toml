@@ -5,7 +5,7 @@
 	#Range: > 0
 	iFrameInterval = 12
 	#Are players excluded from this mod (if true, players will always get 10 ticks of i-frames on being damaged
-	excludePlayers = true
+	excludePlayers = false
 	#Are players excluded from this mod (if true, players will always get 10 ticks of i-frames on being damaged
 	excludeAllMobs = false
 
@@ -26,4 +26,11 @@
 	dmgReceiveExcludedEntities = []
 	#List of damage sources that need to give i-frames on doing damage (ex: lava)
 	damageSrcWhitelist = ["inFire", "delighto_flight.shock", "farmersdelight.stove", "drown", "lava", "sweetBerryBush", "cactus", "inWall", "hotFloor", "outOfWorld", "atmospheric.yuccaFlower", "atmospheric.yuccaLeaves", "dungeonsdelight.dungeon_stove_burn"]
+
+#Damage types with independent invulnerability frames
+[independentIFrames]
+	#Rules in the form '<damage_type_registry_id>=<ticks>'.
+	#0 bypasses general invulnerability without a same-type cooldown.
+	#Malformed, negative, duplicate, or unknown entries are ignored with a warning.
+	rules = ["minecraft:in_fire=20", "minecraft:on_fire=20"]
 

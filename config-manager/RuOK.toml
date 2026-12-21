@@ -32,7 +32,8 @@ SetParticleMaxAge = false
 ParticleMaxAge = 1
 MinDistance = 5
 EntityDistance = 100
-ParticlePerformance = true
+# 关闭 RuOK 异步粒子 tick，避免与 Particle Rain 的全局雨粒子计数并发竞争
+ParticlePerformance = false
 ParticleCountLimit = 16384
 BlockBreakParticle = true
 AsyncCompute = false
@@ -43,7 +44,8 @@ WhiteBlockEntities = []
 MaxBlockEntityCount = 64
 BlockEntityDistance = 256
 onCull = true
-VisibleCulling = true
+# 关闭视角锥裁剪，避免关闭异步 tick 后高空雨粒子被裁掉
+VisibleCulling = false
 EntityRenderPerformance = true
 CullMode = "COMPATIBILITY"
 ParticleFastCollision = false

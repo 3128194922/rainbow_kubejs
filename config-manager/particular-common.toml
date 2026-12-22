@@ -1,19 +1,21 @@
 
 #Particular Mod Configuration
+#视觉重叠优先级：Particular、Visuality 保留；Living Horizons 的对应项关闭。
+#雨滴波纹由 Visuality 的 waterCircle 承担，因此 Particular 的 rainRipples 仍关闭。
 [general]
 
 	#Enable/Disable Effects
 	[general.enabledEffects]
 		#Enable water splash particles
-		waterSplash = false
+		waterSplash = true
 		#Enable cascade particles
-		cascades = false
+		cascades = true
 		#Enable waterfall spray particles
-		waterfallSpray = false
+		waterfallSpray = true
 		#Enable firefly particles
-		fireflies = false
+		fireflies = true
 		#Enable falling leaves particles
-		fallingLeaves = false
+		fallingLeaves = true
 		#Enable cave dust particles
 		caveDust = true
 		#Enable chest bubbles
@@ -35,23 +37,23 @@
 		#Enable lava splash particles when entities hit lava
 		lavaSplash = true
 		#Enable the translucent mist that drifts off cascades
-		cascadeMist = false
+		cascadeMist = true
 		#Enable camera shake for loud nearby sounds such as explosions and Warden roars
 		screenShake = true
 		#Enable snow falling off leaves that have snow on top or while it is snowing
-		leafSnow = false
+		leafSnow = true
 		#Enable visible breath from players and mobs in cold places
-		coldBreath = false
+		coldBreath = true
 		#Enable dust kicked up when running or landing on loose ground such as sand, dirt, gravel and snow
-		footstepDust = false
+		footstepDust = true
 		#Enable pollen drifting off flowers during the day
-		pollen = false
+		pollen = true
 		#Enable spores drifting off moss and mushrooms
 		spores = true
 		#Enable glowing embers rising from campfires and spitting from lit furnaces
-		embers = false
+		embers = true
 		#Enable bushes tumbling across dry sandy biomes
-		tumbleweeds = false
+		tumbleweeds = true
 		#Enable a rainbow in the sky after it stops raining during the day
 		rainbows = true
 

@@ -1,5 +1,5 @@
 // priority: 0
-// BackroomRoguelike 1.0.5 / KubeJS 6：本局追猎者入口；不恢复旧维度或接管模组结算。
+// BackroomRoguelike 1.0.7 / KubeJS 6：本局追猎者入口；不恢复旧维度或接管模组结算。
 const BACKROOM_HUNTERS = {
   debug: false, // 调试日志开关：true 输出运行过程，false 关闭；异常日志始终保留。
   dimension: 'backroomroguelike:backroom',
@@ -9,6 +9,10 @@ const BACKROOM_HUNTERS = {
   raidTicks: 3600,
   firstSpawnTicks: 1200,
   respawnTicks: 2400,
+  spawnRetryTicks: 200,
+  enrageTicks: 18000,
+  enrageSpeedBonus: 0.35,
+  enrageRaidMoveTicks: 10,
   raidMoveTicks: 20,
   peaceMoveTicks: 600,
   moveSpeed: 1.2,
@@ -60,6 +64,11 @@ function backroomHunterRun(level, player, now) {
     return null
   }
   let enteredAt = Number(run.enteredAt())
+  let runState = String(run.state())
+  if (runState != 'ACTIVE' && runState != 'ENTERING') {
+    backroomHunterDebug('跳过玩家', '玩家=' + String(player.uuid) + '，本局状态=' + runState)
+    return null
+  }
   let deadlineAt = enteredAt + BACKROOM_HUNTERS.runMillis
   try {
     deadlineAt = Number(run.deadlineAt())
@@ -202,6 +211,7 @@ function backroomHunterTick(level) {
         state.putString('Run', run.id)
         state.putLong('NextSpawn', BACKROOM_HUNTERS.firstSpawnTicks)
         state.putBoolean('ExtractionWave', false)
+        state.putBoolean('Enraged', false)
         root.put(owner, state)
         backroomHunterDebug('建立本局状态', '玩家=' + owner + '，本局=' + run.id)
       }
@@ -274,6 +284,9 @@ function backroomHunterTick(level) {
       let raid = elapsed % BACKROOM_HUNTERS.spawnTicks < BACKROOM_HUNTERS.raidTicks
       let extracting = BackroomRunManager != null && BackroomRunManager.isExtracting(info.player)
       if (extracting) raid = true
+      let enraged = elapsed >= BACKROOM_HUNTERS.enrageTicks
+      let moveSpeed = BACKROOM_HUNTERS.moveSpeed + (enraged ? BACKROOM_HUNTERS.enrageSpeedBonus : 0)
+      let raidMoveTicks = enraged ? BACKROOM_HUNTERS.enrageRaidMoveTicks : BACKROOM_HUNTERS.raidMoveTicks
       let entity = loaded[state.getString('Entity')]
       if (!state.contains('NextSpawn')) state.putLong('NextSpawn', BACKROOM_HUNTERS.firstSpawnTicks)
       let nextSpawn = Number(state.getLong('NextSpawn'))
@@ -286,26 +299,37 @@ function backroomHunterTick(level) {
         if (!raid && entity != null) { entity.setTarget(null); entity.getNavigation().stop() }
         state.putLong('NextMove', tick)
       }
+      let enrageChanged = !state.contains('Enraged') || state.getBoolean('Enraged') != enraged
+      if (enrageChanged) {
+        state.putBoolean('Enraged', enraged)
+        if (enraged) info.player.tell('[后室] 追猎者进入狂暴状态，移动速度提升。')
+        state.putLong('NextMove', tick)
+      }
       if (extracting && !state.getBoolean('ExtractionWave')) {
-        state.putBoolean('ExtractionWave', true)
         if (state.getString('Entity') == '') {
           entity = backroomHunterSpawn(level, info.player, info.run, state)
-          if (entity != null) state.putLong('NextMove', tick)
-        }
+          if (entity != null) {
+            state.putBoolean('ExtractionWave', true)
+            state.putLong('NextMove', tick)
+          }
+        } else state.putBoolean('ExtractionWave', true)
       }
       if (elapsed >= nextSpawn) {
-        state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.respawnTicks)
         if (state.getString('Entity') == '') {
           entity = backroomHunterSpawn(level, info.player, info.run, state)
-          if (entity != null) state.putLong('NextMove', tick)
-        }
+          if (entity != null) {
+            state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.respawnTicks)
+            state.putLong('NextMove', tick)
+          } else state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.spawnRetryTicks)
+        } else state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.respawnTicks)
       }
       if (entity != null && tick >= Number(state.getLong('NextMove'))) {
         // 保留突变凋灵骷髅原生攻击 AI，仅按阶段更新导航；平静期仍可能近距离战斗。
-        let navigationResult = entity.getNavigation().moveTo(info.player, BACKROOM_HUNTERS.moveSpeed)
+        if (raid) entity.setTarget(info.player)
+        let navigationResult = entity.getNavigation().moveTo(info.player, moveSpeed)
         // 返回 true 只表示导航请求被接受，不能据此判断实际移动或攻击命中。
-        backroomHunterDebug('寻路更新', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，目标=' + info.player.x + ',' + info.player.y + ',' + info.player.z + '，速度=' + BACKROOM_HUNTERS.moveSpeed + '，返回=' + navigationResult)
-        state.putLong('NextMove', tick + (raid ? BACKROOM_HUNTERS.raidMoveTicks : BACKROOM_HUNTERS.peaceMoveTicks))
+        backroomHunterDebug('寻路更新', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，目标=' + info.player.x + ',' + info.player.y + ',' + info.player.z + '，速度=' + moveSpeed + '，返回=' + navigationResult)
+        state.putLong('NextMove', tick + (raid ? raidMoveTicks : BACKROOM_HUNTERS.peaceMoveTicks))
       }
     } catch (error) { backroomHunterLog('玩家追踪 ' + owner, error) }
   }

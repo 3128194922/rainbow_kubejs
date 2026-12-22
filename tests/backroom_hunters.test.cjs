@@ -212,6 +212,30 @@ test('生成被外部取消会释放名额，下个补充点可再次生成；�
   assert.equal(other.created, 0); assert.ok(other.logs.some(v => v.includes('实体未注册')));
 });
 
+test('生成失败后 10 秒重试，不再空等完整两分钟', () => {
+  const h = harness(); h.player('p'); h.step(); h.collision = true; h.step(60000);
+  assert.equal(h.live().length, 0);
+  h.collision = false; h.step(10000);
+  assert.equal(h.live().length, 1); assert.equal(h.created, 2);
+});
+
+test('撤离波次生成失败会保持待处理并在下个检查点重试', () => {
+  const h = harness(); h.player('p'); h.step(); h.extracting = true; h.collision = true; h.step();
+  assert.equal(h.live().length, 0);
+  h.collision = false; h.step();
+  assert.equal(h.live().length, 1); assert.equal(h.created, 2);
+});
+
+test('15 分钟后进入狂暴：锁定目标、提高移动速度并缩短袭击寻路间隔', () => {
+  const h = harness(); const p = h.player('p'); h.step(); h.step(60000);
+  const e = h.live()[0]; h.step(840000);
+  assert.ok(e.targets.includes(p));
+  assert.ok(Math.abs(e.moves[e.moves.length - 1].speed - 1.55) < 1e-9);
+  assert.ok(p.messages.some(v => v.includes('狂暴状态')));
+  const before = e.moves.length; h.step(1000);
+  assert.equal(e.moves.length, before + 1);
+});
+
 test('缺少模组本局 API 时安全跳过并限流日志', () => {
   const h = harness(); h.player('p'); h.context.BackroomRunData = null;
   h.step(60000); h.step(1000); assert.equal(h.created, 0); assert.equal(h.logs.length, 1);

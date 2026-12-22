@@ -60,7 +60,7 @@
   "miniFlowers": true,
   "tuftRotation": 0.7,
   "tuftSizeVariation": 0.5,
-  "tuftDistance": 48,
+  "tuftDistance": 32,
   "pebbles": true,
   "pebbleAmount": 0.7,
   "groundTwigs": true,

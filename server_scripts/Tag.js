@@ -104,14 +104,14 @@ ServerEvents.tags("item", event => {
     // 技能饰品
     event.add('skillwheel:skills',['windswept:ice_lantern','rainbow:drowned_heart', 'rainbow:eye_of_satori','rainbow:super_hormone','rainbow:fury_mask','rainbow:kuchiyosenojutsu',
     'rainbow:frozen_heart', 'rainbow:gritty_heart', 'rainbow:gunk_heart', 'rainbow:rotten_heart','rainbow:chronos','rainbow:phantom_body','rainbow:wicked_package',
-    /* 已移除：'rainbow:soul_diamond'（改为纯被动饰品，无主动技能） */'rainbow:beacon_ball','royalvariations:royal_staff','rainbow:reload_core','rainbow:short_core','rainbow:ccb','rainbow:whistle','mysticartifacts:emergency_plan',
+    /* 已移除：'rainbow:soul_diamond'（改为纯被动饰品，无主动技能） */'rainbow:beacon_ball','royalvariations:royal_staff','rainbow:reload_core','rainbow:short_core','rainbow:ccb','mysticartifacts:emergency_plan',
     'alexsmobs:void_worm_eye','species:wicked_mask','rainbow:lyre','rainbow:gravity_core','rainbow:mini_moon','rainbow:the_bible','minecraft:firework_rocket',
     /* 已停用：'rainbow:sculk_affinity', */'mysticartifacts:lightning_bottle','rainbow:dead_river','windswept:dream_catcher','windswept:ice_lantern',/* 已停用：'rainbow:bottled_lightning', */'mysticartifacts:witch_pot','species:smoke_bomb','rainbow:arcane_codex',
     'rainbow:wind_eye_compass','rainbow:headwind_shield','rainbow:borrowed_wind'])
 
     event.add('skillwheel:skills_ui',['windswept:ice_lantern','rainbow:drowned_heart', 'rainbow:eye_of_satori','rainbow:super_hormone','rainbow:fury_mask','rainbow:kuchiyosenojutsu',
     'rainbow:frozen_heart', 'rainbow:gritty_heart', 'rainbow:gunk_heart', 'rainbow:rotten_heart','rainbow:chronos','rainbow:phantom_body','rainbow:wicked_package','mysticartifacts:emergency_plan',
-    'rainbow:beacon_ball','royalvariations:royal_staff','rainbow:reload_core','rainbow:short_core','rainbow:ccb',/* 已移除：'rainbow:soul_diamond'（改为纯被动饰品，无主动技能） */'rainbow:whistle','rainbow:pauldron','rainbow:dice',
+    'rainbow:beacon_ball','royalvariations:royal_staff','rainbow:reload_core','rainbow:short_core','rainbow:ccb',/* 已移除：'rainbow:soul_diamond'（改为纯被动饰品，无主动技能） */'rainbow:pauldron','rainbow:dice',
     'alexsmobs:void_worm_eye','species:wicked_mask','rainbow:lyre','rainbow:gravity_core','rainbow:mini_moon','rainbow:the_bible','minecraft:firework_rocket','rainbow:wandering_gummy_pack',
     /* 已停用：'rainbow:sculk_affinity', */'mysticartifacts:lightning_bottle','rainbow:dead_river','windswept:dream_catcher','windswept:ice_lantern',/* 已停用：'rainbow:bottled_lightning', */'mysticartifacts:witch_pot','species:smoke_bomb','rainbow:hand_of_scratches','rainbow:arcane_codex',
     'rainbow:wind_eye_compass','rainbow:headwind_shield','rainbow:borrowed_wind'])

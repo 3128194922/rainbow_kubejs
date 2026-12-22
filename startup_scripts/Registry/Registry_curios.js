@@ -2000,9 +2000,7 @@ StartupEvents.registry('item', event => {
 //鸦羽骨哨
 // ==========================================
 // 🎺 主动技能增益机制
-// 技能开启时（Skillwheel.js）向饰品 NBT 写入 endtick = 当前游戏时间 + 20秒
-// curioTick 检测 endtick 是否过期：未过期时 modifyAttribute 为玩家增加伤害+防御
-// 过期后自动清理 endtick，属性加成归零
+// 个人维度主动技能已随 miniWorld 模组删除而停用；物品本体保留以兼容既有存档。
 // ==========================================
 StartupEvents.registry('item', event => {
     event.create("rainbow:whistle")

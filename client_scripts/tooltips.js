@@ -737,11 +737,6 @@ ItemEvents.tooltip((event) => {
             text.add(3, Text.aqua("潜行右键：以自身为中心半径8格区域时间停止（持续5秒）"));
         }
     })
-    // 小宇宙物品：说明进入个人世界与返回进入前位置的右键行为。
-    event.addAdvanced('rainbow:mini_world', (item, advanced, text) => {
-        text.add(1, Text.aqua('右键：进入自己的个人小世界'))
-        text.add(2, Text.aqua('个人世界内右键：返回进入前的位置'))
-    })
     // 远古之庇护说明 MineTeam 非白队伍条件、队伍图标入口与分担规则。
     event.addAdvanced('rainbow:ancientaegis', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -1060,18 +1055,6 @@ ItemEvents.tooltip((event) => {
             text.add(1, Text.aqua("不穿戴盔甲且进入隐匿状态"));
             text.add(2, Text.aqua("隐匿状态下每不穿一件盔甲+4%伤害"));
             text.add(3, Text.darkGray("据说闻起来像葡萄汁"));
-        }
-    })
-    // 鸦羽骨哨：主动技能将使用者和附近实体送入个人维度，10 秒后各自返回原位置。
-    event.addAdvanced('rainbow:whistle', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("主动技能：将自身传送进个人维度"));
-            text.add(2, Text.aqua("同时传送使用前半径 8 格内的所有实体"));
-            text.add(3, Text.aqua("包括附近玩家，排除使用者自身"));
-            text.add(4, Text.aqua("10 秒后各自返回进入前的维度和位置"));
-            text.add(5, Text.aqua("冷却 20 秒"));
         }
     })
     event.addAdvanced('rainbow:hand_of_scratches', (item, advanced, text) => {

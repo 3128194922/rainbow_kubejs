@@ -35,7 +35,7 @@ const ServerPlayer = Java.loadClass("net.minecraft.server.level.ServerPlayer");
 const PickarangModule = Java.loadClass("org.violetmoon.quark.content.tools.module.PickarangModule");
 
 const ServerLevel = Java.loadClass('net.minecraft.server.level.ServerLevel')
-// /home：在 MiniWorldApi 等可选依赖加载前先取得原版玩家类，避免可选类缺失中断后续常量。
+// /home：在其它可选依赖加载前先取得原版玩家类，避免可选类缺失中断后续常量。
 const HomePlayerClass = Java.loadClass('net.minecraft.world.entity.player.Player')
 const Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 const TagKey = Java.loadClass('net.minecraft.tags.TagKey')
@@ -88,12 +88,7 @@ const ShovelItem = Java.loadClass('net.minecraft.world.item.ShovelItem')
 const HoeItem = Java.loadClass('net.minecraft.world.item.HoeItem')
 const EnchantmentHelper = Java.loadClass('net.minecraft.world.item.enchantment.EnchantmentHelper')
 const UUID = Java.loadClass('java.util.UUID')
-// 小宇宙物品：个人世界进入与返回 API（由 miniWorld 模组提供）
-const MiniWorldApi = Java.loadClass('com.miniworld.api.MiniWorldApi')
 const ResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey')
-// 鸦羽骨哨：为非玩家实体跨维度传送到 miniWorld 出生点提供 Forge 传送器接口
-const ITeleporter = Java.loadClass('net.minecraftforge.common.util.ITeleporter')
-const PortalInfo = Java.loadClass('net.minecraft.world.level.portal.PortalInfo')
 const Player = Java.loadClass('net.minecraft.world.entity.player.Player')
 const CuriosApi = Java.loadClass('top.theillusivec4.curios.api.CuriosApi')
 // Living Wind：风暴精华主动技能读取/修改服务端风向

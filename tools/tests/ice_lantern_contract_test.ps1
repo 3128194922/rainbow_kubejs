@@ -6,7 +6,6 @@ $tags = Get-Content -Raw (Join-Path $root 'server_scripts/Tag.js')
 $tooltip = Get-Content -Raw (Join-Path $root 'client_scripts/tooltips.js')
 
 if ($skillwheel -match 'Java\.extend\(') { throw 'Skillwheel still uses unsupported Java.extend' }
-if ($skillwheel -notmatch 'new JavaAdapter\(ITeleporter') { throw 'whistle teleporter does not use KubeJS 6 JavaAdapter' }
 
 $skillStart = $skillwheel.IndexOf('// --- 冰灯 ---')
 $handlerStart = $skillwheel.IndexOf("registerSkill('windswept:ice_lantern'", $skillStart)

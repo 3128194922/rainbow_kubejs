@@ -168,7 +168,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:dead_river` | 大师球，击杀储存灵魂，配合莉莉丝之拥可消耗灵魂免死。右键回收被脑控的佣兵生物 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js](server_scripts/curios_skill_system/Skillwheel.js)，tooltip：[client_scripts/tooltips.js#L353-L364](client_scripts/tooltips.js#L353-L364)，灵魂替死：[server_scripts/EntityEvents.js#L110-L134](server_scripts/EntityEvents.js#L110-L134) |
 | `rainbow:fire_magic` | 火遁·豪火灭却（技能腰带槽），持续 40 tick 发射 Scorcher 火焰投射物 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Helldivers.js#L108-L121](server_scripts/curios_skill_system/Helldivers.js#L108-L121) |
 | `rainbow:ccb` | 共生徽章（踩踩背），右键生物骑乘并控制移动 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L434-L471](server_scripts/curios_skill_system/Skillwheel.js#L434-L471)，服务器：[server_scripts/SymbiosisBadge_Server.js](server_scripts/SymbiosisBadge_Server.js)，启动：[startup_scripts/SymbiosisBadge_Startup.js](startup_scripts/SymbiosisBadge_Startup.js)，tooltip：[client_scripts/tooltips.js#L428-L436](client_scripts/tooltips.js#L428-L436) |
-| `rainbow:whistle` | 鸦羽骨哨，主动技能：将使用者和使用前半径 8 格内的其他实体传送到使用者的个人维度，10 秒后各自返回进入前的维度和位置，冷却 20 秒 | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js](server_scripts/curios_skill_system/Skillwheel.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
+| `rainbow:whistle` | 鸦羽骨哨（物品保留，个人维度主动技能已停用：依赖的 `miniWorld` 模组已删除） | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js) |
 | `rainbow:purified_cloth` | 净化绢布，长按右键擦除副手物品的诅咒附魔和修复代价 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L309-L311](client_scripts/tooltips.js#L309-L311) |
 | `rainbow:drowned_heart` | 溺尸之心，技能：召唤幼年溺尸佣兵（铁剑+皮革头盔） | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
 | `rainbow:frozen_heart` | 霜冻之心，技能：召唤幼年 chilled 佣兵 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
@@ -272,7 +272,6 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:golden_finger` | 金手指，让两个生物互相骑乘（大象骑村民触发成就） | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
 | `rainbow:aggro_stick` | 索敌棒，右键点击两个实体，让它们互相索敌攻击 | 注册：[startup_scripts/Registry/Registry_item.js#L210](startup_scripts/Registry/Registry_item.js#L210)，交互：[server_scripts/aggro_link/ItemEvents.js](server_scripts/aggro_link/ItemEvents.js) |
 | ~~`rainbow:cannon_targeter`~~ | 炮击标定器（信标球）（**整项代码已注释停用，资源保留**）；原效果为单炮绑定/电台齐射两种互斥模式，右键投掷炮击目标实体 | 注册：[startup_scripts/Registry/Registry_item.js#L55](startup_scripts/Registry/Registry_item.js#L55)（注释），系统：[server_scripts/cannon_target/main.js](server_scripts/cannon_target/main.js)（注释），tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js)（注释） |
-| `rainbow:mini_world` | 小宇宙，右键进出个人世界（MiniWorldApi），返回点存 persistentData | 注册：[startup_scripts/rainbow/mini_world/main.js](startup_scripts/rainbow/mini_world/main.js)，逻辑：[server_scripts/rainbow/mini_world/main.js](server_scripts/rainbow/mini_world/main.js)，设计文档：[docs/superpowers/specs/2026-09-07-mini-world-item-design.md](docs/superpowers/specs/2026-09-07-mini-world-item-design.md) |
 | `rainbow:quantum_key` | 量子密钥，创建 60 秒后失效，用于解锁曼德尔砖 | 注册：[startup_scripts/quantum_mandel/main.js](startup_scripts/quantum_mandel/main.js) |
 | `rainbow:mandel_brick` | 曼德尔砖，经量子密钥解锁后右键按战利品表发奖 | 注册：[startup_scripts/quantum_mandel/main.js](startup_scripts/quantum_mandel/main.js) |
 
@@ -758,13 +757,6 @@ ParticleJS 文本粒子与伤害飘字基础设施（priority 4000），注册�
 - **召唤：** `global.summonPsychicScroll(player, seconds)` 在面前 2 格生成（主人 UUID 双通道写入）；测试命令 `/psychicscroll [秒]`
 - **机制：** 位置锚定防推移、寿命 300 tick、检测盒内生物速度改为墙面向 ×2（施放者豁免）、抛射物前瞻平面拦截偏转加速，同实体 15 tick 冷却
 - **复用：** 技能轮盘「口寄用之术」（`rainbow:kuchiyosenojutsu`）召唤通灵卷轴并展开心理墙
-
-### 小宇宙物品
-
-`rainbow:mini_world`，右键进入个人世界（MiniWorldApi 按玩家分配维度），在个人世界内右键返回进入前的位置（返回点写入 persistentData，含维度/坐标/视角）。
-
-> 实现：[server_scripts/rainbow/mini_world/main.js](server_scripts/rainbow/mini_world/main.js)
-> 设计文档：[docs/superpowers/specs/2026-09-07-mini-world-item-design.md](docs/superpowers/specs/2026-09-07-mini-world-item-design.md)
 
 ### Dyeing 特效管理
 
@@ -1645,8 +1637,8 @@ Alex's Mobs 虚空蠕虫体节经传送门时（`PortalTicks==5`）自动施加 
 
 | 目录/文件 | 说明 |
 |-----------|------|
-| [tools/tests/](tools/tests/) | 9 个 PowerShell 契约测试，对脚本源码做正则断言（输出 PASS / 抛出失败）：`ancientaegis`（组队逻辑）、`dyeing_const`（Dyeing 类真实加载）、`ice_lantern`（冰灯冻结技能）、`power_sword`（验证整项注释停用，原代码保留供恢复）、`rainbow_duel`（UUID 连击 + 闪避属性）、`stealth_system`（CompoundTag 读取）、`whistle_personal_world`（个人维度传送）、`wooden_sword_inlay`（木剑镶嵌接线与规范）、`apostle_rhino`（Rhino 引擎中的使徒脚本检查；目录另有 2 个 Java 辅助源文件） |
-| [tests/](tests/) | `node --test "tests/*.test.cjs"` 共 46 个事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（悬赏）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`whistle_return`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
+| [tools/tests/](tools/tests/) | PowerShell 契约测试，对脚本源码做正则断言（输出 PASS / 抛出失败）：`ancientaegis`（组队逻辑）、`dyeing_const`（Dyeing 类真实加载）、`ice_lantern`（冰灯冻结技能）、`power_sword`（验证整项注释停用，原代码保留供恢复）、`rainbow_duel`（UUID 连击 + 闪避属性）、`stealth_system`（CompoundTag 读取）、`wooden_sword_inlay`（木剑镶嵌接线与规范）、`apostle_rhino`（Rhino 引擎中的使徒脚本检查；目录另有 2 个 Java 辅助源文件） |
+| [tests/](tests/) | `node --test "tests/*.test.cjs"` 事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（悬赏）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
 | [docs/superpowers/](docs/superpowers/) | 功能设计文档，specs（设计）与 plans（实现）成对维护：炮击标定器（2026-09-04）、小宇宙物品（2026-09-07）、使徒实体（2026-09-27） |
 | [model_sources/](model_sources/) | Blockbench 工程源文件（`apostle/` 使徒实体含改版备份与渲染图），最终导出到 `assets/rainbow/geo` 与 `textures` |
 | [probe/](probe/) | ProbeJS 生成的 TypeScript 类型（`probe/generated/`），配合 [jsconfig.json](jsconfig.json) 与 [.vscode/settings.json](.vscode/settings.json) 提供编辑器补全 |

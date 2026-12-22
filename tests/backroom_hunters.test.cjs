@@ -226,10 +226,10 @@ test('撤离波次生成失败会保持待处理并在下个检查点重试', ()
   assert.equal(h.live().length, 1); assert.equal(h.created, 2);
 });
 
-test('15 分钟后进入狂暴：锁定目标、提高移动速度并缩短袭击寻路间隔', () => {
+test('15 分钟后进入狂暴：只导航到坐标、提高移动速度并缩短袭击寻路间隔', () => {
   const h = harness(); const p = h.player('p'); h.step(); h.step(60000);
   const e = h.live()[0]; h.step(840000);
-  assert.ok(e.targets.includes(p));
+  assert.equal(e.targets.includes(p), false);
   assert.ok(Math.abs(e.moves[e.moves.length - 1].speed - 1.55) < 1e-9);
   assert.ok(p.messages.some(v => v.includes('狂暴状态')));
   const before = e.moves.length; h.step(1000);

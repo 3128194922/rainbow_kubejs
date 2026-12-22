@@ -324,8 +324,7 @@ function backroomHunterTick(level) {
         } else state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.respawnTicks)
       }
       if (entity != null && tick >= Number(state.getLong('NextMove'))) {
-        // 保留突变凋灵骷髅原生攻击 AI，仅按阶段更新导航；平静期仍可能近距离战斗。
-        if (raid) entity.setTarget(info.player)
+        // 只通过坐标导航把追猎者引导到玩家附近；是否发现并锁定玩家交给实体原生 AI。
         let navigationResult = entity.getNavigation().moveTo(info.player, moveSpeed)
         // 返回 true 只表示导航请求被接受，不能据此判断实际移动或攻击命中。
         backroomHunterDebug('寻路更新', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，目标=' + info.player.x + ',' + info.player.y + ',' + info.player.z + '，速度=' + moveSpeed + '，返回=' + navigationResult)

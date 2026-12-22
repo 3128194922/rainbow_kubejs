@@ -59,7 +59,9 @@ function tntThrowTry(event, hand, item) {
 
         let entity = tntThrowCreateEntity(level, x, y, z, player, itemId);
         if (entity == null) return false;
-        entity.setDeltaMovement(
+        // 生产 SRG 下 Entity 只有 setDeltaMovement(Vec3)，三数字重载会报 m_20256_ 找不到；
+        // 使用 KubeJS 提供的 setMotion(x, y, z) 别名保持三轴速度设置。
+        entity.setMotion(
             look.x() * TNT_THROW_SPEED,
             look.y() * TNT_THROW_SPEED + TNT_THROW_LIFT,
             look.z() * TNT_THROW_SPEED

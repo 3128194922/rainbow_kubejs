@@ -161,3 +161,16 @@
    - 原因：KubeJS 的 `startup_scripts` 在同一 Rhino 作用域执行，不同文件的顶层 `const` 共享命名空间；`startup_scripts/damage_indicators/main.js` 已有同名常量。
    - 修复：新功能常量加模块前缀，例如 `WEAPON_IFRAME_MELEE_TYPES`；或放进 `global`/函数局部，避免与既有脚本重名。
    - 验证：`node --check` 与 `tests/weapon_iframe.test.cjs` 7/7 通过；游戏内尚未复测。
+
+# 实体速度 API 避坑记录
+
+1. **生产 SRG 环境不能调用三数字重载的 `setDeltaMovement(x, y, z)`**
+   - 表现：副手打火石、主手 TNT 右键后没有 TNT 实体生成，服务端日志报
+     `InternalError: Can't find method net.minecraft.world.entity.Entity.m_20256_(number,number,number)`。
+   - 原因：1.20.1 生产环境 `Entity#setDeltaMovement` 只映射了 `Vec3` 重载（SRG `m_20256_`），
+     三数字重载在 Rhino 包装中不可见。
+   - 修复：使用 KubeJS 的 `entity.setMotion(dx, dy, dz)`，或 `entity.setDeltaMovement(new Vec3(dx, dy, dz))`；
+     不要依赖三数字的 `setDeltaMovement`。
+   - 验证：`tests/tnt_throw.test.cjs` 11/11 通过；2026-12-22 TestClient 隔离桌面实机
+     （runId `pwtnt-20261222-163135`）中 `minecraft:tnt`、`oreganized:shrapnel_bomb`、
+     `savage_and_ravage:spore_bomb` 均成功点燃并飞出，证据 `Docs/Evidence/20261222-tnt-throw-live/`。

@@ -33,7 +33,7 @@ function harness(options = {}) {
             this.owner = owner;
             this.motion = [0, 0, 0];
         }
-        setDeltaMovement(x, y, z) {
+        setMotion(x, y, z) {
             this.motion = [x, y, z];
         }
     }

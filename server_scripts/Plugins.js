@@ -17,7 +17,7 @@
 // ============ 传送系统常量 ============
 const TPA_EXPIRE_TICKS = 20 * 60;    // /tpa 请求有效期：60 秒
 const TPA_COOLDOWN_TICKS = 20 * 30;  // /tpa 发起冷却：30 秒
-const BACKROOM_DIM_STR = 'backroom:backroom'; // 后室维度字符串（统一判断方式）
+const BACKROOM_DIM_STR = 'backroomroguelike:backroom'; // 后室维度字符串（统一判断方式）
 
 // /tpa 待处理请求表：{ 目标玩家名: { requester: 发起者名, expire: 过期 gameTime } }
 // 同一目标只保留最新一条请求，服务器重启自动清空

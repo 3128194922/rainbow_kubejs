@@ -55,10 +55,15 @@ ServerEvents.genericLootTables(event => {
         })
         //矿物池
         loot.addPool(pool => {
-            //随机抽取1-3个
-            pool.setUniformRolls(1, 3)
+            //随机抽取1-2组；稀有矿物单独降量
+            pool.setUniformRolls(1, 2)
             mineral.forEach(item=>{
-                pool.addItem(item).count(32)
+                let entry = pool.addItem(item)
+                if (item === 'minecraft:ancient_debris' || item === 'minecraft:diamond') {
+                    entry.count(1)
+                } else {
+                    entry.count(8)
+                }
             })
         })
     })
@@ -79,10 +84,15 @@ ServerEvents.genericLootTables(event => {
         })
         //矿物池
         loot.addPool(pool => {
-            //随机抽取1-5个
-            pool.setUniformRolls(1, 5)
+            //随机抽取1-3组；稀有矿物单独降量
+            pool.setUniformRolls(1, 3)
             mineral.forEach(item=>{
-                pool.addItem(item).count(32)
+                let entry = pool.addItem(item)
+                if (item === 'minecraft:ancient_debris' || item === 'minecraft:diamond') {
+                    entry.count(1)
+                } else {
+                    entry.count(8)
+                }
             })
         })
     })
@@ -98,14 +108,14 @@ ServerEvents.genericLootTables(event => {
         })
         // 附魔池
         loot.addPool(pool => {
-            pool.setUniformRolls(1, 5)
+            pool.setUniformRolls(1, 3)
             pool.addItem(Item.of('minecraft:book'))
             .enchantRandomly(global.allEnchantments)
         })
         //模板池
         loot.addPool(pool => {
-            //随机抽取1-2个
-            pool.setUniformRolls(1, 2)
+            //随机抽取1个
+            pool.setUniformRolls(1, 1)
             template.forEach(item=>{
                 pool.addItem(item)
             })
@@ -115,8 +125,8 @@ ServerEvents.genericLootTables(event => {
     event.addGeneric('backroom:rooms/password_room', loot => {
         //饰品武器
         loot.addPool(pool => {
-            //随机抽取1个
-            pool.setUniformRolls(1, 1)
+            //随机抽取0-1个，避免密码房必出神器
+            pool.setUniformRolls(0, 1)
             curios.forEach(item=>{
                 pool.addItem(item)
             })
@@ -131,14 +141,14 @@ ServerEvents.genericLootTables(event => {
         })
         // 附魔池
         loot.addPool(pool => {
-            pool.setUniformRolls(1, 5)
+            pool.setUniformRolls(1, 3)
             pool.addItem(Item.of('minecraft:book'))
             .enchantRandomly(global.allEnchantments)
         })
         //模板池
         loot.addPool(pool => {
-            //随机抽取1-2个
-            pool.setUniformRolls(1, 2)
+            //随机抽取1个
+            pool.setUniformRolls(1, 1)
             template.forEach(item=>{
                 pool.addItem(item)
             })

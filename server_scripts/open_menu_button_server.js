@@ -26,6 +26,9 @@ NetworkEvents.dataReceived("server", (event) => {
     const { data, player, level } = event;
 
     if (data.open_menu == "enderchest") {
+        // 后室无本局记录时禁止打开末影箱；有活动本局时仍允许作为风险规避手段。
+        if (String(level.dimension) == 'backroomroguelike:backroom' &&
+            (BackroomRunManager == null || !BackroomRunManager.hasActiveRun(player))) return;
         openEnderChestMenu(player);
     }
 

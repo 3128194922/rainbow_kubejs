@@ -1,5 +1,5 @@
 // priority: 0
-// BackroomRoguelike 1.0.0 / KubeJS 6：本局追猎者入口；不恢复旧维度或接管模组结算。
+// BackroomRoguelike 1.0.5 / KubeJS 6：本局追猎者入口；不恢复旧维度或接管模组结算。
 const BACKROOM_HUNTERS = {
   debug: false, // 调试日志开关：true 输出运行过程，false 关闭；异常日志始终保留。
   dimension: 'backroomroguelike:backroom',
@@ -7,13 +7,15 @@ const BACKROOM_HUNTERS = {
   clock: 'run', // run：按本局真实时间；dimension：沿用旧版维度 tick 时钟。
   spawnTicks: 6000,
   raidTicks: 3600,
+  firstSpawnTicks: 1200,
+  respawnTicks: 2400,
   raidMoveTicks: 20,
   peaceMoveTicks: 600,
   moveSpeed: 1.2,
   minDistance: 32,
   maxDistance: 40,
   spawnAttempts: 192,
-  runMillis: 1200000,
+  runMillis: BackroomRunData == null ? 1200000 : Number(BackroomRunData.runMillis()),
   stateKey: 'rainbow_backroom_hunters',
   ownerKey: 'rainbow_backroom_hunter_owner',
   runKey: 'rainbow_backroom_hunter_run',
@@ -58,11 +60,17 @@ function backroomHunterRun(level, player, now) {
     return null
   }
   let enteredAt = Number(run.enteredAt())
-  if (!Number.isFinite(enteredAt) || enteredAt <= 0 || now - enteredAt >= BACKROOM_HUNTERS.runMillis) {
-    backroomHunterDebug('跳过玩家', '玩家=' + String(player.uuid) + '，本局计时异常或已超时，enteredAt=' + enteredAt + '，now=' + now)
+  let deadlineAt = enteredAt + BACKROOM_HUNTERS.runMillis
+  try {
+    deadlineAt = Number(run.deadlineAt())
+  } catch (deadlineError) {
+    backroomHunterLog('读取截止时间', deadlineError)
+  }
+  if (!Number.isFinite(enteredAt) || enteredAt <= 0 || !Number.isFinite(deadlineAt) || now >= deadlineAt) {
+    backroomHunterDebug('跳过玩家', '玩家=' + String(player.uuid) + '，本局计时异常或已超时，enteredAt=' + enteredAt + '，deadlineAt=' + deadlineAt + '，now=' + now)
     return null
   }
-  return { id: String(run.enteredAt()), elapsedTicks: Math.max(0, Math.floor((now - enteredAt) / 50)) }
+  return { id: String(run.enteredAt()), elapsedTicks: Math.max(0, Math.floor((now - enteredAt) / 50)), deadlineAt: deadlineAt }
 }
 
 function backroomHunterRelease(root, entity) {
@@ -192,6 +200,8 @@ function backroomHunterTick(level) {
       if (state.getString('Run') != run.id) {
         state = new CompoundTag()
         state.putString('Run', run.id)
+        state.putLong('NextSpawn', BACKROOM_HUNTERS.firstSpawnTicks)
+        state.putBoolean('ExtractionWave', false)
         root.put(owner, state)
         backroomHunterDebug('建立本局状态', '玩家=' + owner + '，本局=' + run.id)
       }
@@ -204,7 +214,25 @@ function backroomHunterTick(level) {
       let owner = entity.persistentData.getString(BACKROOM_HUNTERS.ownerKey)
       if (owner == '') continue
       let info = owners[owner]
-      if (info == null || entity.persistentData.getString(BACKROOM_HUNTERS.runKey) != info.run.id) {
+      if (info == null) {
+        let ownerUuid = null
+        try {
+          ownerUuid = UUID.fromString(owner)
+        } catch (ownerError) {
+          ownerUuid = null
+        }
+        let offlineRun = ownerUuid == null ? null : BackroomRunData.get(level).get(ownerUuid)
+        let offlineDeadline = offlineRun == null ? 0 : Number(offlineRun.deadlineAt())
+        if (offlineRun != null && String(offlineRun.state()) == 'ACTIVE' && now < offlineDeadline) {
+          backroomHunterDebug('保留离线实体', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，等待重连')
+          continue
+        }
+        backroomHunterDebug('清理实体', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，所有者无有效本局')
+        backroomHunterRelease(root, entity)
+        entity.discard()
+        continue
+      }
+      if (entity.persistentData.getString(BACKROOM_HUNTERS.runKey) != info.run.id) {
         backroomHunterDebug('清理实体', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，所有者无有效在线本局或实体属于旧本局')
         backroomHunterRelease(root, entity)
         entity.discard()
@@ -232,7 +260,7 @@ function backroomHunterTick(level) {
     if (owners[String(key)] != null) continue
     let run = BackroomRunData.get(level).get(UUID.fromString(String(key)))
     if (run == null || String(run.enteredAt()) != root.getCompound(key).getString('Run') ||
-        now - Number(run.enteredAt()) >= BACKROOM_HUNTERS.runMillis) expired.push(String(key))
+        now >= Number(run.deadlineAt())) expired.push(String(key))
   }
   for (let key of expired) {
     root.remove(key)
@@ -243,10 +271,13 @@ function backroomHunterTick(level) {
       let info = owners[owner]
       let state = info.state
       let elapsed = BACKROOM_HUNTERS.clock == 'dimension' ? tick : info.run.elapsedTicks
-      let cycle = Math.floor(elapsed / BACKROOM_HUNTERS.spawnTicks)
       let raid = elapsed % BACKROOM_HUNTERS.spawnTicks < BACKROOM_HUNTERS.raidTicks
+      let extracting = BackroomRunManager != null && BackroomRunManager.isExtracting(info.player)
+      if (extracting) raid = true
       let entity = loaded[state.getString('Entity')]
-      backroomHunterDebug('玩家计时', '玩家=' + owner + '，本局=' + info.run.id + '，已过tick=' + elapsed + '，当前周期=' + cycle + '，已处理周期=' + state.getInt('SpawnCycle') + '，阶段=' + (raid ? '袭击' : '平静') + '，实体名额=' + state.getString('Entity') + '，已加载=' + (entity != null))
+      if (!state.contains('NextSpawn')) state.putLong('NextSpawn', BACKROOM_HUNTERS.firstSpawnTicks)
+      let nextSpawn = Number(state.getLong('NextSpawn'))
+      backroomHunterDebug('玩家计时', '玩家=' + owner + '，本局=' + info.run.id + '，已过tick=' + elapsed + '，下次生成=' + nextSpawn + '，阶段=' + (raid ? '袭击' : '平静') + '，实体名额=' + state.getString('Entity') + '，已加载=' + (entity != null))
       let phaseChanged = !state.contains('Raid') || state.getBoolean('Raid') != raid
       if (phaseChanged) {
         backroomHunterDebug('阶段切换', '玩家=' + owner + '，阶段=' + (raid ? '袭击' : '平静'))
@@ -255,14 +286,18 @@ function backroomHunterTick(level) {
         if (!raid && entity != null) { entity.setTarget(null); entity.getNavigation().stop() }
         state.putLong('NextMove', tick)
       }
-      if (cycle > state.getInt('SpawnCycle')) {
-        backroomHunterDebug('生成周期检查', '玩家=' + owner + '，周期=' + cycle + '，实体名额=' + state.getString('Entity'))
-        state.putInt('SpawnCycle', cycle)
+      if (extracting && !state.getBoolean('ExtractionWave')) {
+        state.putBoolean('ExtractionWave', true)
         if (state.getString('Entity') == '') {
           entity = backroomHunterSpawn(level, info.player, info.run, state)
           if (entity != null) state.putLong('NextMove', tick)
-        } else {
-          backroomHunterDebug('跳过生成', '玩家=' + owner + '，已有实体名额（未加载仍占用），实体=' + state.getString('Entity'))
+        }
+      }
+      if (elapsed >= nextSpawn) {
+        state.putLong('NextSpawn', elapsed + BACKROOM_HUNTERS.respawnTicks)
+        if (state.getString('Entity') == '') {
+          entity = backroomHunterSpawn(level, info.player, info.run, state)
+          if (entity != null) state.putLong('NextMove', tick)
         }
       }
       if (entity != null && tick >= Number(state.getLong('NextMove'))) {
@@ -325,15 +360,8 @@ PlayerEvents.loggedOut(event => {
     let level = player.getLevel()
     if (String(level.dimension) != BACKROOM_HUNTERS.dimension) return
     let owner = String(player.uuid)
-    backroomHunterDebug('离线清理', '玩家=' + owner + '，清理实体并保留本局生成周期')
-    for (let entity of level.entities) {
-      if (entity.persistentData.getString(BACKROOM_HUNTERS.ownerKey) == owner) {
-        backroomHunterDebug('离线移除实体', '玩家=' + owner + '，实体=' + String(entity.uuid))
-        entity.discard()
-      }
-    }
-    // 清理实体和占位，保留当前本局的周期，避免重连提前触发新的生成检查。
-    backroomHunterState(level).getCompound(owner).remove('Entity')
+    // 断线不销毁追猎者；本局仍有效时保留实体，重连后继续追击。
+    backroomHunterDebug('离线保留', '玩家=' + owner + '，保留追猎者等待重连')
   } catch (error) { backroomHunterLog('离线清理', error) }
 })
 

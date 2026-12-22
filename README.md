@@ -1152,6 +1152,7 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 |------|------|----------|
 | `/tpa <玩家名>` | 发起传送请求，`/tpaccept` / `/tpdeny` 响应（60 秒有效、30 秒冷却，后室维度内禁用） | [server_scripts/Plugins.js](server_scripts/Plugins.js) |
 | `/back` | 返回死亡地点（无冷却、一次性使用，死亡记录存 `PlayerPersisted.back_record`，后室维度内禁用） | [server_scripts/Plugins.js](server_scripts/Plugins.js) |
+| `/home` | 返回个人重生点（床/重生锚），未设置或失效时回主世界世界出生点；后室维度内禁用 | [server_scripts/home/main.js](server_scripts/home/main.js) |
 | `/playanim <animationId> [fadeTicks] [ease]` | 为自己播放玩家动画（需 OP2） | [server_scripts/player_animator/commands.js](server_scripts/player_animator/commands.js) |
 | `/stopanim [fadeTicks] [ease]` | 停止自己的玩家动画（需 OP2） | [server_scripts/player_animator/commands.js](server_scripts/player_animator/commands.js) |
 | `/playanimwave` | 快捷播放挥手动画（需 OP2） | [server_scripts/player_animator/commands.js](server_scripts/player_animator/commands.js) |

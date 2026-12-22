@@ -35,6 +35,8 @@ const ServerPlayer = Java.loadClass("net.minecraft.server.level.ServerPlayer");
 const PickarangModule = Java.loadClass("org.violetmoon.quark.content.tools.module.PickarangModule");
 
 const ServerLevel = Java.loadClass('net.minecraft.server.level.ServerLevel')
+// /home：在 MiniWorldApi 等可选依赖加载前先取得原版玩家类，避免可选类缺失中断后续常量。
+const HomePlayerClass = Java.loadClass('net.minecraft.world.entity.player.Player')
 const Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes')
 const TagKey = Java.loadClass('net.minecraft.tags.TagKey')
 const Registry = Java.loadClass('net.minecraft.core.Registry')

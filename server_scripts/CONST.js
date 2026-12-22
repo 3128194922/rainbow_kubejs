@@ -139,7 +139,8 @@ const CombatRollEnchantments = Java.tryLoadClass('net.combatroll.api.Enchantment
 const FieldGuideProgressManager = Java.tryLoadClass('com.evandev.fieldguide.server.progress.FieldGuideProgressManager')
 const FieldGuidePlayerProgress = Java.tryLoadClass('com.evandev.fieldguide.server.progress.PlayerFieldGuideProgress')
 const FieldGuideServerManager = Java.tryLoadClass('com.evandev.fieldguide.server.ServerFieldGuideManager')
-// 后室本局接口：末影箱权限等脚本读取正式模组的活动本局状态。
+// 后室追猎者：读取正式模组的本局记录；缺少模组时不阻断其他服务端脚本。
+const BackroomRunData = Java.tryLoadClass('com.servermod.backroomroguelike.session.BackroomRunData')
 const BackroomRunManager = Java.tryLoadClass('com.servermod.backroomroguelike.session.BackroomRunManager')
 // 后室追猎者：走 Forge 出生初始化事件，保留突变生物的原生装备和第三方生成钩子。
 const ForgeEventFactory = Java.loadClass('net.minecraftforge.event.ForgeEventFactory')

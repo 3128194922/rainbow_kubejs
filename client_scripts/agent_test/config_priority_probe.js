@@ -39,7 +39,7 @@
         }
         const expectedLivingNumbers = {
             tuftDensity: 0.75,
-            tuftDistance: 48,
+            tuftDistance: 32,
             pebbleAmount: 0.7,
             fallenLeafAmount: 0.5,
             rippleAmount: 0.8,

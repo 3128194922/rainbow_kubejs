@@ -169,6 +169,7 @@
             PlaywrightTest.record('script-started', 'PASS', 'playwright-agent smoke driver')
             let runId = String(PlaywrightTest.runId())
             if (runId.indexOf('pwsp-family-') === 0) return
+            if (runId.indexOf('pwsp-vperf-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)
             } else {

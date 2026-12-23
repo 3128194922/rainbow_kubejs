@@ -1,7 +1,8 @@
 
 #Particular Mod Configuration
-#视觉重叠优先级：Particular、Visuality 保留；Living Horizons 的对应项关闭。
-#雨滴波纹由 Visuality 的 waterCircle 承担，因此 Particular 的 rainRipples 仍关闭。
+#视觉重叠优先级：Particular 保留水花、瀑布/雾、洞穴尘、气泡、呼吸、脚步尘、花粉、孢子、余烬、风滚草和彩虹。
+#Living Wind 统一负责飘落树叶，因此 Particular 的 fallingLeaves 关闭。
+#Visuality 的 waterCircle 负责雨滴波纹，因此 Particular 的 rainRipples 保持关闭。
 [general]
 
 	#Enable/Disable Effects
@@ -15,7 +16,7 @@
 		#Enable firefly particles
 		fireflies = true
 		#Enable falling leaves particles
-		fallingLeaves = true
+		fallingLeaves = false
 		#Enable cave dust particles
 		caveDust = true
 		#Enable chest bubbles

@@ -52,6 +52,7 @@ $expectedProperties = @{
     'fx.wetSurfaces' = 'true'
     'fx.starSky' = 'true'
     'fx.windSway' = 'true'
+    'fx.grassBlades' = 'false'
     'fx.ripples' = 'false'
     'fx.rainRings' = 'false'
     'fx.rainSplashes' = 'false'
@@ -86,7 +87,7 @@ foreach ($key in $expectedProperties.Keys) {
 $living = Get-Content -Raw -LiteralPath (Join-Path $root 'config-manager/livinghorizons.json') | ConvertFrom-Json
 $expectedLivingTrue = @(
     'enabled', 'waterRipples', 'shoreWaves', 'surfSpray', 'oceanSwells', 'boatWakes',
-    'treeTwigs', 'footprints', 'crystalGlints', 'floatingLeaves', 'wetDrips',
+    'footprints', 'crystalGlints', 'floatingLeaves', 'wetDrips',
     'swampBubbles', 'elytraTrails', 'butterflies', 'birds', 'waterLife', 'livingWorld'
 )
 $expectedLivingFalse = @(
@@ -99,7 +100,7 @@ $expectedLivingFalse = @(
     'cloudTint', 'rainRipples', 'grassTufts', 'miniFlowers', 'pebbles', 'groundTwigs',
     'mushrooms', 'shells', 'fallenLeaves', 'windGusts', 'smokeWind', 'waterfalls',
     'leafSnow', 'fireEmbers', 'lavaSteam', 'fallingLeaves', 'windStreaks', 'fireflies',
-    'airParticles', 'desertLife', 'coldLife', 'plantSway', 'leavesSway'
+    'airParticles', 'desertLife', 'coldLife', 'treeTwigs', 'plantSway', 'leavesSway'
 )
 foreach ($key in $expectedLivingTrue) {
     Assert-Value ([bool]$living.$key) $true "Living Horizons $key"

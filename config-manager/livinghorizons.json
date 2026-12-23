@@ -70,7 +70,7 @@
   "fallenLeafAmount": 0.5,
   "windGusts": false,
   "groundVariation": 0.5,
-  "treeTwigs": true,
+  "treeTwigs": false,
   "smokeWind": false,
   "footprints": true,
   "waterfalls": false,

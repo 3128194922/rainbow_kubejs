@@ -30,6 +30,7 @@ test('驱动只通过真实菜单进入本地测试服务器并保留证据', ()
     assert.match(source, /world=' \+ worldName/);
     assert.match(source, /runId\.indexOf\('pwsp-'\) === 0/);
     assert.match(source, /runId\.indexOf\('pwsp-shadowperf-'\) === 0/);
+    assert.match(source, /runId\.indexOf\('pwsp-swayperf-'\) === 0/);
     assert.match(source, /runId\.indexOf\('pwsp-optperf-'\) === 0/);
     assert.doesNotMatch(source, /\?\./);
 });
@@ -57,6 +58,18 @@ test('正常世界阴影对比探针只在 shadowperf runId 下触发', () => {
     assert.match(probeSource, /sampleWeather\('rain'/);
     assert.match(probeSource, /sampleWeather\('snow-clear'/);
     assert.match(probeSource, /sampleWeather\('snow'/);
+    assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
+    assert.doesNotMatch(probeSource, /\?\./);
+});
+
+test('花草摇曳对比探针只在 swayperf runId 下触发', () => {
+    const probe = path.join(__dirname, '..', 'client_scripts', 'agent_test', 'sway_perf_probe.js');
+    const probeSource = fs.readFileSync(probe, 'utf8');
+    assert.match(probeSource, /probeRunId\.indexOf\('pwsp-swayperf-'\) !== 0/);
+    assert.match(probeSource, /plantSway/);
+    assert.match(probeSource, /leavesSway/);
+    assert.match(probeSource, /swayperf-summary/);
+    assert.match(probeSource, /minecraft:grass replace minecraft:air/);
     assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /\?\./);
 });

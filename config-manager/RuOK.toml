@@ -1,4 +1,6 @@
-MaxEntityEntities = 128
+# RuOK keeps HUD/telemetry only. Culling is owned by Brute Force Culling;
+# its own entity/block-entity/particle culling is disabled to avoid double work.
+MaxEntityEntities = 8
 qualityModes = "NORMAL"
 RenderWeather = "NORMAL"
 FastItemRender = false
@@ -31,27 +33,27 @@ SoundDevicesMonitor = false
 SetParticleMaxAge = false
 ParticleMaxAge = 1
 MinDistance = 5
-EntityDistance = 100
+EntityDistance = 4
 # 关闭 RuOK 异步粒子 tick，避免与 Particle Rain 的全局雨粒子计数并发竞争
 ParticlePerformance = false
 ParticleCountLimit = 16384
 BlockBreakParticle = true
 AsyncCompute = false
-SoftCull = true
-DynamicEntityBudget = true
+SoftCull = false
+DynamicEntityBudget = false
 BlackBlockEntities = []
 WhiteBlockEntities = []
-MaxBlockEntityCount = 64
-BlockEntityDistance = 256
-onCull = true
+MaxBlockEntityCount = 16
+BlockEntityDistance = 4
+onCull = false
 # 关闭视角锥裁剪，避免关闭异步 tick 后高空雨粒子被裁掉
 VisibleCulling = false
-EntityRenderPerformance = true
+EntityRenderPerformance = false
 CullMode = "COMPATIBILITY"
 ParticleFastCollision = false
-CullBlockEntity = true
-CullEntity = true
-CullParticle = true
+CullBlockEntity = false
+CullEntity = false
+CullParticle = false
 
 [[HudTextConfig]]
 key = "ruok.options.hud.fps.info"

@@ -29,5 +29,19 @@ test('驱动只通过真实菜单进入本地测试服务器并保留证据', ()
     assert.match(source, /translation=menu\.singleplayer/);
     assert.match(source, /world=' \+ worldName/);
     assert.match(source, /runId\.indexOf\('pwsp-'\) === 0/);
+    assert.match(source, /runId\.indexOf\('pwsp-optperf-'\) === 0/);
     assert.doesNotMatch(source, /\?\./);
+});
+
+test('优化性能探针只在 optperf runId 下触发且不直接加载 Java 类', () => {
+    const probe = path.join(__dirname, '..', 'client_scripts', 'agent_test', 'optimization_perf_probe.js');
+    const probeSource = fs.readFileSync(probe, 'utf8');
+    assert.match(probeSource, /probeRunId\.indexOf\('pwsp-optperf-'\) !== 0/);
+    assert.match(probeSource, /Minecraft\.getInstance\(\)\.getFps\(\)/);
+    assert.match(probeSource, /optimizer-config-runtime/);
+    assert.match(probeSource, /optperf-nametag/);
+    assert.match(probeSource, /optperf-summary/);
+    assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
+    assert.doesNotMatch(probeSource, /Java\.loadClass/);
+    assert.doesNotMatch(probeSource, /\?\./);
 });

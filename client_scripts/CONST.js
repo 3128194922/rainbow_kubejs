@@ -29,3 +29,11 @@ const StealthOverlay = Java.tryLoadClass('com.stealthapi.client.StealthOverlay')
 
 // 自动装弹盒：读取 Iron's Artifice 原生弹药盒 NBT，用于动态 tooltip。
 const BulletContainerContents = Java.tryLoadClass('io.redspace.irons_artifice.item.BulletContainerContents')
+
+// 性能配置探针：读取运行期内存值，核验 managed config 已被模组实际吃入
+const OptimizationRuOKConfig = Java.tryLoadClass('team.teampotato.ruok.config.RuOK')
+const OptimizationFleroviumConfig = Java.tryLoadClass('com.moepus.flerovium.ConfigParser')
+const OptimizationGnetumMod = Java.tryLoadClass('me.decce.gnetum.Gnetum')
+const OptimizationFastChunkGenChunkAccess = Java.tryLoadClass('com.misanthropy.fastchunkgen.opts.chunk_access.ModuleEntryPoint')
+const OptimizationFastChunkGenWorldGen = Java.tryLoadClass('com.misanthropy.fastchunkgen.threading.worldgen.ModuleEntryPoint')
+const JavaInteger = Java.loadClass('java.lang.Integer')

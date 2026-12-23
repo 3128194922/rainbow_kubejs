@@ -1,0 +1,32 @@
+# Solix configuration. Read once at game start; restart to apply changes.
+
+# Run server light updates on several worker threads (ScalableLux's scheduler, 5x5-chunk locks).
+# The client always lights synchronously. false = serial Starlight behaviour on the light thread.
+parallel = true
+
+# Number of light worker threads. 0 = automatic: max(1, CPU threads / 4).
+# 1 behaves like serial Starlight (use it if you see wrong sky light in sealed rooms, ScalableLux issue #36).
+parallelism = 0
+
+# Minimum milliseconds between light scheduling passes when no new light work was queued.
+# Keeps C2ME's light thread from busy-spinning while workers are busy. 0 disables the throttle.
+throttle_ms = 10
+
+# Light propagation algorithm (server and client).
+# targeted = brightest-first queues, and placing a block only darkens the blocks that really lost their light
+#            instead of darkening and re-lighting the whole area behind it.
+# ordered  = brightest-first queues only: every block is lit once, at its final level.
+# classic  = Starlight's original FIFO propagation (use it if you suspect a lighting bug).
+propagation = targeted
+
+# Give other mods' position-aware light code (block light emission / opacity callbacks) a light-only view of the
+# world instead of the real server level. Fixes world-load hangs with mods that look up block entities or
+# neighbouring blocks from those callbacks (Ender IO, Age of Fate #149). A block class that cannot work with the
+# view falls back to the real level on its own. false = always hand over the real level (Solix 0.3.5 behaviour).
+safe_light_view = true
+
+# Re-check the light of blocks whose glow depends on their block entity (e.g. Create copycats made of a
+# glowing block) once a newly lit chunk has finished loading. When a chunk is first lit its block entities
+# do not exist yet, so such blocks would stay dark until they are changed. Server only; costs a few light
+# checks per newly lit chunk. false = vanilla/Solix 0.3.12 behaviour.
+recheck_block_entity_emitters = true

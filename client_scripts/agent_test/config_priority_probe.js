@@ -32,7 +32,7 @@
         bloomEnabled: true,
         gradeEnabled: true,
         grassBlades: true,
-        windSway: false,
+        windSway: true,
         stormRain: false,
         stormClouds: false,
         stormBolts: false,
@@ -153,8 +153,8 @@
         wetDrips: true,
         swampBubbles: true,
         elytraTrails: true,
-        plantSway: true,
-        leavesSway: true,
+        plantSway: false,
+        leavesSway: false,
         butterflies: true,
         fireflies: false,
         birds: true,
@@ -162,7 +162,7 @@
         airParticles: false,
         desertLife: false,
         coldLife: false,
-        livingWorld: false
+        livingWorld: true
     }
 
     const expectedLivingNumbers = {

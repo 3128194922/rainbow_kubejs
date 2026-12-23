@@ -51,7 +51,7 @@ $expectedProperties = @{
     'fx.waterSparkles' = 'true'
     'fx.wetSurfaces' = 'true'
     'fx.starSky' = 'true'
-    'fx.windSway' = 'false'
+    'fx.windSway' = 'true'
     'fx.ripples' = 'false'
     'fx.rainRings' = 'false'
     'fx.rainSplashes' = 'false'
@@ -87,7 +87,7 @@ $living = Get-Content -Raw -LiteralPath (Join-Path $root 'config-manager/livingh
 $expectedLivingTrue = @(
     'enabled', 'waterRipples', 'shoreWaves', 'surfSpray', 'oceanSwells', 'boatWakes',
     'treeTwigs', 'footprints', 'crystalGlints', 'floatingLeaves', 'wetDrips',
-    'swampBubbles', 'elytraTrails', 'plantSway', 'leavesSway', 'butterflies', 'birds', 'waterLife'
+    'swampBubbles', 'elytraTrails', 'butterflies', 'birds', 'waterLife', 'livingWorld'
 )
 $expectedLivingFalse = @(
     'depthFog', 'softFogEdge', 'caveFog', 'colorGrading', 'skyGradient', 'cloudShading',
@@ -99,7 +99,7 @@ $expectedLivingFalse = @(
     'cloudTint', 'rainRipples', 'grassTufts', 'miniFlowers', 'pebbles', 'groundTwigs',
     'mushrooms', 'shells', 'fallenLeaves', 'windGusts', 'smokeWind', 'waterfalls',
     'leafSnow', 'fireEmbers', 'lavaSteam', 'fallingLeaves', 'windStreaks', 'fireflies',
-    'airParticles', 'desertLife', 'coldLife', 'livingWorld'
+    'airParticles', 'desertLife', 'coldLife', 'plantSway', 'leavesSway'
 )
 foreach ($key in $expectedLivingTrue) {
     Assert-Value ([bool]$living.$key) $true "Living Horizons $key"

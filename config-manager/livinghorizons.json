@@ -84,8 +84,8 @@
   "wetDrips": true,
   "swampBubbles": true,
   "elytraTrails": true,
-  "plantSway": true,
-  "leavesSway": true,
+  "plantSway": false,
+  "leavesSway": false,
   "swayBlocks": "",
   "butterflies": true,
   "fireflies": false,
@@ -97,6 +97,6 @@
   "lifeAmount": 0.85,
   "excludedBiomes": "",
   "excludedDimensions": "",
-  "livingWorld": false,
+  "livingWorld": true,
   "livingWorldOffered": true
 }

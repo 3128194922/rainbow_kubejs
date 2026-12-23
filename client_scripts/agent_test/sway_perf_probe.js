@@ -14,6 +14,13 @@
     }
 
     const LivingConfigClass = Java.loadClass('dev.thekryzzz.livinghorizons.config.LivingHorizonsConfig')
+    const FxConfigClass = Java.loadClass('com.misanthropy.linggango.let_there_be_atmosphere.client.fx.FxConfig')
+    const LivingClientClass = Java.loadClass('dev.thekryzzz.livinghorizons.client.LivingHorizonsClient')
+    const SodiumShaderPatchClass = Java.loadClass('dev.thekryzzz.livinghorizons.client.sway.SodiumShaderPatch')
+    const SwayMarkerClass = Java.loadClass('dev.thekryzzz.livinghorizons.client.sway.SwayMarker')
+    const ForgeRegistriesClass = Java.loadClass('net.minecraftforge.registries.ForgeRegistries')
+    const ResourceLocationClass = Java.loadClass('net.minecraft.resources.ResourceLocation')
+    const WindSwayClass = Java.loadClass('com.misanthropy.linggango.let_there_be_atmosphere.client.fx.WindSway')
     const IntegerClass = Java.loadClass('java.lang.Integer')
 
     let page = null
@@ -42,6 +49,7 @@
             enabled: Boolean(livingClass.getField('enabled').getBoolean(living)),
             plantSway: Boolean(livingClass.getField('plantSway').getBoolean(living)),
             leavesSway: Boolean(livingClass.getField('leavesSway').getBoolean(living)),
+            ltbaWindSway: Boolean(FxConfigClass.windSway),
             windGusts: Boolean(livingClass.getField('windGusts').getBoolean(living)),
             grassTufts: Boolean(livingClass.getField('grassTufts').getBoolean(living)),
             miniFlowers: Boolean(livingClass.getField('miniFlowers').getBoolean(living))
@@ -65,6 +73,29 @@
             isRaining: Boolean(level.isRaining()),
             fps: Number(mc.getFps()),
             fpsLimit: Number(mc.options.framerateLimit().get())
+        }
+    }
+
+    function readSwayDiagnostics() {
+        return {
+            livingWorldPackEnabled: Boolean(LivingClientClass.isLivingWorldEnabled()),
+            sodiumShaderPatchSeen: Boolean(SodiumShaderPatchClass.seen),
+            sodiumShaderPatchActive: Boolean(SodiumShaderPatchClass.active),
+            swayMarkerShaderPackActive: Boolean(SwayMarkerClass.shaderPackActive),
+            grassKind: markerKind('minecraft:grass'),
+            poppyKind: markerKind('minecraft:poppy'),
+            oakLeavesKind: markerKind('minecraft:oak_leaves'),
+            plantMarkerAlphaHalf: Number(SwayMarkerClass.alpha(0, 0.5)),
+            ltbaWindSwayTagged: Number(WindSwayClass.tagged)
+        }
+    }
+
+    function markerKind(blockId) {
+        try {
+            var selectedBlock = ForgeRegistriesClass.BLOCKS.getValue(new ResourceLocationClass(blockId))
+            return selectedBlock === null ? 'missing' : Number(SwayMarkerClass.kind(selectedBlock.defaultBlockState()))
+        } catch (error) {
+            return 'error:' + String(error)
         }
     }
 
@@ -199,6 +230,15 @@
     function runScenario() {
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
             record('entered-normal-world', String(PlaywrightTest.worldName()))
+            record('sway-diag-before', JSON.stringify(readSwayDiagnostics()))
+            if (!LivingClientClass.isLivingWorldEnabled()) {
+                LivingClientClass.setLivingWorldEnabled(true)
+                Minecraft.getInstance().reloadResourcePacks()
+                return page.waitForTimeout(9000)
+            }
+            return page.waitForTimeout(50)
+        }).then(function () {
+            record('sway-diag-after', JSON.stringify(readSwayDiagnostics()))
             const commands = [
                 'gamerule sendCommandFeedback false',
                 'gamerule doDaylightCycle false',
@@ -228,6 +268,16 @@
             return page.waitForTimeout(7000)
         }).then(function () {
             record('runtime-config', JSON.stringify(readConfig()))
+            return page.screenshot().capture(screenshotPath('sway-motion-a'))
+        }).then(function () {
+            return page.waitForTimeout(700)
+        }).then(function () {
+            return page.screenshot().capture(screenshotPath('sway-motion-b'))
+        }).then(function () {
+            return page.waitForTimeout(700)
+        }).then(function () {
+            return page.screenshot().capture(screenshotPath('sway-motion-c'))
+        }).then(function () {
             return page.screenshot().capture(screenshotPath('sway-rig'))
         }).then(function () {
             return sampleOnce('first')

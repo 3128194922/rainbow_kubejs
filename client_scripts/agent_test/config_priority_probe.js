@@ -65,7 +65,7 @@
     const expectedFxNumbers = {
         groundLitterAmount: 0.0,
         fallingLeavesAmount: 0.0,
-        shadowResolution: 0.0,
+        shadowResolution: 2.0,
         grassBladesDensity: 1.0
     }
 

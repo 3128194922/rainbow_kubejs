@@ -29,6 +29,7 @@ test('驱动只通过真实菜单进入本地测试服务器并保留证据', ()
     assert.match(source, /translation=menu\.singleplayer/);
     assert.match(source, /world=' \+ worldName/);
     assert.match(source, /runId\.indexOf\('pwsp-'\) === 0/);
+    assert.match(source, /runId\.indexOf\('pwsp-shadowperf-'\) === 0/);
     assert.match(source, /runId\.indexOf\('pwsp-optperf-'\) === 0/);
     assert.doesNotMatch(source, /\?\./);
 });
@@ -43,5 +44,19 @@ test('优化性能探针只在 optperf runId 下触发且不直接加载 Java �
     assert.match(probeSource, /optperf-summary/);
     assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /Java\.loadClass/);
+    assert.doesNotMatch(probeSource, /\?\./);
+});
+
+test('正常世界阴影对比探针只在 shadowperf runId 下触发', () => {
+    const probe = path.join(__dirname, '..', 'client_scripts', 'agent_test', 'shadow_perf_probe.js');
+    const probeSource = fs.readFileSync(probe, 'utf8');
+    assert.match(probeSource, /probeRunId\.indexOf\('pwsp-shadowperf-'\) !== 0/);
+    assert.match(probeSource, /fixedScenes\(\)/);
+    assert.match(probeSource, /shadowperf-summary/);
+    assert.match(probeSource, /sampleWeather\('clear'/);
+    assert.match(probeSource, /sampleWeather\('rain'/);
+    assert.match(probeSource, /sampleWeather\('snow-clear'/);
+    assert.match(probeSource, /sampleWeather\('snow'/);
+    assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /\?\./);
 });

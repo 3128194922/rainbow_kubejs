@@ -113,6 +113,8 @@
             })
         }
         return page.chat().command('clear @s').then(function () {
+            return page.chat().command('give @s backroomroguelike:backroom_entry 1')
+        }).then(function () {
             return runCommands(0)
         })
     }
@@ -123,9 +125,22 @@
         }).then(function () {
             let player = serverPlayer()
             BackroomRunDataClient.get(player.getLevel()).finish(player.uuid)
-            let started = BackroomRunManagerClient.enter(player)
-            assertProbe(started, 'BackroomRunManager.enter returned false')
-            return waitForDimension('backroomroguelike:backroom', 120)
+            return page.waitForTimeout(300)
+        }).then(function () {
+            let useEntry = function (attempts) {
+                return page.inventory().selectHotbar(0).then(function () {
+                    return page.inventory().use()
+                }).then(function () {
+                    return page.waitForTimeout(2500)
+                }).then(function () {
+                    return page.status().world()
+                }).then(function (world) {
+                    if (String(world.get('dimension')) === 'backroomroguelike:backroom') return world
+                    if (attempts <= 0) return waitForDimension('backroomroguelike:backroom', 40)
+                    return useEntry(attempts - 1)
+                })
+            }
+            return useEntry(3)
         }).then(function () {
             return page.chat().command('gamemode survival @s')
         }).then(function () {

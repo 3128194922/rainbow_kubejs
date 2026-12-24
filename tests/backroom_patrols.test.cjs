@@ -143,6 +143,7 @@ function harness() {
     exists() { return true; }
     spawn(world) {
       const portal = new Portal(this.id, this.position[0], this.position[1], this.position[2], this.h);
+      portal.summonerUuid = this.summonerPlayer ? String(this.summonerPlayer.uuid) : '';
       this.h.entities.push(portal);
       return portal;
     }
@@ -178,7 +179,24 @@ function harness() {
       getExtractionAttemptId: () => h.attempt,
       getExtractionPosition: () => h.extractionPos,
       getExtractionElapsedTicks: () => h.attempt > 0 ? h.elapsedTicks : -1,
-      isExtracting: () => h.attempt > 0
+      isExtracting: () => h.attempt > 0,
+      isInExtractionZone: (station, blockX, blockZ) => {
+        if (station == null) return false;
+        const centerX = Math.floor(station.getX() / 16);
+        const centerZ = Math.floor(station.getZ() / 16);
+        return Math.abs(Math.floor(blockX / 16) - centerX) <= 1 &&
+          Math.abs(Math.floor(blockZ / 16) - centerZ) <= 1;
+      },
+      isInExtractionOuterZone: (station, blockX, blockZ) => {
+        if (station == null) return false;
+        const centerX = Math.floor(station.getX() / 16);
+        const centerZ = Math.floor(station.getZ() / 16);
+        const chunkX = Math.floor(blockX / 16);
+        const chunkZ = Math.floor(blockZ / 16);
+        return Math.abs(chunkX - centerX) <= 1 &&
+          Math.abs(chunkZ - centerZ) <= 1 &&
+          (chunkX !== centerX || chunkZ !== centerZ);
+      }
     },
     MiniBossApi: {
       clear: entity => { entity.powers = []; h.eliteCleared.push(entity); },
@@ -278,9 +296,12 @@ class Portal {
     this.uuid = 'portal-' + h.entities.length + '-' + Math.random();
     this.persistentData = new Tag();
     this.x = x; this.y = y; this.z = z;
+    this.serverLevel = h.level;
+    this.summonerUuid = '';
     this.removed = false;
     this.isAlive = () => !this.removed;
     this.discard = () => { this.removed = true; };
+    this.getSummonerUuid = () => this.summonerUuid;
   }
 }
 
@@ -306,6 +327,34 @@ test('MiniBoss 桥接导出与血月同款 Dyeing 滚动特效入口', () => {
   assert.match(bridge, /global\.applyMiniBossDyeing = function/);
   assert.match(bridge, /\/dyeing uv add scroll mini_boss_creeper_armor/);
   assert.match(patrols, /backroomPatrolApplyDyeing\(entity\)/);
+});
+
+test('撤离挑战门波次刷怪点限制在 3×3 外围 8 区块，绝不回到中心区块', () => {
+  const h = harness();
+  const player = h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 1;
+  h.elapsedTicks = 0;
+  h.step(0, 20);
+  h.step(0, 400);
+  const portal = h.entities.find(entity => entity.gatewayId && !entity.removed);
+  assert.ok(portal, 'portal was not spawned');
+  const centerChunkX = Math.floor(100 / 16);
+  const centerChunkZ = Math.floor(100 / 16);
+  for (let index = 0; index < 40; index++) {
+    const waveEntity = new Mob('minecraft:skeleton', h);
+    waveEntity.x = 100.5;
+    waveEntity.y = -61;
+    waveEntity.z = 100.5;
+    h.callbacks.waveSpawned({ gatewayId: 'unknown', entity: portal, waveEntity });
+    assert.equal(waveEntity.removed, false, 'wave entity was unexpectedly discarded');
+    const chunkX = Math.floor(waveEntity.x / 16);
+    const chunkZ = Math.floor(waveEntity.z / 16);
+    assert.ok(Math.abs(chunkX - centerChunkX) <= 1 && Math.abs(chunkZ - centerChunkZ) <= 1,
+      'portal mob spawned outside 3x3 extraction range: ' + chunkX + ',' + chunkZ);
+    assert.ok(chunkX !== centerChunkX || chunkZ !== centerChunkZ,
+      'portal mob spawned inside center chunk: ' + chunkX + ',' + chunkZ);
+  }
 });
 
 test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤离 20 秒后开始', () => {

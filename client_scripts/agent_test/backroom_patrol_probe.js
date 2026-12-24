@@ -194,6 +194,22 @@
         }
     }
 
+    function assertPortalMobsInOuterChunks(snapshot, station, label) {
+        let centerChunkX = Math.floor(station.getX() / 16)
+        let centerChunkZ = Math.floor(station.getZ() / 16)
+        assertProbe(snapshot.portalMobs.length >= 2,
+            label + ' portal mob count=' + snapshot.portalMobs.length)
+        for (let entity of snapshot.portalMobs) {
+            let chunkX = Math.floor(entity.x / 16)
+            let chunkZ = Math.floor(entity.z / 16)
+            assertProbe(Math.abs(chunkX - centerChunkX) <= 1 && Math.abs(chunkZ - centerChunkZ) <= 1,
+                label + ' portal mob outside 3x3 range: ' + chunkX + ',' + chunkZ +
+                ' center=' + centerChunkX + ',' + centerChunkZ)
+            assertProbe(chunkX !== centerChunkX || chunkZ !== centerChunkZ,
+                label + ' portal mob spawned in center chunk: ' + chunkX + ',' + chunkZ)
+        }
+    }
+
     function startExtractionNearPlayer() {
         let server = integratedServer()
         let player = serverPlayer()
@@ -300,12 +316,17 @@
         let station = null
         let initialAttempt = 0
         let resetAttempt = 0
+        let beforeReturn = null
         let firstResetSquad = []
         let normalSnapshot = null
         let extractionSnapshot = null
 
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
             ensureTestUnpaused('after-world')
+            // login_system 会把未登录的生存玩家锁成观察者，测试先切创造再进后室，进入后再恢复生存。
+            stage = 'prepare-test-game-mode'
+            return page.chat().command('gamemode creative @s')
+        }).then(function () {
             stage = 'prepare-entry'
             return page.chat().command('clear @s')
         }).then(function () {
@@ -403,7 +424,12 @@
             for (let entity of extractionSnapshot.portalMobs) {
                 assertProbe(entity.team === 'backroom_mobs', 'portal mob team=' + entity.team)
             }
+            assertPortalMobsInOuterChunks(extractionSnapshot, station, 'initial')
             return screenshot('backroom-extraction-started')
+        }).then(function () {
+            return page.waitForTimeout(1100)
+        }).then(function () {
+            return screenshot('backroom-extraction-range')
         }).then(function () {
             stage = 'clear-mobs-for-damage-test'
             return page.chat().command('kill @e[type=minecraft:zombie]')
@@ -446,13 +472,32 @@
             let status = extractionStatus()
             assertProbe(status.attempt === initialAttempt, 'short portal trip reset extraction')
         }).then(function () {
-            stage = 'test-away-cancel'
-            return page.chat().command('tp @s ' + (station.getX() + 10.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
+            stage = 'test-short-away-and-return'
+            return page.chat().command('tp @s ' + (station.getX() + 64.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
         }).then(function () {
-            return page.waitForTimeout(5500)
+            return page.waitForTimeout(3000)
+        }).then(function () {
+            beforeReturn = extractionStatus()
+            record('short-away-status', JSON.stringify(beforeReturn))
+            assertProbe(beforeReturn.extracting, 'extraction cancelled inside 10s grace')
+            assertProbe(beforeReturn.attempt === initialAttempt, 'short away changed extraction attempt')
+            return page.chat().command('tp @s ' + (station.getX() + 0.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
+        }).then(function () {
+            return page.waitForTimeout(600)
+        }).then(function () {
+            let returned = extractionStatus()
+            record('short-away-returned', JSON.stringify(returned))
+            assertProbe(returned.extracting, 'extraction did not continue after returning inside 10s')
+            assertProbe(returned.attempt === initialAttempt, 'return inside 10s reset extraction attempt')
+            assertProbe(returned.remainingTicks < beforeReturn.remainingTicks,
+                'extraction countdown did not continue while briefly outside')
+            stage = 'test-away-cancel'
+            return page.chat().command('tp @s ' + (station.getX() + 64.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
+        }).then(function () {
+            return page.waitForTimeout(11000)
         }).then(function () {
             let status = extractionStatus()
-            record('away-five-seconds-cancel', JSON.stringify(status))
+            record('away-ten-seconds-cancel', JSON.stringify(status))
             assertProbe(!status.extracting, 'extraction remained active after away timeout')
             assertProbe(status.attempt === 0, 'attempt id was not cleared after away cancel')
             assertProbe(status.remainingTicks < 0, 'remaining ticks were not cleared after away cancel')
@@ -487,6 +532,7 @@
             assertProbe(firstResetSquad.length === 3, 'restarted squad count=' + firstResetSquad.length)
             assertProbe(extractionSnapshot.portalMobs.length >= 2,
                 'restarted portal wave mob count=' + extractionSnapshot.portalMobs.length)
+            assertPortalMobsInOuterChunks(extractionSnapshot, station, 'restarted')
             stage = 'wait-extraction-patrol-refresh'
             return page.waitForTimeout(10500)
         }).then(function () {
@@ -511,7 +557,7 @@
             return screenshot('backroom-after-extraction')
         }).then(function () {
             PlaywrightTest.finish('PASS',
-                'Live Backroom patrol, elite/team, challenge gate, damage-safe extraction and away-cancel/restart verified')
+                'Live Backroom patrol, elite/team, outer-chunk gate spawns, 3x3 range, 10s grace/restart and full extraction verified')
         })
     }
 

@@ -66,6 +66,27 @@ test('撤离倒计时改为百分比显示并暴露精确经过 tick 供高潮�
   assert.doesNotMatch(manager, /remainingSeconds/);
 });
 
+test('撤离范围改为电台中心 3×3 区块、离区 10 秒宽限并显示边界粒子', () => {
+  const rules = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRules.java');
+  const manager = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRunManager.java');
+  assert.match(rules, /EXTRACTION_CHUNK_RADIUS = 1/);
+  assert.match(rules, /EXTRACTION_OUTSIDE_GRACE_TICKS = 200L/);
+  assert.doesNotMatch(rules, /EXTRACTION_RADIUS_SQ/);
+  assert.match(manager, /isInExtractionZone/);
+  assert.match(manager, /isInExtractionOuterZone/);
+  assert.match(manager, /3×3 区块/);
+  assert.match(manager, /离开范围：/);
+  assert.match(manager, /ParticleTypes\.END_ROD/);
+  assert.match(manager, /showExtractionRange/);
+});
+
+test('撤离电台加入 MutantMore unbreakable 标签，防止追猎者破坏方块路径移除', () => {
+  const tagPath = path.join(root, 'data', 'mutantmore', 'tags', 'blocks', 'unbreakable.json');
+  const tag = JSON.parse(fs.readFileSync(tagPath, 'utf8'));
+  assert.equal(tag.replace, false);
+  assert.ok(tag.values.includes('backroomroguelike:extraction_point'));
+});
+
 test('撤离配置包含音乐副歌与终章高潮阶段', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'config', 'backroom', 'patrols.json'), 'utf8'));
   const phases = config.extractionPatrol.phases;

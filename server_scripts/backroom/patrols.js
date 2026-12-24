@@ -602,6 +602,53 @@ function backroomPatrolPortalClearance(level, x, y, z, width, height) {
     return true
 }
 
+function backroomPatrolTryPortalMobAt(level, entity, x, baseY, z) {
+    for (let dy = -5; dy <= 5; dy++) {
+        let pos = new BlockPos(x, baseY + dy, z)
+        if (!backroomPatrolStandable(level, pos)) continue
+        entity.setPos(x + 0.5, pos.y, z + 0.5)
+        if (backroomPatrolEntitySafe(level, entity)) return pos
+    }
+    return null
+}
+
+// 挑战门波次怪只能落在撤离点 3×3 区块的外围 8 个区块，严禁回到电台所在中心区块。
+function backroomPatrolFindPortalMobPos(level, entity, extractionPos) {
+    let centerChunkX = Math.floor(Number(extractionPos.getX()) / 16.0)
+    let centerChunkZ = Math.floor(Number(extractionPos.getZ()) / 16.0)
+    let baseY = Math.floor(Number(extractionPos.getY()))
+    for (let attempt = 0; attempt < 192; attempt++) {
+        let offsetX = Math.floor(Math.random() * 3) - 1
+        let offsetZ = Math.floor(Math.random() * 3) - 1
+        if (offsetX == 0 && offsetZ == 0) continue
+        let chunkX = centerChunkX + offsetX
+        let chunkZ = centerChunkZ + offsetZ
+        let x = chunkX * 16 + 1 + Math.floor(Math.random() * 14)
+        let z = chunkZ * 16 + 1 + Math.floor(Math.random() * 14)
+        if (!BackroomRunManager.isInExtractionOuterZone(extractionPos, x, z)) continue
+        let pos = backroomPatrolTryPortalMobAt(level, entity, x, baseY, z)
+        if (pos != null) return pos
+    }
+    // 极端情况下做一次确定性兜底扫描；所有候选仍必须属于外围 8 区块。
+    for (let offsetX = -1; offsetX <= 1; offsetX++) {
+        for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
+            if (offsetX == 0 && offsetZ == 0) continue
+            let chunkX = centerChunkX + offsetX
+            let chunkZ = centerChunkZ + offsetZ
+            for (let localX = 1; localX <= 14; localX += 2) {
+                for (let localZ = 1; localZ <= 14; localZ += 2) {
+                    let x = chunkX * 16 + localX
+                    let z = chunkZ * 16 + localZ
+                    if (!BackroomRunManager.isInExtractionOuterZone(extractionPos, x, z)) continue
+                    let pos = backroomPatrolTryPortalMobAt(level, entity, x, baseY, z)
+                    if (pos != null) return pos
+                }
+            }
+        }
+    }
+    return null
+}
+
 function backroomPatrolFindPortalPos(level, player, extractionPos, profile) {
     let config = BACKROOM_PATROL_CONFIG.portals
     let minDistance = backroomPatrolNumber(config.spawnMinDistance, 2.5)
@@ -956,6 +1003,17 @@ GatewaysEvents.waveEntitySpawned(event => {
         let state = backroomPatrolState(event.entity.serverLevel).getCompound(owner)
         let attempt = Number(state.getLong('Attempt'))
         if (attempt <= 0) return
+        let extractionPos = BackroomRunManager.getExtractionPosition(player)
+        if (extractionPos != null) {
+            let portalLevel = event.entity.serverLevel
+            let spawnPos = backroomPatrolFindPortalMobPos(portalLevel, event.waveEntity, extractionPos)
+            if (spawnPos == null) {
+                // 无法在外围 8 区块找到安全点时宁可丢弃本次刷怪，也不允许落回中心区块。
+                event.waveEntity.discard()
+                backroomPatrolLog('限制挑战门刷怪', '外围8区块无可用安全点')
+                return
+            }
+        }
         event.waveEntity.persistentData.putString('backroomPortalMobOwner', owner)
         event.waveEntity.persistentData.putLong('backroomPortalMobAttempt', attempt)
         if (typeof global !== 'undefined' && typeof global.backroomMobTeamJoin === 'function') {

@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "wildscapes:cauldron_of_souls"
+    },
+    "title": {
+      "translate": "advancements.wildscapes.its_time_to_harvest.title"
+    },
+    "description": {
+      "translate": "advancements.wildscapes.its_time_to_harvest.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

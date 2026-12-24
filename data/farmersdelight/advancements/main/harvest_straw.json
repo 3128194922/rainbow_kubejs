@@ -1,0 +1,38 @@
+{
+  "parent": "farmersdelight:main/craft_knife",
+  "criteria": {
+    "harvest_straw": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:straw"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.farmersdelight.harvest_straw.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "farmersdelight:straw"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.farmersdelight.harvest_straw.title"
+    }
+  },
+  "requirements": [
+    [
+      "harvest_straw"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

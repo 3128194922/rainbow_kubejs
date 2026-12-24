@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:crocodile_chestplate"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.crocodile_chestplate.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.crocodile_chestplate.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/breed_crocodile",
+  "criteria": {
+    "crocodile_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:crocodile_chestplate"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

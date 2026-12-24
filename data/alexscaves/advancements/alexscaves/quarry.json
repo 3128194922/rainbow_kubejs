@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:quarry"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.quarry.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.quarry.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_magnetron",
+  "criteria": {
+    "quarry": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:quarry"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

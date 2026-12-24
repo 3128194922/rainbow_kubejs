@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:tab_icon",
+      "nbt": "{DisplayEntityType:\"alexsmobs:orca\"}"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.orcas_might.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.orcas_might.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/root",
+  "criteria": {
+    "all_effects": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "alexsmobs:orcas_might": {}
+        }
+      }
+    }
+  }
+}

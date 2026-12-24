@@ -1,0 +1,30 @@
+{
+  "parent": "spawn:husbandry/catch_with_net",
+  "criteria": {
+    "catch_16_mobs_with_net": {
+      "trigger": "spawn:catch_16_mobs_with_net"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.catch_16_mobs_with_net.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.catch_16_mobs_with_net.description"
+    },
+    "icon": {
+      "item": "spawn:casting_net",
+      "nbt": "{CapturedMobs:[]}"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "catch_16_mobs_with_net"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

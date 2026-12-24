@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "monsterexpansion:skrythe_frill"
+    },
+    "title": {
+      "translate": "advancements.monsterexpansion.hunt_skrythe.title",
+      "fallback": "Forgot to bring earplugs."
+    },
+    "description": {
+      "translate": "advancements.monsterexpansion.hunt_skrythe.description",
+      "fallback": "Hunt a Skrythe."
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "killed_large_monster": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "monsterexpansion:skrythe"
+        }
+      }
+    }
+  }
+}

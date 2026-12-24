@@ -1,0 +1,57 @@
+{
+  "parent": "royalvariations:royal_variations",
+  "display": {
+    "icon": {
+      "item": "royalvariations:legacy_of_kings_icon"
+    },
+    "title": {
+      "translate": "advancements.royalvariations.legacy_of_kings.title"
+    },
+    "description": {
+      "translate": "advancements.royalvariations.legacy_of_kings.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "royal": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "royalvariations:royal_staff"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_bow"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_bomb"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_telelocator"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:spectral_gauntlet"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "royal"
+    ]
+  ]
+}

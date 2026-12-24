@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:story/enchant_item",
+  "criteria": {
+    "overlevel_enchant": {
+      "trigger": "quark:overlevel"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.overlevel_enchant.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "quark:ancient_tome"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.overlevel_enchant.title"
+    }
+  },
+  "requirements": [
+    [
+      "overlevel_enchant"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "ancient_tomes"
+    }
+  ]
+}

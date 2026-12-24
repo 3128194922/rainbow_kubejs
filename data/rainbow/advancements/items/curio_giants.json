@@ -7,7 +7,7 @@
       "text": "巨人戒指"
     },
     "description": {
-      "text": "取得 rainbow:giants_ring：体型放大、步高提升，冲刺能践踏周围生物。"
+      "text": "取得 rainbow:giants_ring：配合 Moreattribute 体型属性，放大体型并冲刺践踏。"
     },
     "frame": "task",
     "show_toast": true,

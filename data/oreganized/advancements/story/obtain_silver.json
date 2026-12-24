@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:story/iron_tools",
+  "criteria": {
+    "has_silver_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "forge:ingots/silver"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.oreganized.obtain_silver.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "oreganized:silver_ingot"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.oreganized.obtain_silver.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_silver_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

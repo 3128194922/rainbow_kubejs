@@ -1,0 +1,28 @@
+{
+  "parent": "species:species/v2/burn_treeper_into_place",
+  "display": {
+    "icon": {
+      "item": "species:ancient_pinecone"
+    },
+    "title": {
+      "translate": "advancements.species.tame_trooper.title"
+    },
+    "description": {
+      "translate": "advancements.species.tame_trooper.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "tame_trooper": {
+      "trigger": "species:tame_trooper"
+    }
+  },
+  "requirements": [
+    [
+      "tame_trooper"
+    ]
+  ]
+}

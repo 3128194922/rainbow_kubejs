@@ -1122,23 +1122,30 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 > [tests/advancements.test.cjs](tests/advancements.test.cjs)；设计说明：
 > [Docs/AdvancementTree.md](../../../Docs/AdvancementTree.md)。
 
-旧 `rainbow` 进度已全部删除，现由 82 个节点组成两个 `Reliable Advancements` 标签：
+旧 `rainbow` 进度已全部删除；同时覆盖清理当前 **33 个内容命名空间、919 个第三方可见进度、
+25 个第三方根标签**，使界面只保留两个 `Reliable Advancements` 标签。`rainbow` 侧现有
+114 个节点：
 
 | 根进度 | 标签 | 内容 |
 |--------|------|------|
-| `rainbow:combat/root` | 战斗主线 | 基础战斗 → 下界/末地/试炼密室 → 灾变八王与结构 → 灾变拓展 → EEEAB 遗迹 → Alex 洞穴 → 巨兽 → 怪猎五龙结构 → 血肉科技 → 扭曲监守者 → 终焉猎场 |
-| `rainbow:items/root` | 万物图鉴 | 自制武装、Curios 套装/奇物、Create 工业与附魔工业、农夫乐事/酿酒/双钓鱼、图鉴与后室、Etched/Waystones/Lootr、主要 Boss 战利品与综合收藏 |
+| `rainbow:combat/root` | 战斗主线 | 基础战斗 → 下界/末地/试炼密室 → 灾变八王与结构 → 灾变拓展 → EEEAB 遗迹 → Alex 洞穴/复兴 → 巨兽 → 怪猎五龙结构 → 血肉科技 → 皇家变种/邪魔拓展/扭曲监守者 → 终焉猎场 |
+| `rainbow:items/root` | 万物图鉴 | 自制武装、Curios 套装/奇物、Create 工业与附魔工业、农夫乐事/酿酒/双钓鱼、33 个内容命名空间代表物品、图鉴与后室、Etched/Waystones/Lootr、主要 Boss 战利品与综合收藏 |
 
 两个根节点带 `Reliable Advancements` 的 `better_tab` 与分支配色字段；条件全部使用原版触发器
 （`tick`、`inventory_changed`、`player_killed_entity`、`location`、`changed_dimension`）。
 
+第三方进度清理规则：25 个原根节点移除 `display`；非根节点保留原条件和显示字段以兼容
+Quark 的运行时补丁，但强制 `hidden=true`、关闭 toast/聊天公告并移除奖励，达到路线不可见且
+不产生弹窗/奖励的效果。
+
 ```powershell
-node tools\advancements\generate.cjs       # 重建 82 个 JSON（清空旧文件）
+node tools\advancements\generate.cjs       # 重建 114 个整合进度并覆盖 919 个第三方进度
 node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约测试
 ```
 
 状态：静态测试、跨 jar ID 核对与隔离桌面 `TestClient` 数据包加载通过；界面自动布局与逐项
-触发尚未逐线实测。证据：`Docs\Evidence\20261224-advancement-tree-live2\`。
+触发尚未逐线实测。证据：`Docs\Evidence\20261224-advancement-full-tick\`、
+`Docs\Evidence\20261224-advancement-full-live3\`。
 
 ---
 

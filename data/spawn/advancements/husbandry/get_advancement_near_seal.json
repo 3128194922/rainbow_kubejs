@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "get_advancement_near_seal": {
+      "trigger": "spawn:get_advancement_near_seal"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.get_advancement_near_seal.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.get_advancement_near_seal.description"
+    },
+    "icon": {
+      "item": "spawn:herring"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "get_advancement_near_seal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

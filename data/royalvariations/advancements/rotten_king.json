@@ -1,0 +1,39 @@
+{
+  "parent": "royalvariations:royal_variations",
+  "display": {
+    "icon": {
+      "item": "royalvariations:rotten_king_icon"
+    },
+    "title": {
+      "translate": "advancements.royalvariations.rotten_king.title"
+    },
+    "description": {
+      "translate": "advancements.royalvariations.rotten_king.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "royal_zombie": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "royalvariations:royal_zombie"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "requirements": [
+    [
+      "royal_zombie"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "who_needs_rockets": {
+      "conditions": {
+        "distance": {
+          "y": {
+            "min": 7
+          }
+        }
+      },
+      "trigger": "minecraft:fall_after_explosion"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.adventure.who_needs_rockets.description"
+    },
+    "icon": {
+      "item": "minecraft:wind_charge"
+    },
+    "title": {
+      "translate": "advancements.adventure.who_needs_rockets.title"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "who_needs_rockets"
+    ]
+  ]
+}

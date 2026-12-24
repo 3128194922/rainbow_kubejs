@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:telecore"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.telecore.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.telecore.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/neodymium_ingot",
+  "criteria": {
+    "limestone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:telecore"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

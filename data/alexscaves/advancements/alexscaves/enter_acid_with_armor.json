@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:acid_bucket"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.enter_acid_with_armor.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.enter_acid_with_armor.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_toxic_caves",
+  "criteria": {
+    "enter_acid_with_armor": {
+      "trigger": "alexscaves:enter_acid_with_armor"
+    }
+  }
+}

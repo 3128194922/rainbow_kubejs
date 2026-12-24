@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:story/mine_diamond",
+  "criteria": {
+    "throw_pickarang": {
+      "trigger": "quark:throw_pickarang"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.throw_pickarang.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "quark:pickarang"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.throw_pickarang.title"
+    }
+  },
+  "requirements": [
+    [
+      "throw_pickarang"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "pickarang"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "quark:apply_color_rune",
+  "criteria": {
+    "wear_full_rainbow": {
+      "trigger": "quark:full_rainbow"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.wear_full_rainbow.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "quark:smithing_template_rune"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.wear_full_rainbow.title"
+    }
+  },
+  "requirements": [
+    [
+      "wear_full_rainbow"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "color_runes"
+    }
+  ]
+}

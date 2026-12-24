@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:straddleboard"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.straddleboard.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.straddleboard.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/straddler",
+  "criteria": {
+    "straddleboard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:straddleboard"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

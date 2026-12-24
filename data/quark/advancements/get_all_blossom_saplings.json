@@ -1,0 +1,103 @@
+{
+  "parent": "minecraft:husbandry/plant_seed",
+  "criteria": {
+    "blue": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "quark:blue_blossom_sapling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "lavender": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "quark:lavender_blossom_sapling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "orange": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "quark:orange_blossom_sapling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "yellow": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "quark:yellow_blossom_sapling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "red": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "quark:red_blossom_sapling"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.get_all_blossom_saplings.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "quark:red_blossom_sapling"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.get_all_blossom_saplings.title"
+    }
+  },
+  "requirements": [
+    [
+      "blue"
+    ],
+    [
+      "lavender"
+    ],
+    [
+      "orange"
+    ],
+    [
+      "yellow"
+    ],
+    [
+      "red"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "blossom_trees"
+    }
+  ]
+}

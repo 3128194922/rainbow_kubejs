@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "persistence_while_starving": {
+      "trigger": "atmospheric:persistence_while_starving"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.atmospheric.husbandry.persistence_while_starving.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "atmospheric:roasted_yucca_fruit"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.atmospheric.husbandry.persistence_while_starving.title"
+    }
+  },
+  "requirements": [
+    [
+      "persistence_while_starving"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

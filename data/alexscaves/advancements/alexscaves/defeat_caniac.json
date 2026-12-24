@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:sharpened_candy_cane"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.defeat_caniac.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.defeat_caniac.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/eat_candy_cane",
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "alexscaves:caniac"
+        }
+      }
+    }
+  }
+}

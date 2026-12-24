@@ -1,0 +1,29 @@
+{
+  "parent": "tide:fish_in_lava",
+  "criteria": {
+    "fish_in_void": {
+      "trigger": "tide:fish_in_void"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.tide.fish_in_void.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "tide:void_hook"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.tide.fish_in_void.title"
+    }
+  },
+  "requirements": [
+    [
+      "fish_in_void"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

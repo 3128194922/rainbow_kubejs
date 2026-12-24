@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:void_core"
+    },
+    "title": {
+      "translate": "advancements.cataclysm.kill_ender_golem.title"
+    },
+    "description": {
+      "translate": "advancements.cataclysm.kill_ender_golem.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "cataclysm:find_ruined_citadel",
+  "criteria": {
+    "endergolem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:ender_golem"
+        }
+      }
+    }
+  }
+}

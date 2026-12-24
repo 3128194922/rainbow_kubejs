@@ -1,7 +1,54 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const { execFileSync } = require('node:child_process')
 
 const TARGET_DIR = path.resolve(__dirname, '../../data/rainbow/advancements')
+const DATA_DIR = path.resolve(__dirname, '../../data')
+const EXTERNAL_SCAN_SCRIPT = path.join(
+  __dirname,
+  'scan-external-advancements.ps1',
+)
+
+let externalAdvancementsCache = null
+
+function loadExternalAdvancements() {
+  if (externalAdvancementsCache) return externalAdvancementsCache
+  const output = execFileSync(
+    'pwsh',
+    ['-NoProfile', '-File', EXTERNAL_SCAN_SCRIPT],
+    {
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+    },
+  )
+  const normalized = output.replace(/^\uFEFF/, '').trim()
+  const parsed = JSON.parse(normalized || '[]')
+  externalAdvancementsCache = Array.isArray(parsed) ? parsed : [parsed]
+  return externalAdvancementsCache
+}
+
+function buildSuppressedAdvancement(entry) {
+  if (!entry.parent) {
+    return {
+      criteria: {
+        disabled: {
+          trigger: 'minecraft:impossible',
+        },
+      },
+    }
+  }
+
+  const advancement = JSON.parse(JSON.stringify(entry.data || {}))
+  advancement.parent = entry.parent
+  delete advancement.rewards
+  advancement.display = {
+    ...(advancement.display || {}),
+    show_toast: false,
+    announce_to_chat: false,
+    hidden: true,
+  }
+  return advancement
+}
 
 const COLORS = {
   combat: {
@@ -219,7 +266,7 @@ function buildAdvancements() {
       parent: 'rainbow:combat/root',
       icon: 'minecraft:iron_sword',
       title: '第一滴血',
-      description: '击败僵尸或骷髅。先熟悉翻滚、撤离与基础连段。',
+      description: '击败僵尸或骷髅。先熟悉翻滚、盾反与 MiniBoss 精英词条的基础战斗节奏。',
       reward: 50,
       criteria: [
         any(
@@ -332,7 +379,7 @@ function buildAdvancements() {
       parent: 'rainbow:combat/parry',
       icon: 'rainbow:bounty_contract',
       title: '悬赏猎人',
-      description: '从傻子村民处取得悬赏委托书，挑战 GatewaysJS 波次传送门。',
+      description: '从傻子村民处取得悬赏委托书，挑战 GatewaysJS 波次传送门与 MiniBoss 词条怪。',
       reward: 60,
       criteria: [obtain('bounty_contract', 'rainbow:bounty_contract')],
     }),
@@ -841,7 +888,7 @@ function buildAdvancements() {
       parent: 'rainbow:items/gear_duel',
       icon: 'rainbow:super_mechanism',
       title: '超级工业件',
-      description: '取得超精密构件与自动装弹盒，开始把枪械与机械动力接入自动化。',
+      description: '取得超精密构件与自动装弹盒，把 MechanicianCombat 枪械与 Create 接入自动化。',
       reward: 100,
       criteria: [
         all(
@@ -899,7 +946,7 @@ function buildAdvancements() {
       parent: 'rainbow:items/curio_gravity',
       icon: 'rainbow:giants_ring',
       title: '巨人戒指',
-      description: '取得 rainbow:giants_ring：体型放大、步高提升，冲刺能践踏周围生物。',
+      description: '取得 rainbow:giants_ring：配合 Moreattribute 体型属性，放大体型并冲刺践踏。',
       reward: 70,
       criteria: [obtain('giants_ring', 'rainbow:giants_ring')],
     }),
@@ -908,7 +955,7 @@ function buildAdvancements() {
       parent: 'rainbow:items/curio_giants',
       icon: 'rainbow:mini_moon',
       title: '迷你月球',
-      description: '取得 rainbow:mini_moon：牵引或推开周围生物，还能触发流星雨彩蛋。',
+      description: '取得 rainbow:mini_moon：牵引或推开生物，并联动 MoonJS 触发流星雨彩蛋。',
       reward: 70,
       criteria: [obtain('mini_moon', 'rainbow:mini_moon')],
     }),
@@ -1142,7 +1189,7 @@ function buildAdvancements() {
       parent: 'rainbow:items/root',
       icon: 'backroomroguelike:backroom_entry',
       title: '后室通行证',
-      description: '取得后室通行证与电台呼叫器，准备进入 20 分钟一局的搜打撤副本。',
+      description: '取得后室通行证与电台呼叫器，准备进入 BackroomRoguelike 的 20 分钟搜打撤副本。',
       frame: 'goal',
       reward: 120,
       criteria: [
@@ -1299,6 +1346,347 @@ function buildAdvancements() {
     }),
   )
 
+  entries.push(
+    combatAdvancement({
+      id: 'combat/royal_crown',
+      parent: 'rainbow:combat/parry',
+      icon: 'royalvariations:spiritual_crown',
+      title: '皇家加冕',
+      description: '击败任意皇家变种（皇家僵尸、骷髅、苦力怕或末影人），收集灵冠碎片。',
+      frame: 'goal',
+      reward: 140,
+      criteria: [
+        any(
+          kill('royal_zombie', 'royalvariations:royal_zombie'),
+          kill('royal_skeleton', 'royalvariations:royal_skeleton'),
+          kill('royal_creeper', 'royalvariations:royal_creeper'),
+          kill('royal_enderman', 'royalvariations:royal_enderman'),
+        ),
+      ],
+    }),
+    combatAdvancement({
+      id: 'combat/griefer',
+      parent: 'rainbow:combat/parry',
+      icon: 'savage_and_ravage:griefer_helmet',
+      title: '爆破手',
+      description: '击败掠夺者拓展的 Griefer，开始收集爆破手护甲与地雷战利品。',
+      frame: 'goal',
+      reward: 130,
+      criteria: [kill('griefer', 'savage_and_ravage:griefer')],
+    }),
+    combatAdvancement({
+      id: 'combat/wildscapes_abomination',
+      parent: 'rainbow:combat/parry',
+      icon: 'wildscapes:abomination_tongue',
+      title: '女巫憎恶',
+      description: '找到 Wildscapes 女巫营地，并击败憎恶 Abomination。',
+      frame: 'challenge',
+      reward: 220,
+      criteria: [kill('abomination', 'wildscapes:abomination')],
+    }),
+    combatAdvancement({
+      id: 'combat/netherexp_sanctum',
+      parent: 'rainbow:combat/nether',
+      icon: 'netherexp:sanctum_compass',
+      title: '下界圣所',
+      description: '使用圣所罗盘找到 Nether Expansion 圣所，并击败其中的幽灵。',
+      frame: 'goal',
+      reward: 180,
+      criteria: [
+        all(
+          visit('sanctum', 'netherexp:sanctum'),
+          kill('apparition', 'netherexp:apparition'),
+        ),
+      ],
+    }),
+    combatAdvancement({
+      id: 'combat/endergetic_brood',
+      parent: 'rainbow:combat/ender_dragon',
+      icon: 'endergetic:eetle_egg',
+      title: '末地虫巢',
+      description: '深入末地虫巢，击败育巢 Eetle，收集末地拓展生态材料。',
+      frame: 'goal',
+      reward: 150,
+      criteria: [kill('brood_eetle', 'endergetic:brood_eetle')],
+    }),
+    combatAdvancement({
+      id: 'combat/alexscavesrevitalized',
+      parent: 'rainbow:combat/alexscaves/primordial',
+      icon: 'alexscavesrevitalized:radblade',
+      title: '新生古兽',
+      description: '击败 Alex 洞穴复兴扩展的 Shaftosaurus，体验新时期古生物与辐射装备。',
+      frame: 'challenge',
+      reward: 240,
+      criteria: [
+        kill('shaftosaurus', 'alexscavesrevitalized:shaftosaurus'),
+      ],
+    }),
+    combatAdvancement({
+      id: 'combat/species_trooper',
+      parent: 'rainbow:combat/parry',
+      icon: 'species:cracked_wraptor_egg',
+      title: '生灵驯养',
+      description: '击败或驯服一只果立怕 Trooper，开始 Species 的孵化、驯养与骑乘线。',
+      frame: 'goal',
+      reward: 140,
+      criteria: [kill('trooper', 'species:trooper')],
+    }),
+    combatAdvancement({
+      id: 'combat/alexsmobs_farseer',
+      parent: 'rainbow:combat/ender_dragon',
+      icon: 'alexsmobs:animal_dictionary',
+      title: '远见者',
+      description: '击败 Alex 的生物中的 Farseer，完成从动物图鉴到末地首领的探索。',
+      frame: 'challenge',
+      reward: 220,
+      criteria: [kill('farseer', 'alexsmobs:farseer')],
+    }),
+    itemAdvancement({
+      id: 'items/life_alexsmobs',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'alexsmobs:animal_dictionary',
+      title: 'Alex 生物图鉴',
+      description: '取得动物图鉴，认识 Alex 的生物并查看驯服、掉落与栖息地信息。',
+      reward: 80,
+      criteria: [
+        obtain('animal_dictionary', 'alexsmobs:animal_dictionary'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_species',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'species:cracked_wraptor_egg',
+      title: '孵育生灵',
+      description: '取得破裂的诡恐鸟蛋，开始 Species 的孵化、喂养与古代物种收集。',
+      reward: 80,
+      criteria: [
+        obtain('cracked_wraptor_egg', 'species:cracked_wraptor_egg'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_atmospheric',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'atmospheric:aloe_gel_bottle',
+      title: '雨林凝胶',
+      description: '取得芦荟凝胶瓶，探索 Atmospheric 的雨林、沙丘、食物与胭脂虫。',
+      reward: 70,
+      criteria: [
+        obtain('aloe_gel_bottle', 'atmospheric:aloe_gel_bottle'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_environmental',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'environmental:truffle',
+      title: '自然建筑师',
+      description: '取得松露，体验 Environmental 的鹿、鸭子、锦鲤与自然生态探索。',
+      reward: 70,
+      criteria: [
+        obtain('truffle', 'environmental:truffle'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_spawn',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'spawn:tuna_roll',
+      title: '生机料理',
+      description: '制作金枪鱼卷，了解 Spawn 的仓鼠、蜗牛、海马与渔业料理链。',
+      reward: 80,
+      criteria: [obtain('tuna_roll', 'spawn:tuna_roll')],
+    }),
+    itemAdvancement({
+      id: 'items/life_wildscapes',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'wildscapes:illusionist_necklace',
+      title: '荒野幻术',
+      description: '取得幻术师项链，探索 Wildscapes 女巫营地、药剂与幻术装备。',
+      reward: 90,
+      criteria: [
+        obtain('illusionist_necklace', 'wildscapes:illusionist_necklace'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_endergetic',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'endergetic:booflo_vest',
+      title: '浮跃背心',
+      description: '取得 Booflo 背心，体验末地拓展的浮空气球与 Poise 森林探索。',
+      reward: 90,
+      criteria: [obtain('booflo_vest', 'endergetic:booflo_vest')],
+    }),
+    itemAdvancement({
+      id: 'items/life_netherexp',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'netherexp:shotgun_fist',
+      title: '霰弹重拳',
+      description: '取得霰弹手，体验下界拓展的圣所罗盘、霰弹枪与锻造改装。',
+      reward: 90,
+      criteria: [obtain('shotgun_fist', 'netherexp:shotgun_fist')],
+    }),
+    itemAdvancement({
+      id: 'items/life_dungeons',
+      parent: 'rainbow:items/life_farmers',
+      icon: 'dungeonsdelight:arcane_chili',
+      title: '地牢盛宴',
+      description: '取得奥术辣肉酱炖豆，体验 Dungeon’s Delight 的怪物食材与地牢料理。',
+      reward: 80,
+      criteria: [
+        obtain('arcane_chili', 'dungeonsdelight:arcane_chili'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_creaturefeature',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'creaturefeature:sleeping_powder',
+      title: '怪诞标本',
+      description: '取得催眠粉，认识 CreatureFeature 的 Sinister、毒气与怪诞装备。',
+      reward: 80,
+      criteria: [
+        obtain('sleeping_powder', 'creaturefeature:sleeping_powder'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/life_quark',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'quark:ancient_tome',
+      title: '矩阵与古卷',
+      description: '取得远古卷轴，体验 Quark 的矩阵附魔、箱子搜索、矮人哨与工具变种。',
+      reward: 90,
+      criteria: [obtain('ancient_tome', 'quark:ancient_tome')],
+    }),
+    itemAdvancement({
+      id: 'items/gear_oreganized',
+      parent: 'rainbow:items/gear_industry',
+      icon: 'oreganized:electrum_ingot',
+      title: '琥珀金工坊',
+      description: '取得琥珀金锭，体验 Oreganized 的铅银矿脉、熔炼与 SetJS 琥珀金套装。',
+      reward: 90,
+      criteria: [obtain('electrum_ingot', 'oreganized:electrum_ingot')],
+    }),
+    itemAdvancement({
+      id: 'items/gear_caverns',
+      parent: 'rainbow:items/gear_industry',
+      icon: 'caverns_and_chasms:necromium_chestplate',
+      title: '冥铜工坊',
+      description: '取得冥铜胸甲，探索洞穴拓展的铜傀儡、银矿、宝石与锻造线。',
+      reward: 90,
+      criteria: [
+        obtain('necromium_chestplate', 'caverns_and_chasms:necromium_chestplate'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/gear_irons_artifice',
+      parent: 'rainbow:items/gear_industry',
+      icon: 'irons_artifice:flintlock',
+      title: '燧发枪',
+      description: '取得燧发枪，体验 Iron’s Artifice 的弹药、配件与枪械改装系统。',
+      reward: 100,
+      criteria: [obtain('flintlock', 'irons_artifice:flintlock')],
+    }),
+    itemAdvancement({
+      id: 'items/gear_savage',
+      parent: 'rainbow:items/gear_industry',
+      icon: 'savage_and_ravage:griefer_helmet',
+      title: '爆破手护甲',
+      description: '取得爆破手头盔，收集 Savage & Ravage 的爆炸防护与地雷装备。',
+      reward: 90,
+      criteria: [
+        obtain('griefer_helmet', 'savage_and_ravage:griefer_helmet'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/curio_royal',
+      parent: 'rainbow:items/curio_dice',
+      icon: 'royalvariations:royal_knight_helmet',
+      title: '皇家骑士',
+      description: '取得皇家骑士头盔，体验灵冠加冕与 SetJS 皇家骑士套装。',
+      frame: 'goal',
+      reward: 130,
+      criteria: [
+        obtain('royal_knight_helmet', 'royalvariations:royal_knight_helmet'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/industry_dragons',
+      parent: 'rainbow:items/industry_create',
+      icon: 'create_dragons_plus:white_dye_bucket',
+      title: '批量染色',
+      description: '取得白色染料桶，体验 Create: Dragons Plus 的批量染色与龙息处理产线。',
+      reward: 90,
+      criteria: [
+        obtain('white_dye_bucket', 'create_dragons_plus:white_dye_bucket'),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/system_time',
+      parent: 'rainbow:items/life_fieldguide',
+      icon: 'minecraft:clock',
+      title: '时之沙漏',
+      description: '取得时钟，体验 TimeController 的时缓、时停与个人时间隔离。',
+      reward: 80,
+      criteria: [obtain('clock', 'minecraft:clock')],
+    }),
+    itemAdvancement({
+      id: 'items/system_team',
+      parent: 'rainbow:items/system_time',
+      icon: 'minecraft:white_banner',
+      title: '彩色阵营',
+      description: '取得白色旗帜，体验 MineTeam 的建队、PvP 标记、盟友与宠物归属。',
+      reward: 80,
+      criteria: [obtain('white_banner', 'minecraft:white_banner')],
+    }),
+    itemAdvancement({
+      id: 'items/system_village',
+      parent: 'rainbow:items/system_team',
+      icon: 'minecraft:emerald',
+      title: '村庄声望',
+      description: '取得绿宝石，体验 BetterVillageSystem 的村庄声望、折扣与声望事件。',
+      reward: 80,
+      criteria: [obtain('emerald', 'minecraft:emerald')],
+    }),
+    itemAdvancement({
+      id: 'items/system_dye',
+      parent: 'rainbow:items/system_team',
+      icon: 'minecraft:yellow_dye',
+      title: '世界的油漆桶',
+      description: '取得黄色染料，体验 Dyeing 的实体轮廓、技能预警与染色特效。',
+      reward: 80,
+      criteria: [obtain('yellow_dye', 'minecraft:yellow_dye')],
+    }),
+    itemAdvancement({
+      id: 'items/system_helldivers',
+      parent: 'rainbow:items/system_team',
+      icon: 'helldivers:magic_book',
+      title: '战略配备',
+      description: '取得魔法书，录入法术并练习 Helldivers 的 WASD 战备序列。',
+      reward: 100,
+      criteria: [obtain('magic_book', 'helldivers:magic_book')],
+    }),
+    itemAdvancement({
+      id: 'items/system_dominion',
+      parent: 'rainbow:items/system_team',
+      icon: 'scepterofdominion:scepter_of_dominion',
+      title: '统御之杖',
+      description: '取得统御权杖，体验 Scepter of Dominion 对已驯服生物的编队与指挥。',
+      reward: 100,
+      criteria: [
+        obtain(
+          'scepter_of_dominion',
+          'scepterofdominion:scepter_of_dominion',
+        ),
+      ],
+    }),
+    itemAdvancement({
+      id: 'items/system_mechanician',
+      parent: 'rainbow:items/system_helldivers',
+      icon: 'tkgun:combat_backpack',
+      title: '机械师战备',
+      description: '取得战斗背包，体验 MechanicianCombat 的枪械、护甲与技能连段。',
+      reward: 120,
+      criteria: [obtain('combat_backpack', 'tkgun:combat_backpack')],
+    }),
+  )
+
   return entries
 }
 
@@ -1310,16 +1698,39 @@ function generate() {
     fs.mkdirSync(path.dirname(outputPath), { recursive: true })
     fs.writeFileSync(outputPath, `${JSON.stringify(entry.json, null, 2)}\n`, 'utf8')
   }
+
+  const suppressed = loadExternalAdvancements()
+  for (const entry of suppressed) {
+    const outputPath = path.join(
+      DATA_DIR,
+      entry.namespace,
+      'advancements',
+      `${entry.path}.json`,
+    )
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true })
+    fs.writeFileSync(
+      outputPath,
+      `${JSON.stringify(buildSuppressedAdvancement(entry), null, 2)}\n`,
+      'utf8',
+    )
+  }
+
   return entries
 }
 
 if (require.main === module) {
   const entries = generate()
-  process.stdout.write(`generated ${entries.length} advancements in ${TARGET_DIR}\n`)
+  const suppressed = loadExternalAdvancements()
+  process.stdout.write(
+    `generated ${entries.length} Rainbow advancements and suppressed ${suppressed.length} external advancements\n`,
+  )
 }
 
 module.exports = {
+  DATA_DIR,
   TARGET_DIR,
   buildAdvancements,
+  buildSuppressedAdvancement,
   generate,
+  loadExternalAdvancements,
 }

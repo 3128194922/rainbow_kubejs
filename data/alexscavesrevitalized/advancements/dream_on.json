@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:thagomizer"
+    },
+    "title": "Dream On",
+    "description": "Push a Shaftosaurus off a cliff and watch it explode.",
+    "hidden": true,
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "parent": "alexscaves:alexscaves/discover_dinosaur",
+  "criteria": {
+    "pushed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

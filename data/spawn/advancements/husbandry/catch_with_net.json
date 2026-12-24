@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/fishy_business",
+  "criteria": {
+    "catch_with_net": {
+      "trigger": "spawn:catch_with_net"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.catch_with_net.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.catch_with_net.description"
+    },
+    "icon": {
+      "item": "spawn:casting_net"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "catch_with_net"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

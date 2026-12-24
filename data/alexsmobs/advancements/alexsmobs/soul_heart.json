@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:soul_heart"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.soul_heart.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.soul_heart.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/soul_vulture",
+  "criteria": {
+    "soul_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:soul_heart"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:tab_icon",
+      "nbt": "{DisplayEntityType:\"alexsmobs:froststalker\"}"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.breed_froststalker.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.breed_froststalker.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/froststalker_helmet",
+  "criteria": {
+    "tame": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "alexsmobs:froststalker"
+        }
+      }
+    }
+  }
+}

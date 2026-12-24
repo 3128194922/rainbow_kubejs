@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:bulwark_of_the_flame"
+    },
+    "title": {
+      "translate": "advancements.cataclysm.kill_ignis.title"
+    },
+    "description": {
+      "translate": "advancements.cataclysm.kill_ignis.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "cataclysm:kill_revenant",
+  "criteria": {
+    "ignis": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:ignis"
+        }
+      }
+    }
+  }
+}

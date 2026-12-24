@@ -1,0 +1,67 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:hazmat_mask"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.hazmat_armor.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.hazmat_armor.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/polymer_plate",
+  "criteria": {
+    "helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:hazmat_mask"
+            ]
+          }
+        ]
+      }
+    },
+    "shirt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:hazmat_chestplate"
+            ]
+          }
+        ]
+      }
+    },
+    "pants": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:hazmat_leggings"
+            ]
+          }
+        ]
+      }
+    },
+    "boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:hazmat_boots"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

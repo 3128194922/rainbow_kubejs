@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/tactical_fishing",
+  "criteria": {
+    "modify_fish": {
+      "trigger": "spawn:modify_fish"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.modify_fish.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.modify_fish.description"
+    },
+    "icon": {
+      "item": "spawn:seahorse_bucket"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "modify_fish"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

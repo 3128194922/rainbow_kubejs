@@ -1,0 +1,28 @@
+{
+  "parent": "mutantmore:mutantmore/kill_mutant_jungle_zombie",
+  "display": {
+    "icon": {
+      "item": "mutantmore:mutant_jungle_zombie_arm"
+    },
+    "title": {
+      "translate": "advancements.mutantmore.mutant_jungle_zombie_arm_fly.title"
+    },
+    "description": {
+      "translate": "advancements.mutantmore.mutant_jungle_zombie_arm_fly.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "flew": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "flew"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:rocky_shell"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.rocky_shell.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.rocky_shell.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/rocky_roller",
+  "criteria": {
+    "soul_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:rocky_shell"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

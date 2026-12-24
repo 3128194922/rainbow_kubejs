@@ -1,0 +1,142 @@
+{
+  "parent": "mutantmore:mutantmore/kill_a_mutant",
+  "criteria": {
+    "mutantmore:mutant_wither_skeleton": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_wither_skeleton"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_shulker": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_shulker"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_blaze": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_blaze"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_husk": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_husk"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_hoglin": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_hoglin"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_frozen_zombie": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_frozen_zombie"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "mutantmore:mutant_jungle_zombie": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_jungle_zombie"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.kill_all_mutants.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:netherite_axe",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.kill_all_mutants.title"
+    }
+  },
+  "requirements": [
+    [
+      "mutantmore:mutant_wither_skeleton"
+    ],
+    [
+      "mutantmore:mutant_shulker"
+    ],
+    [
+      "mutantmore:mutant_blaze"
+    ],
+    [
+      "mutantmore:mutant_husk"
+    ],
+    [
+      "mutantmore:mutant_hoglin"
+    ],
+    [
+      "mutantmore:mutant_frozen_zombie"
+    ],
+    [
+      "mutantmore:mutant_jungle_zombie"
+    ]
+  ]
+}

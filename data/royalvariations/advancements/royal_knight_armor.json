@@ -1,0 +1,52 @@
+{
+  "parent": "royalvariations:royal_variations",
+  "display": {
+    "icon": {
+      "item": "royalvariations:royal_knight_helmet"
+    },
+    "title": {
+      "translate": "advancements.royalvariations.royal_knight_armor.title"
+    },
+    "description": {
+      "translate": "advancements.royalvariations.royal_knight_armor.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "royal_knight_armor": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "royalvariations:royal_knight_helmet"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_knight_cuirass"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_knight_leggings"
+            ]
+          },
+          {
+            "items": [
+              "royalvariations:royal_knight_boots"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "royal_knight_armor"
+    ]
+  ]
+}

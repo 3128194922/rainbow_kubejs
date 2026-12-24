@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:mosquito_larva"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.crimson_mosquito_larva.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.crimson_mosquito_larva.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/crimson_mosquito",
+  "criteria": {
+    "rat_upgrade_basic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:mosquito_larva"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

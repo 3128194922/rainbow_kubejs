@@ -1,0 +1,37 @@
+{
+  "parent": "cataclysm:find_burning_arena",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:warped_ember"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.obtain_warped_ember.title"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.obtain_warped_ember.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "warped_ember": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "warped_cataclysm:warped_ember"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "warped_ember"
+    ]
+  ]
+}

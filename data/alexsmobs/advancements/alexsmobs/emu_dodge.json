@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:blue_banner"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.emu_dodge.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.emu_dodge.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/emu",
+  "criteria": {
+    "ex": {
+      "trigger": "alexsmobs:emu_dodge"
+    }
+  },
+  "requirements": [
+    [
+      "ex"
+    ]
+  ]
+}

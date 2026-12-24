@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:limestone_chiseled"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.mystery_cave_painting.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.mystery_cave_painting.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/cave_painting",
+  "criteria": {
+    "mystery_cave_painting": {
+      "trigger": "alexscaves:mystery_cave_painting"
+    }
+  }
+}

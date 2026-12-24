@@ -1,0 +1,28 @@
+{
+  "parent": "warped_cataclysm:obtain_warped_ember",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:warped_ignis_shield_icon"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.sword_shield.title"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.sword_shield.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "collision": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "collision"
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:story/enchant_item",
+  "criteria": {
+    "influence": {
+      "trigger": "quark:influence"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.influence.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:lime_candle"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.influence.title"
+    }
+  },
+  "requirements": [
+    [
+      "influence"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "candle_influencing"
+    }
+  ]
+}

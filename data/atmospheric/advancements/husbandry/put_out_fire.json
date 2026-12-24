@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "put_out_fire": {
+      "trigger": "atmospheric:put_out_fire"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.atmospheric.husbandry.put_out_fire.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "atmospheric:aloe_leaves"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.atmospheric.husbandry.put_out_fire.title"
+    }
+  },
+  "requirements": [
+    [
+      "put_out_fire"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

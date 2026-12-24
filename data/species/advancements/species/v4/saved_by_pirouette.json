@@ -1,0 +1,29 @@
+{
+  "parent": "species:species/v4/v4",
+  "display": {
+    "icon": {
+      "item": "minecraft:leather_boots",
+      "nbt": "{display:{color:13665433}}"
+    },
+    "title": {
+      "translate": "advancements.species.saved_by_pirouette.title"
+    },
+    "description": {
+      "translate": "advancements.species.saved_by_pirouette.description"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "saved_by_pirouette": {
+      "trigger": "species:saved_by_pirouette"
+    }
+  },
+  "requirements": [
+    [
+      "saved_by_pirouette"
+    ]
+  ]
+}

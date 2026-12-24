@@ -7,7 +7,7 @@
       "text": "超级工业件"
     },
     "description": {
-      "text": "取得超精密构件与自动装弹盒，开始把枪械与机械动力接入自动化。"
+      "text": "取得超精密构件与自动装弹盒，把 MechanicianCombat 枪械与 Create 接入自动化。"
     },
     "frame": "task",
     "show_toast": true,

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:candy_cane_hook"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.candy_cane_hook.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.candy_cane_hook.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_caniac",
+  "criteria": {
+    "candy_cane_hook": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:candy_cane_hook"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "quark:overlevel_enchant",
+  "criteria": {
+    "instamine_deepslate": {
+      "trigger": "quark:instamine_deepslate"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.instamine_deepslate.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:deepslate"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.instamine_deepslate.title"
+    }
+  },
+  "requirements": [
+    [
+      "instamine_deepslate"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "deepslate_tweak"
+    }
+  ]
+}

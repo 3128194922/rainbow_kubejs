@@ -1,0 +1,35 @@
+{
+  "parent": "royalvariations:royal_variations",
+  "display": {
+    "icon": {
+      "item": "royalvariations:spiritual_crown"
+    },
+    "title": {
+      "translate": "advancements.royalvariations.coronation.title"
+    },
+    "description": {
+      "translate": "advancements.royalvariations.coronation.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "coronation": {
+      "conditions": {
+        "item": {
+          "items": [
+            "royalvariations:spiritual_crown"
+          ]
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "requirements": [
+    [
+      "coronation"
+    ]
+  ]
+}

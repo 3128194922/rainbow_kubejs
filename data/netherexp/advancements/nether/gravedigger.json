@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "netherexp:fossil_fuel"
+    },
+    "title": {
+      "translate": "advancements.nether.gravedigger.title"
+    },
+    "description": {
+      "translate": "advancements.nether.gravedigger.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "netherexp:nether/rattling_remnants",
+  "criteria": {
+    "has_item": {
+      "trigger": "netherexp:broken_fossil_fuel_ore"
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

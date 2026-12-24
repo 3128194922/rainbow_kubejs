@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:end/find_end_city",
+  "criteria": {
+    "levitated": {
+      "conditions": {
+        "distance": {
+          "y": {
+            "min": 50
+          }
+        }
+      },
+      "trigger": "minecraft:levitation"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.end.levitate.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:shulker_shell"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.end.levitate.title"
+    }
+  },
+  "requirements": [
+    [
+      "levitated"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

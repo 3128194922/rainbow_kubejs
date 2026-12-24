@@ -1,0 +1,164 @@
+{
+  "parent": "mutantmore:mutantmore/mutate_mob",
+  "criteria": {
+    "mutantmore:mutant_wither_skeleton": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_wither_skeleton"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_shulker": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_shulker"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_blaze": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_blaze"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_husk": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_husk"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_hoglin": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_hoglin"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_frozen_zombie": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_frozen_zombie"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    },
+    "mutantmore:mutant_jungle_zombie": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_jungle_zombie"
+            }
+          }
+        ],
+        "item": {
+          "items": [
+            "minecraft:name_tag"
+          ]
+        }
+      },
+      "trigger": "minecraft:player_interacted_with_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.name_a_mutant.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:name_tag"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.name_a_mutant.title"
+    }
+  },
+  "requirements": [
+    [
+      "mutantmore:mutant_wither_skeleton",
+      "mutantmore:mutant_shulker",
+      "mutantmore:mutant_blaze",
+      "mutantmore:mutant_husk",
+      "mutantmore:mutant_hoglin",
+      "mutantmore:mutant_frozen_zombie",
+      "mutantmore:mutant_jungle_zombie"
+    ]
+  ]
+}

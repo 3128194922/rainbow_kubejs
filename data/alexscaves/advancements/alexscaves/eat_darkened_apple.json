@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:darkened_apple"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.eat_darkened_apple.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.eat_darkened_apple.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/shadow_armor",
+  "criteria": {
+    "eat_darkened_apple": {
+      "trigger": "alexscaves:eat_darkened_apple"
+    }
+  }
+}

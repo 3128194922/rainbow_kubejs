@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/tactical_fishing",
+  "criteria": {
+    "catch_baby_mob": {
+      "trigger": "spawn:catch_baby_mob"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.baby_mob_bucket.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.baby_mob_bucket.description"
+    },
+    "icon": {
+      "item": "spawn:tuna_egg_bucket"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "catch_baby_mob"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

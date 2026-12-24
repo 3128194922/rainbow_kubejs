@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "discover_stickbug": {
+      "trigger": "spawn:discover_stickbug"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.discover_stickbug.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.discover_stickbug.description"
+    },
+    "icon": {
+      "item": "minecraft:stick"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "discover_stickbug"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

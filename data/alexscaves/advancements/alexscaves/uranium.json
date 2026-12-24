@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:uranium"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.uranium.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.uranium.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_toxic_caves",
+  "criteria": {
+    "uranium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:uranium"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

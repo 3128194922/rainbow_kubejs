@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:deep_sea_sushi_roll"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.deep_sea_sushi_roll.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.deep_sea_sushi_roll.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/abyssal_bucket",
+  "criteria": {
+    "deep_sea_sushi_roll": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:deep_sea_sushi_roll"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

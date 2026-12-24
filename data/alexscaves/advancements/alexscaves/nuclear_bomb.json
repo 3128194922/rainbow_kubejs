@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:nuclear_bomb"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.nuclear_bomb.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.nuclear_bomb.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/uranium_rod",
+  "criteria": {
+    "nuclear_bomb": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:nuclear_bomb"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

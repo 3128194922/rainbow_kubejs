@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:adventure/kill_a_mob",
+  "criteria": {
+    "get_own_head": {
+      "trigger": "quark:own_head"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.get_own_head.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:player_head"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.get_own_head.title"
+    }
+  },
+  "requirements": [
+    [
+      "get_own_head"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "snow_golem_player_heads"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "item": "netherexp:ectoplasm_bucket"
+    },
+    "title": {
+      "translate": "advancements.nether.ghost_mucus.title"
+    },
+    "description": {
+      "translate": "advancements.nether.ghost_mucus.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "netherexp:nether/soul_sand_valley",
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "netherexp:ectoplasm_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

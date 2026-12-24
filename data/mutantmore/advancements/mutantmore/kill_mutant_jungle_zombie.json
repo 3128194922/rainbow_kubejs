@@ -1,0 +1,39 @@
+{
+  "parent": "mutantmore:mutantmore/kill_mutant_husk",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "mutantmore:mutant_jungle_zombie"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.kill_mutant_jungle_zombie.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "mutantmore:mutant_jungle_zombie_vine_seed"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.kill_mutant_jungle_zombie.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ]
+}

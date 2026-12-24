@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:adventure/play_jukebox_in_meadows",
+  "criteria": {
+    "fishy_feeling": {
+      "trigger": "spawn:fishy_feeling"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.spawn.fishy_feeling.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "spawn:music_disc_jammed"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.spawn.fishy_feeling.title"
+    }
+  },
+  "requirements": [
+    [
+      "fishy_feeling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:raydiate_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.fanta_ray.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.fanta_ray.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/enter_purple_soda",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

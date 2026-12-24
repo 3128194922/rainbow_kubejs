@@ -7,7 +7,7 @@
       "text": "后室通行证"
     },
     "description": {
-      "text": "取得后室通行证与电台呼叫器，准备进入 20 分钟一局的搜打撤副本。"
+      "text": "取得后室通行证与电台呼叫器，准备进入 BackroomRoguelike 的 20 分钟搜打撤副本。"
     },
     "frame": "goal",
     "show_toast": true,

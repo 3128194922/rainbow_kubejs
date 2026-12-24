@@ -1,0 +1,23 @@
+{
+  "parent": "ydtwo:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:sculk_shrieker"
+    },
+    "title": {
+      "translate": "advancements.ydtwo.uh_oh.title"
+    },
+    "description": {
+      "translate": "advancements.ydtwo.uh_oh.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "trigger_shrieker": {
+      "trigger": "ydtwo:twisted_shrieker_triggered"
+    }
+  }
+}

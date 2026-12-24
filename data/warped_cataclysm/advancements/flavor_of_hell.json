@@ -1,0 +1,27 @@
+{
+  "parent": "cataclysm:find_cursed_pyramid",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:test_necklace"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.flavor_of_hell.title",
+      "color": "green"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.flavor_of_hell.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "enter": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "warped_cataclysm:cinder_island"
+      }
+    }
+  }
+}

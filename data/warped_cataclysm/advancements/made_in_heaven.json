@@ -1,0 +1,33 @@
+{
+  "parent": "cataclysm:find_frosted_prison",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:heaven_key"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.made_in_heaven.title",
+      "color": "green"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.made_in_heaven.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "warped_cataclysm:heaven_key"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

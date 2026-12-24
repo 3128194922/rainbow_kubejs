@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:gummy_shark_blue"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.shark_bait.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.shark_bait.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_candy_cavity",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

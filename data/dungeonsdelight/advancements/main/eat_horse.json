@@ -1,0 +1,38 @@
+{
+  "parent": "dungeonsdelight:main/obtain_voracity",
+  "criteria": {
+    "kill_horse_with_voracity": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "player": {
+          "effects": {
+            "dungeonsdelight:voracity": {}
+          }
+        },
+        "entity": {
+          "type": "minecraft:horse"
+        }
+      }
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "dungeonsdelight.advancement.eat_horse.desc"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:saddle"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "dungeonsdelight.advancement.eat_horse"
+    }
+  },
+  "requirements": [
+    [
+      "kill_horse_with_voracity"
+    ]
+  ]
+}

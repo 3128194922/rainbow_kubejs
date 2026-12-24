@@ -1,0 +1,23 @@
+{
+  "parent": "ydtwo:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.ydtwo.soul_searcher.title"
+    },
+    "description": {
+      "translate": "advancements.ydtwo.soul_searcher.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "collect_soul": {
+      "trigger": "ydtwo:soul_collected"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "item": "netherexp:shotgun_fist",
+      "nbt": "{Damage:0}"
+    },
+    "title": {
+      "translate": "advancements.nether.angel_with_a_shotgun.title"
+    },
+    "description": {
+      "translate": "advancements.nether.angel_with_a_shotgun.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "netherexp:nether/eldritch_manipulation",
+  "criteria": {
+    "shot_trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "netherexp:shotguns"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "shot_trident"
+    ]
+  ]
+}

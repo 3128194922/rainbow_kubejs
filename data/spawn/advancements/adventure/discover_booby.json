@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "looked": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "player",
+                "looking_at": {
+                  "type": "spawn:booby"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.spawn.discover_booby.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "spawn:booby_egg"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.spawn.discover_booby.title"
+    }
+  },
+  "requirements": [
+    [
+      "looked"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

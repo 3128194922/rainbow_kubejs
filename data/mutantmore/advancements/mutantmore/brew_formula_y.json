@@ -1,0 +1,37 @@
+{
+  "parent": "mutantmore:mutantmore/root",
+  "criteria": {
+    "formula_y": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mutantmore:formula_y"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.brew_formula_y.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "mutantmore:formula_y"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.brew_formula_y.title"
+    }
+  },
+  "requirements": [
+    [
+      "formula_y"
+    ]
+  ]
+}

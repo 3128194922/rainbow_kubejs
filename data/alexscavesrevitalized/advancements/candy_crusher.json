@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:sundile_teeth_gilded"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.candy_crusher.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.candy_crusher.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/shot_gum",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

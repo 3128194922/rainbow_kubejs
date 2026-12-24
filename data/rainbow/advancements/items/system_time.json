@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:clock"
+    },
+    "title": {
+      "text": "时之沙漏"
+    },
+    "description": {
+      "text": "取得时钟，体验 TimeController 的时缓、时停与个人时间隔离。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "clock": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:clock"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/life_fieldguide",
+  "rewards": {
+    "experience": 80
+  },
+  "requirements": [
+    [
+      "clock"
+    ]
+  ]
+}

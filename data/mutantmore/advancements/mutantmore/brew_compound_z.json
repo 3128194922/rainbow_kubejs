@@ -1,0 +1,37 @@
+{
+  "parent": "mutantmore:mutantmore/brew_formula_y",
+  "criteria": {
+    "compound_z": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mutantmore:compound_z"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.brew_compound_z.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "mutantmore:compound_z"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.brew_compound_z.title"
+    }
+  },
+  "requirements": [
+    [
+      "compound_z"
+    ]
+  ]
+}

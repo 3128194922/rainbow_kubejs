@@ -1,0 +1,23 @@
+{
+  "parent": "ydtwo:peek_a_boom",
+  "display": {
+    "icon": {
+      "item": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.ydtwo.shut_down.title"
+    },
+    "description": {
+      "translate": "advancements.ydtwo.shut_down.description"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "stun_warden": {
+      "trigger": "ydtwo:warden_stunned"
+    }
+  }
+}

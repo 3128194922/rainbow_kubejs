@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "item": "netherexp:verdant_frogmist"
+    },
+    "title": {
+      "translate": "advancements.nether.froghorn.title"
+    },
+    "description": {
+      "translate": "advancements.nether.froghorn.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "netherexp:nether/blind_shot",
+  "criteria": {
+    "froglights": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "netherexp:ochre_frogmist"
+            ]
+          },
+          {
+            "items": [
+              "netherexp:pearlescent_frogmist"
+            ]
+          },
+          {
+            "items": [
+              "netherexp:verdant_frogmist"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "froglights"
+    ]
+  ]
+}

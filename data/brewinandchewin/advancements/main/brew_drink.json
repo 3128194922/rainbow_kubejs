@@ -1,0 +1,36 @@
+{
+  "parent": "brewinandchewin:main/place_keg",
+  "criteria": {
+    "has_drink": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "brewinandchewin:fermented_drinks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "brewinandchewin.advancement.brew_drink.desc"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "brewinandchewin:vodka"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "brewinandchewin.advancement.brew_drink"
+    }
+  },
+  "requirements": [
+    [
+      "has_drink"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

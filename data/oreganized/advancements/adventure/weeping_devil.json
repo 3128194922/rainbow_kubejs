@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "activated_gargoyle": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "oreganized:gargoyle"
+                ]
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "tag": "forge:ingots/silver"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.oreganized.weeping_devil.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "oreganized:gargoyle"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.oreganized.weeping_devil.title"
+    }
+  },
+  "requirements": [
+    [
+      "activated_gargoyle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

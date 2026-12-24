@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:gelatin_green"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.gelatin.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.gelatin.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/sweetish_fish_bucket",
+  "criteria": {
+    "gelatin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "alexscaves:gelatins"
+          }
+        ]
+      }
+    }
+  }
+}

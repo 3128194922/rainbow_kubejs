@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:tab_icon",
+      "nbt": "{DisplayEntityType:\"alexsmobs:skunk\"}"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.skunk.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.skunk.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/root",
+  "criteria": {
+    "ex": {
+      "trigger": "alexsmobs:skunk_spray"
+    }
+  },
+  "requirements": [
+    [
+      "ex"
+    ]
+  ]
+}

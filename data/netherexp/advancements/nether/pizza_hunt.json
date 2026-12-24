@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "item": "netherexp:nether_pizza_slice"
+    },
+    "title": {
+      "translate": "advancements.nether.pizza_hunt.title"
+    },
+    "description": {
+      "translate": "advancements.nether.pizza_hunt.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "minecraft:nether/find_fortress",
+  "criteria": {
+    "term": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "netherexp:nether_pizza_slice"
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "term"
+    ]
+  ]
+}

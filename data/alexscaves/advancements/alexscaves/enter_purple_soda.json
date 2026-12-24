@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:purple_soda_bucket"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.enter_purple_soda.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.enter_purple_soda.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/walk_on_rock_candy",
+  "criteria": {
+    "in_purple_soda": {
+      "conditions": {
+        "block": "alexscaves:purple_soda"
+      },
+      "trigger": "minecraft:enter_block"
+    }
+  }
+}

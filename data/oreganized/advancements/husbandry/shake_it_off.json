@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "shaken_thermometer": {
+      "conditions": {},
+      "trigger": "oreganized:shaken_thermometer"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.oreganized.shake_it_off.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "oreganized:thermometer",
+      "nbt": "{OreganizedHeat:1}"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.oreganized.shake_it_off.title"
+    }
+  },
+  "requirements": [
+    [
+      "shaken_thermometer"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

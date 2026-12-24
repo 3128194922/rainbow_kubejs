@@ -1,0 +1,33 @@
+{
+  "parent": "warped_cataclysm:obtain_warped_ember",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:warped_ignis_shield_icon"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.kill_warped_ignis.title"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.kill_warped_ignis.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "warped_ignis": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "warped_cataclysm:warped_ignis"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "warped_ignis"
+    ]
+  ]
+}

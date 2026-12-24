@@ -1,0 +1,67 @@
+{
+  "parent": "mutantmore:mutantmore/kill_a_mutant",
+  "criteria": {
+    "music_disc_adrenaline_rush": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mutantmore:music_disc_adrenaline_rush"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "music_disc_forces_unknown": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mutantmore:music_disc_forces_unknown"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "music_disc_aegis": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mutantmore:music_disc_aegis"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.mutantmore.get_all_discs.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:jukebox"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.mutantmore.get_all_discs.title"
+    }
+  },
+  "requirements": [
+    [
+      "music_disc_adrenaline_rush"
+    ],
+    [
+      "music_disc_forces_unknown"
+    ],
+    [
+      "music_disc_aegis"
+    ]
+  ]
+}

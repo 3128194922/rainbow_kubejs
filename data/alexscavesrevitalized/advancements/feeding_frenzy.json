@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:radgill_on_a_stick"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.feeding_frenzy.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.feeding_frenzy.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/radgill_bucket",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "alexscavesrevitalized:radgill_on_a_stick"
+      }
+    }
+  }
+}

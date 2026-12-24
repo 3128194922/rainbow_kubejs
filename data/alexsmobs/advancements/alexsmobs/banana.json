@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:banana"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.banana.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.banana.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/root",
+  "criteria": {
+    "banana": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "alexsmobs:bananas"
+          }
+        ]
+      }
+    }
+  }
+}

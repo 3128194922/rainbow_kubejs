@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:bioluminescent_torch"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.bioluminescent_torch.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.bioluminescent_torch.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/bioluminesscence",
+  "criteria": {
+    "bioluminescent_torch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:bioluminescent_torch"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

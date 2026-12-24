@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:radiant_essence"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.radiant_essence.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.radiant_essence.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/licowitch_tower",
+  "criteria": {
+    "mussel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:radiant_essence"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

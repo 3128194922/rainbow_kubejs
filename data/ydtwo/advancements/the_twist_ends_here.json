@@ -1,0 +1,28 @@
+{
+  "parent": "ydtwo:uh_oh",
+  "display": {
+    "icon": {
+      "item": "minecraft:reinforced_deepslate"
+    },
+    "title": {
+      "translate": "advancements.ydtwo.the_twist_ends_here.title"
+    },
+    "description": {
+      "translate": "advancements.ydtwo.the_twist_ends_here.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "kill_twisted_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "ydtwo:twisted_warden"
+        }
+      }
+    }
+  }
+}

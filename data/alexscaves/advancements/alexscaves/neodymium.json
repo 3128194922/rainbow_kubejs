@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:raw_scarlet_neodymium"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.neodymium.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.neodymium.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_magnetic_caves",
+  "criteria": {
+    "azure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:raw_azure_neodymium"
+            ]
+          }
+        ]
+      }
+    },
+    "scarlet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:raw_scarlet_neodymium"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "endergetic:end/find_poise_forest",
+  "criteria": {
+    "puff_bug_bottle": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "endergetic:puffbug_bottle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.endergetic.end.catch_puff_bug.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "endergetic:puffbug_bottle"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.endergetic.end.catch_puff_bug.title"
+    }
+  },
+  "requirements": [
+    [
+      "puff_bug_bottle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

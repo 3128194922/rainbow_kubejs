@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:caramel_apple"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.caramel_apple.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.caramel_apple.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/caramel",
+  "criteria": {
+    "mussel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:caramel_apple"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:husbandry/plant_seed",
+  "criteria": {
+    "ancient_apple_overlevel": {
+      "trigger": "quark:ancient_fruit_overlevel"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.quark.ancient_apple_overlevel.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "quark:ancient_fruit"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.quark.ancient_apple_overlevel.title"
+    }
+  },
+  "requirements": [
+    [
+      "ancient_apple_overlevel"
+    ]
+  ],
+  "conditions": [
+    {
+      "type": "quark:advancement_flag",
+      "flag": "ancient_fruit_xp"
+    }
+  ]
+}

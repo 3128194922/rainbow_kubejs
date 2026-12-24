@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:dinosaur_train"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.dinosaurs_minecart.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.dinosaurs_minecart.desc"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_dinosaur",
+  "criteria": {
+    "dinosaurs_minecart": {
+      "trigger": "alexscaves:dinosaurs_minecart"
+    }
+  }
+}

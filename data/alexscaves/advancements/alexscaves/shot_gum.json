@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:shot_gum"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.shot_gum.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.shot_gum.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_gumbeeper",
+  "criteria": {
+    "shot_gum": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:shot_gum"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

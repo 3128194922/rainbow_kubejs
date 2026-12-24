@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:sweetish_fish_red"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.fish_are_friends.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.fish_are_friends.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscavesrevitalized:shark_bait",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

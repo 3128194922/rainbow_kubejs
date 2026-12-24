@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:hologram_projector"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.hologram_projector.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.hologram_projector.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_notor",
+  "criteria": {
+    "hologram_projector": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:hologram_projector"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@
       "text": "迷你月球"
     },
     "description": {
-      "text": "取得 rainbow:mini_moon：牵引或推开周围生物，还能触发流星雨彩蛋。"
+      "text": "取得 rainbow:mini_moon：牵引或推开生物，并联动 MoonJS 触发流星雨彩蛋。"
     },
     "frame": "task",
     "show_toast": true,

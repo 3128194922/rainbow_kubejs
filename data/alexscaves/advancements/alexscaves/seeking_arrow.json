@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:seeking_arrow"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.seeking_arrow.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.seeking_arrow.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/neodymium_ingot",
+  "criteria": {
+    "seeking_arrow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:seeking_arrow"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

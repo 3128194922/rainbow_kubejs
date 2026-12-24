@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:magnetic_levitation_rail"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.magnetic_levitation_rail.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.magnetic_levitation_rail.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/neodymium_ingot",
+  "criteria": {
+    "rail": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:magnetic_levitation_rail"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

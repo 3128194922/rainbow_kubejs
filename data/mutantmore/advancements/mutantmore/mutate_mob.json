@@ -1,0 +1,28 @@
+{
+  "parent": "mutantmore:mutantmore/brew_formula_y",
+  "display": {
+    "icon": {
+      "item": "mutantmore:incomplete_compound_z"
+    },
+    "title": {
+      "translate": "advancements.mutantmore.mutate_mob.title"
+    },
+    "description": {
+      "translate": "advancements.mutantmore.mutate_mob.description"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "mutated": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "mutated"
+    ]
+  ]
+}

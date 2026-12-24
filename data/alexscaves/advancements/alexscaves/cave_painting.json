@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:cave_painting_tremorsaurus"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.cave_painting.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.cave_painting.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/limestone",
+  "criteria": {
+    "cave_painting": {
+      "trigger": "alexscaves:cave_painting"
+    }
+  }
+}

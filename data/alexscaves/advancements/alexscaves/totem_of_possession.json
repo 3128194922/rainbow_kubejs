@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:totem_of_possession"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.totem_of_possession.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.totem_of_possession.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_watcher",
+  "criteria": {
+    "totem_of_possession": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:totem_of_possession"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "environmental:husbandry/truffle_shuffle",
+  "criteria": {
+    "find_truffle": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "environmental:truffle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.environmental.husbandry.find_truffle.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "environmental:truffle"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.environmental.husbandry.find_truffle.title"
+    }
+  },
+  "requirements": [
+    [
+      "find_truffle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

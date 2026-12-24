@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscavesrevitalized:gelatin_block_red"
+    },
+    "title": {
+      "translate": "advancements.alexscavesrevitalized.grandmas_ashes.title"
+    },
+    "description": {
+      "translate": "advancements.alexscavesrevitalized.grandmas_ashes.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscavesrevitalized:shark_bait",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

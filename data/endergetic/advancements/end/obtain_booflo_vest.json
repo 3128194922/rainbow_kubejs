@@ -1,0 +1,39 @@
+{
+  "parent": "endergetic:end/find_poise_forest",
+  "criteria": {
+    "booflo_vest": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "endergetic:booflo_vest"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.endergetic.end.obtain_booflo_vest.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "endergetic:booflo_vest",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.endergetic.end.obtain_booflo_vest.title"
+    }
+  },
+  "requirements": [
+    [
+      "booflo_vest"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

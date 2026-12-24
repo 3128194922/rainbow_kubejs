@@ -1,0 +1,23 @@
+{
+  "parent": "fieldguide:first_discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:diamond_sword"
+    },
+    "title": {
+      "translate": "advancements.fieldguide.quick_review.title"
+    },
+    "description": {
+      "translate": "advancements.fieldguide.quick_review.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "scan_and_kill": {
+      "trigger": "fieldguide:scan_and_kill"
+    }
+  }
+}

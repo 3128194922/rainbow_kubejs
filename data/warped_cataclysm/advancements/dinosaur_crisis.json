@@ -1,0 +1,29 @@
+{
+  "parent": "warped_cataclysm:flavor_of_hell",
+  "display": {
+    "icon": {
+      "item": "warped_cataclysm:remnant_scout_icon"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.dinosaur_crisis.title",
+      "color": "dark_purple"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.dinosaur_crisis.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "remnant": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "warped_cataclysm:nether_remnant"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:rainbow_glass"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.rainbow_glass.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.rainbow_glass.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/rainbow_jelly",
+  "criteria": {
+    "gustmaker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:rainbow_glass"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

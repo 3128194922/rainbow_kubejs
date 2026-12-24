@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "island": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biome": "spawn:cold_island"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.spawn.find_cold_island.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "spawn:reefstone"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.spawn.find_cold_island.title"
+    }
+  },
+  "requirements": [
+    [
+      "island"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

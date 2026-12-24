@@ -1,0 +1,24 @@
+{
+  "parent": "warped_cataclysm:made_in_heaven",
+  "display": {
+    "icon": {
+      "item": "cataclysm:soul_render"
+    },
+    "title": {
+      "translate": "advancements.warped_cataclysm.shinjuku_showdown.title",
+      "color": "green"
+    },
+    "description": {
+      "translate": "advancements.warped_cataclysm.shinjuku_showdown.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "witness": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

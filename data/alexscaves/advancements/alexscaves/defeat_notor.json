@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:notor_gizmo"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.defeat_notor.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.defeat_notor.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_magnetic_caves",
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "alexscaves:notor"
+        }
+      }
+    }
+  }
+}

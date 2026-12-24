@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:conversion_crucible"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.conversion_crucible.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.conversion_crucible.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/radiant_essence",
+  "criteria": {
+    "mussel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:conversion_crucible"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

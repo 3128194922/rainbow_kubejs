@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:dreadbow"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.dreadbow.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.dreadbow.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/shadow_silk",
+  "criteria": {
+    "dreadbow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:dreadbow"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

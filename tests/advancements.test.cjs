@@ -4,8 +4,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const {
+  DATA_DIR,
   TARGET_DIR,
   buildAdvancements,
+  buildSuppressedAdvancement,
+  loadExternalAdvancements,
 } = require('../tools/advancements/generate.cjs')
 
 const KUBEJS_ROOT = path.resolve(__dirname, '..')
@@ -25,7 +28,7 @@ function loadGeneratedEntries() {
 
 test('advancement files match the declarative generator output', () => {
   const entries = loadGeneratedEntries()
-  assert.equal(entries.length, 82)
+  assert.equal(entries.length, 114)
   assert.ok(entries.every((entry) => entry.diskJson !== null))
   assert.deepEqual(entries[0].diskJson, entries[0].json)
   assert.deepEqual(entries.at(-1).diskJson, entries.at(-1).json)
@@ -43,6 +46,120 @@ test('advancement files match the declarative generator output', () => {
   const expected = new Set(entries.map((entry) => path.resolve(entry.filePath)))
   assert.equal(files.length, entries.length)
   assert.ok(files.every((filePath) => expected.has(path.resolve(filePath))))
+})
+
+test('every external route root is hidden and every child is silent', () => {
+  const external = loadExternalAdvancements()
+  assert.equal(external.length, 919)
+
+  const namespaces = new Set(external.map((entry) => entry.namespace))
+  assert.equal(namespaces.size, 33)
+  assert.equal(namespaces.has('rainbow'), false)
+
+  const roots = external.filter((entry) => !entry.parent)
+  assert.equal(roots.length, 25)
+
+  for (const entry of external) {
+    const outputPath = path.join(
+      DATA_DIR,
+      entry.namespace,
+      'advancements',
+      `${entry.path}.json`,
+    )
+    assert.equal(fs.existsSync(outputPath), true, entry.path)
+    const json = JSON.parse(fs.readFileSync(outputPath, 'utf8'))
+    assert.deepEqual(json, buildSuppressedAdvancement(entry))
+    assert.equal(json.rewards, undefined)
+    if (entry.parent) {
+      assert.equal(json.parent, entry.parent)
+      assert.equal(json.display.hidden, true)
+      assert.equal(json.display.show_toast, false)
+      assert.equal(json.display.announce_to_chat, false)
+    } else {
+      assert.equal(json.parent, undefined)
+      assert.equal(json.display, undefined)
+      assert.deepEqual(Object.keys(json.criteria), ['disabled'])
+      assert.equal(json.criteria.disabled.trigger, 'minecraft:impossible')
+    }
+  }
+})
+
+test('no external visible root or toast survives outside the two Rainbow roots', () => {
+  const visibleRoots = []
+  const noisyChildren = []
+  for (const namespaceDir of fs.readdirSync(DATA_DIR, { withFileTypes: true })) {
+    if (!namespaceDir.isDirectory()) continue
+    if (namespaceDir.name === 'rainbow') continue
+    const advancementsDir = path.join(DATA_DIR, namespaceDir.name, 'advancements')
+    if (!fs.existsSync(advancementsDir)) continue
+
+    function walk(directory) {
+      for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
+        const fullPath = path.join(directory, item.name)
+        if (item.isDirectory()) {
+          walk(fullPath)
+          continue
+        }
+        if (!item.name.endsWith('.json')) continue
+        const json = JSON.parse(fs.readFileSync(fullPath, 'utf8'))
+        if (!json.parent && json.display) visibleRoots.push(fullPath)
+        if (json.display && (json.display.show_toast || json.display.announce_to_chat)) {
+          noisyChildren.push(fullPath)
+        }
+      }
+    }
+    walk(advancementsDir)
+  }
+  assert.deepEqual(visibleRoots, [])
+  assert.deepEqual(noisyChildren, [])
+})
+
+test('all external content namespaces are represented in the Rainbow routes', () => {
+  const entries = loadGeneratedEntries()
+  const routeText = entries
+    .map((entry) => JSON.stringify(entry.json))
+    .join('\n')
+  const namespaces = new Set(
+    loadExternalAdvancements().map((entry) => entry.namespace),
+  )
+
+  for (const namespace of namespaces) {
+    if (namespace === 'fieldguide') {
+      assert.match(routeText, /Field Guide/)
+      continue
+    }
+    assert.ok(
+      routeText.includes(`${namespace}:`),
+      `Rainbow routes do not reference namespace ${namespace}`,
+    )
+  }
+})
+
+test('major KubeJS and modified-mod systems are represented in the routes', () => {
+  const routeText = loadGeneratedEntries()
+    .map((entry) => JSON.stringify(entry.json))
+    .join('\n')
+
+  for (const system of [
+    'shiledattack',
+    'MiniBoss',
+    'GatewaysJS',
+    'Combat Roll',
+    'MechanicianCombat',
+    'TimeController',
+    'MineTeam',
+    'BetterVillageSystem',
+    'Dyeing',
+    'Helldivers',
+    'Scepter of Dominion',
+    'SetJS',
+    'MoonJS',
+    'Moreattribute',
+    'BackroomRoguelike',
+    'Field Guide',
+  ]) {
+    assert.ok(routeText.includes(system), `Rainbow routes do not reference ${system}`)
+  }
 })
 
 test('legacy rainbow advancement files are fully removed', () => {

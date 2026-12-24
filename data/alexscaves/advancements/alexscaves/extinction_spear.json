@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:extinction_spear"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.extinction_spear.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.extinction_spear.desc"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/defeat_luxtructosaurus",
+  "criteria": {
+    "dreadbow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:extinction_spear"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

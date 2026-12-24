@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:adventure/play_jukebox_in_meadows",
+  "criteria": {
+    "play_jukebox_in_seagrass_meadows": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "biome": "spawn:seagrass_meadow",
+              "block": {
+                "blocks": [
+                  "minecraft:jukebox"
+                ]
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "tag": "minecraft:music_discs"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.spawn.play_jukebox_in_seagrass_meadows.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:jukebox"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.spawn.play_jukebox_in_seagrass_meadows.title"
+    }
+  },
+  "requirements": [
+    [
+      "play_jukebox_in_seagrass_meadows"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

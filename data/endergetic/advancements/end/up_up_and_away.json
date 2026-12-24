@@ -1,0 +1,29 @@
+{
+  "parent": "endergetic:end/eat_bolloom_fruit",
+  "criteria": {
+    "up_up_and_away": {
+      "trigger": "endergetic:up_up_and_away"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.endergetic.end.up_up_and_away.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "endergetic:bolloom_balloon"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.endergetic.end.up_up_and_away.title"
+    }
+  },
+  "requirements": [
+    [
+      "up_up_and_away"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

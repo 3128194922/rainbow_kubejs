@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:golden_sword"
+    },
+    "title": {
+      "translate": "advancements.nether.overkill.title"
+    },
+    "description": {
+      "translate": "advancements.nether.overkill.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "minecraft:nether/brew_potion",
+  "criteria": {
+    "overkill": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "damage": {
+          "dealt": {
+            "min": 20
+          },
+          "type": {
+            "tags": [
+              {
+                "id": "netherexp:overkill_valid",
+                "expected": true
+              }
+            ]
+          }
+        },
+        "entity": []
+      }
+    }
+  },
+  "requirements": [
+    [
+      "overkill"
+    ]
+  ]
+}

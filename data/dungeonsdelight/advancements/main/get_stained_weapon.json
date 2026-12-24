@@ -1,0 +1,39 @@
+{
+  "parent": "dungeonsdelight:main/get_stained_scrap",
+  "criteria": {
+    "get_stained_weapon": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "dungeonsdelight:stained_cleaver",
+              "dungeonsdelight:stained_knife"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "dungeonsdelight.advancement.get_stained_weapon.desc"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "item": "dungeonsdelight:stained_knife"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "dungeonsdelight.advancement.get_stained_weapon"
+    }
+  },
+  "requirements": [
+    [
+      "get_stained_weapon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

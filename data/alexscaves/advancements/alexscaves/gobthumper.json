@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:gobthumper"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.gobthumper.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.gobthumper.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/candy_cane_hook",
+  "criteria": {
+    "gobthumper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexscaves:gobthumper"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

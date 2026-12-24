@@ -1,0 +1,30 @@
+{
+  "parent": "oreganized:story/like_the_romans",
+  "criteria": {
+    "stunned": {
+      "conditions": {},
+      "trigger": "oreganized:profound_brain_damage"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.oreganized.profound_brain_damage.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "oreganized:molten_lead_bucket"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.oreganized.profound_brain_damage.title"
+    }
+  },
+  "requirements": [
+    [
+      "stunned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

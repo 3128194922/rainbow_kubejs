@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:corrodent_teeth"
+    },
+    "title": {
+      "translate": "advancements.alexscaves.defeat_corrodent.title"
+    },
+    "description": {
+      "translate": "advancements.alexscaves.defeat_corrodent.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexscaves:alexscaves/discover_forlorn_hollows",
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "alexscaves:corrodent"
+        }
+      }
+    }
+  }
+}

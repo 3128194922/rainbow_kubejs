@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:echolocator"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.echolocator.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.echolocator.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/save_cachalot_whale",
+  "criteria": {
+    "echolocator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:echolocator"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

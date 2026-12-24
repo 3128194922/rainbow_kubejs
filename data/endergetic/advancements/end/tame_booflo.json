@@ -1,0 +1,29 @@
+{
+  "parent": "endergetic:end/find_poise_forest",
+  "criteria": {
+    "tamed_booflo": {
+      "trigger": "endergetic:tamed_booflo"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.endergetic.end.tame_booflo.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "endergetic:booflo_hide"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.endergetic.end.tame_booflo.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed_booflo"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

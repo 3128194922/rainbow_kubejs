@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:husbandry/tactical_fishing",
+  "criteria": {
+    "catch_octopus_in_nautilus_shell": {
+      "trigger": "spawn:catch_octopus_in_nautilus_shell"
+    }
+  },
+  "display": {
+    "title": {
+      "translate": "advancements.spawn.catch_octopus_in_nautilus_shell.title"
+    },
+    "description": {
+      "translate": "advancements.spawn.catch_octopus_in_nautilus_shell.description"
+    },
+    "icon": {
+      "item": "spawn:captured_octopus",
+      "nbt": "{Item:{id:\"minecraft:nautilus_shell\", Count:1b}}"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "catch_octopus_in_nautilus_shell"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

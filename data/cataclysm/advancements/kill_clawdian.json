@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:chitin_claw"
+    },
+    "title": {
+      "translate": "advancements.cataclysm.kill_clawdian.title"
+    },
+    "description": {
+      "translate": "advancements.cataclysm.kill_clawdian.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "cataclysm:find_acropolis",
+  "criteria": {
+    "endergolem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:clawdian"
+        }
+      }
+    }
+  }
+}

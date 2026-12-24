@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexsmobs:squid_grapple"
+    },
+    "title": {
+      "translate": "advancements.alexsmobs.squid_grapple.title"
+    },
+    "description": {
+      "translate": "advancements.alexsmobs.squid_grapple.desc"
+    },
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "parent": "alexsmobs:alexsmobs/lost_tentacle",
+  "criteria": {
+    "capsid": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alexsmobs:squid_grapple"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

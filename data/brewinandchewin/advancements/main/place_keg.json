@@ -1,0 +1,37 @@
+{
+  "parent": "brewinandchewin:main/root",
+  "criteria": {
+    "placed_keg": {
+      "conditions": {
+        "location": [
+          {
+            "block": "brewinandchewin:keg",
+            "condition": "minecraft:block_state_property"
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "brewinandchewin.advancement.place_keg.desc"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "brewinandchewin:keg"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "brewinandchewin.advancement.place_keg"
+    }
+  },
+  "requirements": [
+    [
+      "placed_keg"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

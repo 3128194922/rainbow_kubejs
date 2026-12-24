@@ -1,0 +1,28 @@
+{
+  "parent": "species:species/v2/obtain_cruncher_egg",
+  "display": {
+    "icon": {
+      "item": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.species.feed_cruncher.title"
+    },
+    "description": {
+      "translate": "advancements.species.feed_cruncher.description"
+    },
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "feed_cruncher": {
+      "trigger": "species:feed_cruncher"
+    }
+  },
+  "requirements": [
+    [
+      "feed_cruncher"
+    ]
+  ]
+}

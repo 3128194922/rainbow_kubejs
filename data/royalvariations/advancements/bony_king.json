@@ -1,0 +1,39 @@
+{
+  "parent": "royalvariations:royal_variations",
+  "display": {
+    "icon": {
+      "item": "royalvariations:bony_king_icon"
+    },
+    "title": {
+      "translate": "advancements.royalvariations.bony_king.title"
+    },
+    "description": {
+      "translate": "advancements.royalvariations.bony_king.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "royal_skeleton": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "royalvariations:royal_skeleton"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "requirements": [
+    [
+      "royal_skeleton"
+    ]
+  ]
+}

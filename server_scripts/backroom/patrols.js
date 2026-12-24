@@ -30,7 +30,7 @@ const BACKROOM_PATROL_FALLBACK = {
     phases: []
   },
   profiles: [],
-  portals: { spawnMinDistance: 2.5, spawnMaxDistance: 8.0, profiles: [] }
+  portals: { spawnMinDistance: 2.5, spawnMaxDistance: 8.0, leashSafetyMargin: 16, leashRange: 1024, profiles: [] }
 }
 
 let backroomPatrolConfigErrors = {}
@@ -706,11 +706,31 @@ function backroomPatrolSpawnPortal(level, player, extractionPos, state) {
     return portal
 }
 
+// 3×3 区块从电台所在中心区块任一角到最远外角最多 32√2 格；再加传送门偏移与移动余量，避免拉脱关门。
+function backroomPatrolPortalMinimumLeashRange(portalConfig) {
+    let portalOffset = Math.max(
+        Math.abs(backroomPatrolNumber(portalConfig.spawnMinDistance, 2.5)),
+        Math.abs(backroomPatrolNumber(portalConfig.spawnMaxDistance, 8.0))
+    )
+    let safetyMargin = Math.max(0, backroomPatrolNumber(portalConfig.leashSafetyMargin, 16))
+    return Math.ceil(32.0 * 1.4142135623730951 + portalOffset + safetyMargin)
+}
+
+function backroomPatrolPortalLeashRange(portalConfig, spawnRange) {
+    let configured = Math.max(spawnRange, backroomPatrolNumber(portalConfig.leashRange, 1024))
+    let required = backroomPatrolPortalMinimumLeashRange(portalConfig)
+    if (configured < required) {
+        backroomPatrolLog('提升挑战门防脱战范围', '配置=' + configured + '，按外围刷怪距离提升到=' + required)
+        return required
+    }
+    return configured
+}
+
 function backroomPatrolRegisterPortals() {
     let portalConfig = BACKROOM_PATROL_CONFIG.portals
     if (portalConfig == null || portalConfig.profiles == null) return
     let spawnRange = Math.max(1, backroomPatrolNumber(portalConfig.spawnRange, 8))
-    let leashRange = Math.max(spawnRange, backroomPatrolNumber(portalConfig.leashRange, 1024))
+    let leashRange = backroomPatrolPortalLeashRange(portalConfig, spawnRange)
     for (let profile of portalConfig.profiles) {
         if (profile == null || profile.id == null) continue
         try {

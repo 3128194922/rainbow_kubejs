@@ -266,6 +266,7 @@
     "spawnMinDistance": 2.5,
     "spawnMaxDistance": 8.0,
     "spawnRange": 8,
+    "leashSafetyMargin": 16,
     "leashRange": 1024,
     "profiles": [
       {

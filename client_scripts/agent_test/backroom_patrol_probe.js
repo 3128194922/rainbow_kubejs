@@ -13,6 +13,7 @@
     }
     const backroomStateOnly = backroomProbeRunId.indexOf('-state-') >= 0
     const backroomExtractionOnly = backroomProbeRunId.indexOf('-extract-') >= 0
+    const backroomLeashOnly = backroomProbeRunId.indexOf('-leash-') >= 0
 
     let page = null
     let stage = 'startup'
@@ -312,7 +313,74 @@
         })
     }
 
+    function runLeashScenario() {
+        let station = null
+        return enterWorld(String(PlaywrightTest.worldName())).then(function () {
+            ensureTestUnpaused('after-world')
+            stage = 'prepare-test-game-mode'
+            return page.chat().command('gamemode creative @s')
+        }).then(function () {
+            stage = 'prepare-entry'
+            return page.chat().command('clear @s')
+        }).then(function () {
+            return page.chat().command('give @s backroomroguelike:backroom_entry 1')
+        }).then(function () {
+            return page.waitForTimeout(400)
+        }).then(function () {
+            stage = 'enter-backroom'
+            return useEntryUntilBackroom(2)
+        }).then(function (world) {
+            ensureTestUnpaused('after-backroom')
+            record('entered-backroom', String(world.get('dimension')))
+            return page.waitForTimeout(1000)
+        }).then(function () {
+            return page.chat().command('gamemode survival @s')
+        }).then(function () {
+            return page.chat().command('effect give @s minecraft:resistance 300 4')
+        }).then(function () {
+            return page.chat().command('effect give @s minecraft:regeneration 300 2')
+        }).then(function () {
+            stage = 'start-extraction'
+            station = startExtractionNearPlayer()
+            return page.waitForTimeout(21000)
+        }).then(function () {
+            return waitForPortalWave(14)
+        }).then(function (snapshot) {
+            record('leash-initial', JSON.stringify({
+                portals: snapshot.portals.length,
+                portalMobs: snapshot.portalMobs.length
+            }))
+            assertProbe(snapshot.portals.length === 1, 'portal count=' + snapshot.portals.length)
+            assertProbe(snapshot.portalMobs.length >= 2, 'portal mob count=' + snapshot.portalMobs.length)
+            assertPortalMobsInOuterChunks(snapshot, station, 'leash')
+            let mob = snapshot.portalMobs[0]
+            let portal = snapshot.portals[0]
+            let targetX = portal.x + 80.5
+            let targetY = portal.y
+            let targetZ = portal.z + 0.5
+            record('leash-teleport-mob', 'from=' + mob.x + ',' + mob.y + ',' + mob.z +
+                ',to=' + targetX + ',' + targetY + ',' + targetZ)
+            let selector = '@e[type=minecraft:skeleton,x=' + mob.x + ',y=' + mob.y + ',z=' + mob.z +
+                ',distance=..3,limit=1]'
+            return page.chat().command('tp ' + selector + ' ' + targetX + ' ' + targetY + ' ' + targetZ)
+        }).then(function () {
+            return page.waitForTimeout(3500)
+        }).then(function () {
+            let after = snapshotBackroom()
+            record('leash-after-pull', JSON.stringify({
+                portals: after.portals,
+                portalMobs: after.portalMobs.length
+            }))
+            assertProbe(after.portals.length === 1, 'portal closed after pulling mob 80 blocks')
+            assertProbe(after.portals[0].gatewayActive, 'portal wave became inactive after pulling mob 80 blocks')
+            return screenshot('backroom-leash-guard')
+        }).then(function () {
+            PlaywrightTest.finish('PASS', 'Live extraction gate leash guard verified: mob pulled 80 blocks, portal remained active')
+        })
+    }
+
     function runScenario() {
+        if (backroomLeashOnly) return runLeashScenario()
         let station = null
         let initialAttempt = 0
         let resetAttempt = 0

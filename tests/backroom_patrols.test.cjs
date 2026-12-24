@@ -321,6 +321,16 @@ test('配置注册两个无奖励无惩罚挑战门，默认掉落率为 0', () 
   }
 });
 
+test('挑战门防脱战范围按 3×3 外围刷怪几何距离计算下限，配置过小会自动抬高', () => {
+  const h = harness();
+  assert.equal(typeof h.context.backroomPatrolPortalMinimumLeashRange, 'function');
+  const base = { spawnMinDistance: 2.5, spawnMaxDistance: 8.0, leashSafetyMargin: 16 };
+  const required = h.context.backroomPatrolPortalMinimumLeashRange(base);
+  assert.ok(required >= 70, 'required leash=' + required);
+  assert.equal(h.context.backroomPatrolPortalLeashRange(Object.assign({}, base, { leashRange: 8 }), 8), required);
+  assert.equal(h.context.backroomPatrolPortalLeashRange(Object.assign({}, base, { leashRange: 1024 }), 8), 1024);
+});
+
 test('MiniBoss 桥接导出与血月同款 Dyeing 滚动特效入口', () => {
   const bridge = fs.readFileSync(path.join(root, 'server_scripts', 'mini_boss_system', 'bridge.js'), 'utf8');
   const patrols = fs.readFileSync(scriptPath, 'utf8');
@@ -369,6 +379,7 @@ test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤
   }
   assert.equal(config.extractionPatrol.startDelayTicks, 400);
   assert.ok(config.extractionPatrol.phases.some(phase => phase.id === 'final_climax' && phase.climax === true));
+  assert.equal(config.portals.leashSafetyMargin, 16);
   assert.ok(config.portals.leashRange >= 1024);
   for (const profile of config.portals.profiles) {
     assert.ok(profile.waves.every(wave => wave.maxTime === 3600));

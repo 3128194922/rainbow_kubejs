@@ -32,6 +32,7 @@ test('驱动只通过真实菜单进入本地测试服务器并保留证据', ()
     assert.match(source, /runId\.indexOf\('pwsp-shadowperf-'\) === 0/);
     assert.match(source, /runId\.indexOf\('pwsp-swayperf-'\) === 0/);
     assert.match(source, /runId\.indexOf\('pwsp-optperf-'\) === 0/);
+    assert.match(source, /runId\.indexOf\('pw-voidquiver-'\) === 0\) return/);
     assert.doesNotMatch(source, /\?\./);
 });
 
@@ -45,6 +46,22 @@ test('优化性能探针只在 optperf runId 下触发且不直接加载 Java �
     assert.match(probeSource, /optperf-summary/);
     assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /Java\.loadClass/);
+    assert.doesNotMatch(probeSource, /\?\./);
+});
+
+test('虚无箭袋探针只在 pw-voidquiver runId 下触发并验证力场加速', () => {
+    const probe = path.join(__dirname, '..', 'client_scripts', 'agent_test', 'void_quiver_probe.js');
+    const probeSource = fs.readFileSync(probe, 'utf8');
+    assert.match(probeSource, /probeRunId\.indexOf\('pw-voidquiver-'\) !== 0/);
+    assert.match(probeSource, /curios replace charm 0 @s with mysticartifacts:void_quiver/);
+    assert.match(probeSource, /page\.input\(\)\.hold\('use', 1400\)/);
+    assert.match(probeSource, /data get entity /);
+    assert.match(probeSource, /hasBoostTag/);
+    assert.match(probeSource, /VoidQuiverBoosted:\\s\*1b/);
+    assert.match(probeSource, /shootAndRead\('baseline'\)/);
+    assert.match(probeSource, /shootAndRead\('boosted'\)/);
+    assert.match(probeSource, /void-quiver-unowned-arrow/);
+    assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /\?\./);
 });
 

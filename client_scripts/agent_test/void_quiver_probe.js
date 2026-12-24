@@ -198,6 +198,32 @@
         })
     }
 
+    function verifyClientWearing() {
+        let wearing = false
+        try {
+            var vqMinecraftClass = Java.loadClass('net.minecraft.client.Minecraft')
+            var vqItemClass = Java.loadClass('com.uniye.mysticartifacts.item.impl.VoidQuiverItem')
+            var vqClientPlayer = vqMinecraftClass.getInstance().player
+            wearing = Boolean(vqItemClass.isWearing(vqClientPlayer))
+            record('void-quiver-client-wearing', String(wearing))
+        } catch (error) {
+            record('void-quiver-client-wearing-error', String(error))
+        }
+        if (!wearing) {
+            throw new Error('client Curios state does not report the equipped Void Quiver')
+        }
+    }
+
+    function setCameraMode(mode) {
+        try {
+            var vqMcClass = Java.loadClass('net.minecraft.client.Minecraft')
+            var vqCameraTypeClass = Java.loadClass('net.minecraft.client.CameraType')
+            vqMcClass.getInstance().options.setCameraType(vqCameraTypeClass[mode])
+        } catch (error) {
+            record('void-quiver-camera-error', String(error))
+        }
+    }
+
     function runScenario() {
         return command('gamerule sendCommandFeedback true', 200)
             .then(function () {
@@ -257,7 +283,14 @@
             }).then(function () {
                 return page.waitForTimeout(1000)
             }).then(function () {
+                verifyClientWearing()
+                setCameraMode('THIRD_PERSON_BACK')
+                return page.waitForTimeout(400)
+            }).then(function () {
                 return screenshot('void-quiver-fields')
+            }).then(function () {
+                setCameraMode('FIRST_PERSON')
+                return page.waitForTimeout(300)
             }).then(function () {
                 return shootAndRead('boosted')
             }).then(function () {

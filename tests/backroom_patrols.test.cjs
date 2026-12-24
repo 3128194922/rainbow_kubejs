@@ -547,6 +547,29 @@ test('撤离增援在配置冷却到期时清除上一队并刷新下一队', ()
   assert.equal(second.some(id => first.includes(id)), false);
 });
 
+test('撤离巡逻交战中的怪物不因寿命到期消失，未交战旧队仍会清理', () => {
+  const h = harness();
+  h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 1;
+  h.elapsedTicks = 0;
+  h.step(0, 20);
+  h.step(0, 400);
+  const first = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.equal(first.length, 3);
+  const engaged = first[0];
+  engaged.target = { isAlive: () => true };
+  h.step(10000, 200);
+  assert.equal(engaged.removed, false, 'engaged extraction patrol expired while fighting');
+  const after = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.ok(after.some(mob => String(mob.uuid) === String(engaged.uuid)),
+    'engaged extraction patrol disappeared after lifetime');
+  assert.ok(after.length <= 24, 'extraction patrol count exceeded maxActiveEntities: ' + after.length);
+  engaged.target = null;
+  h.step(10000, 200);
+  assert.equal(engaged.removed, true, 'unengaged extraction patrol did not expire after lifetime');
+});
+
 test('撤离阶段随音乐副歌与终章高潮提高波次人数和刷新频率', () => {
   const h = harness();
   const player = h.player('p1');

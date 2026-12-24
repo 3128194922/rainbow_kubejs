@@ -18,6 +18,7 @@
     "cooldownTicks": 200,
     "retryTicks": 40,
     "squadSize": 3,
+    "maxActiveEntities": 24,
     "spawnMinDistance": 20,
     "spawnMaxDistance": 32,
     "maxLifetimeTicks": 200,

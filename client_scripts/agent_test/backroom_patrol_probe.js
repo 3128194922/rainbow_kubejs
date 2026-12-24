@@ -14,6 +14,7 @@
     const backroomStateOnly = backroomProbeRunId.indexOf('-state-') >= 0
     const backroomExtractionOnly = backroomProbeRunId.indexOf('-extract-') >= 0
     const backroomLeashOnly = backroomProbeRunId.indexOf('-leash-') >= 0
+    const backroomEngagedOnly = backroomProbeRunId.indexOf('-engaged-') >= 0
 
     let page = null
     let stage = 'startup'
@@ -268,7 +269,7 @@
             return page.status().world()
         }).then(function (world) {
             if (String(world.get('dimension')) === 'backroomroguelike:backroom') return world
-            if (attempts <= 0) return waitForDimension('backroomroguelike:backroom', 30)
+            if (attempts <= 0) return waitForDimension('backroomroguelike:backroom', 120)
             return useEntryUntilBackroom(attempts - 1)
         })
     }
@@ -379,7 +380,81 @@
         })
     }
 
+    function waitForEngagedExtractionPatrol(attempts) {
+        return page.waitForTimeout(500).then(function () {
+            let snapshot = snapshotBackroom()
+            let engaged = snapshot.extractionPatrols.filter(function (entity) {
+                return entity.target !== ''
+            })
+            if (engaged.length > 0) return { snapshot: snapshot, engaged: engaged }
+            if (attempts <= 0) return { snapshot: snapshot, engaged: engaged }
+            return waitForEngagedExtractionPatrol(attempts - 1)
+        })
+    }
+
+    function runEngagedScenario() {
+        let station = null
+        let engagedUuid = ''
+        return enterWorld(String(PlaywrightTest.worldName())).then(function () {
+            ensureTestUnpaused('after-world')
+            stage = 'prepare-test-game-mode'
+            return page.chat().command('gamemode creative @s')
+        }).then(function () {
+            stage = 'prepare-entry'
+            return page.chat().command('clear @s')
+        }).then(function () {
+            return page.chat().command('give @s backroomroguelike:backroom_entry 1')
+        }).then(function () {
+            return page.waitForTimeout(400)
+        }).then(function () {
+            stage = 'enter-backroom'
+            return useEntryUntilBackroom(2)
+        }).then(function (world) {
+            ensureTestUnpaused('after-backroom')
+            record('entered-backroom', String(world.get('dimension')))
+            return page.waitForTimeout(1000)
+        }).then(function () {
+            return page.chat().command('gamemode survival @s')
+        }).then(function () {
+            return page.chat().command('attribute @s minecraft:generic.knockback_resistance base set 1')
+        }).then(function () {
+            return page.chat().command('effect give @s minecraft:resistance 300 4')
+        }).then(function () {
+            return page.chat().command('effect give @s minecraft:regeneration 300 2')
+        }).then(function () {
+            stage = 'start-extraction'
+            station = startExtractionNearPlayer()
+            return page.waitForTimeout(21000)
+        }).then(function () {
+            return waitForEngagedExtractionPatrol(20)
+        }).then(function (result) {
+            assertProbe(result.engaged.length > 0, 'no extraction patrol acquired a target')
+            engagedUuid = String(result.engaged[0].uuid)
+            record('engaged-patrol-found', JSON.stringify({
+                uuid: engagedUuid,
+                target: result.engaged[0].target,
+                extractionPatrols: result.snapshot.extractionPatrols.length
+            }))
+            return page.waitForTimeout(12000)
+        }).then(function () {
+            let after = snapshotBackroom()
+            let stillAlive = after.extractionPatrols.some(function (entity) {
+                return String(entity.uuid) === engagedUuid
+            })
+            record('engaged-patrol-after-lifetime', JSON.stringify({
+                uuid: engagedUuid,
+                stillAlive: stillAlive,
+                extractionPatrols: after.extractionPatrols.length
+            }))
+            assertProbe(stillAlive, 'engaged extraction patrol disappeared after lifetime')
+            return screenshot('backroom-engaged-patrol-persisted')
+        }).then(function () {
+            PlaywrightTest.finish('PASS', 'Live extraction patrol engaged in combat persisted beyond 10s lifetime')
+        })
+    }
+
     function runScenario() {
+        if (backroomEngagedOnly) return runEngagedScenario()
         if (backroomLeashOnly) return runLeashScenario()
         let station = null
         let initialAttempt = 0

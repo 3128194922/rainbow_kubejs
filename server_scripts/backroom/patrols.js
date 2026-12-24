@@ -23,6 +23,7 @@ const BACKROOM_PATROL_FALLBACK = {
     cooldownTicks: 200,
     retryTicks: 40,
     squadSize: 3,
+    maxActiveEntities: 24,
     spawnMinDistance: 20,
     spawnMaxDistance: 32,
     maxLifetimeTicks: 200,
@@ -839,11 +840,15 @@ function backroomPatrolTick(level) {
                     expired.push(entity)
                     continue
                 }
-                if (data.getLong('backroomPatrolExpiresAt') <= tick) {
-                    expired.push(entity)
-                    continue
-                }
                 let kind = data.getString('backroomPatrolKind')
+                if (data.getLong('backroomPatrolExpiresAt') <= tick) {
+                    // 撤离巡逻正在交战时不按寿命清理，避免玩家打到一半怪物突然消失。
+                    let engagedExtraction = kind == 'extraction' && entity.getTarget() != null
+                    if (!engagedExtraction) {
+                        expired.push(entity)
+                        continue
+                    }
+                }
                 if (kind == 'extraction' &&
                     String(data.getString('backroomPatrolAttempt')) != String(info.state.getLong('Attempt'))) {
                     expired.push(entity)
@@ -951,7 +956,11 @@ function backroomPatrolTick(level) {
             }
 
             let extraction = phaseInfo.section
-            if (tick >= Number(state.getLong('NextExtraction'))) {
+            let extractionSquadSize = Math.max(1, Math.floor(backroomPatrolNumber(extraction.squadSize, 3)))
+            let maxActiveExtraction = Math.max(extractionSquadSize,
+                Math.floor(backroomPatrolNumber(extraction.maxActiveEntities, 24)))
+            if (tick >= Number(state.getLong('NextExtraction')) &&
+                (extractionCounts[owner] || 0) + extractionSquadSize <= maxActiveExtraction) {
                 // 巡逻队直接前往玩家正在使用的撤离电台；挑战门只负责额外刷怪。
                 let target = extractionPos
                 if (backroomPatrolSpawnSquad(level, info.player, info.run, 'extraction', state, target, extraction)) {

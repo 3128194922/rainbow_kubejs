@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.frosted_prison.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:door_of_seal"
     },

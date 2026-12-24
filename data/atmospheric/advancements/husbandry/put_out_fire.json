@@ -11,7 +11,7 @@
       "translate": "advancements.atmospheric.husbandry.put_out_fire.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:aloe_leaves"
     },

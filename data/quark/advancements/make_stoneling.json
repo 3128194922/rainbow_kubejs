@@ -11,7 +11,7 @@
       "translate": "advancements.quark.make_stoneling.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:diamond_heart"
     },

@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancements.cataclysm.kill_ender_guardian.description"
     },
-    "hidden": true,
+    "hidden": false,
     "frame": "challenge",
     "show_toast": false,
     "announce_to_chat": false

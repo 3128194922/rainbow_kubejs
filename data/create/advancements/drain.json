@@ -13,7 +13,7 @@
       "translate": "advancement.create.drain.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:item_drain"
     },

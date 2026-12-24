@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.breed_sunfish.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:baby_sunfish_bucket"
     },

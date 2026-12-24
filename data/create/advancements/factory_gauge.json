@@ -13,7 +13,7 @@
       "translate": "advancement.create.factory_gauge.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:factory_gauge"
     },

@@ -13,7 +13,7 @@
       "translate": "advancement.create.haunted_bell.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:haunted_bell"
     },

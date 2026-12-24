@@ -11,7 +11,7 @@
       "translate": "advancements.atmospheric.husbandry.persistence_while_starving.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:roasted_yucca_fruit"
     },

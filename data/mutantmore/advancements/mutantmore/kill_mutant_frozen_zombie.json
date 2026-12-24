@@ -22,7 +22,7 @@
       "translate": "advancements.mutantmore.kill_mutant_frozen_zombie.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "mutantmore:mutant_frozen_zombie_spikes"
     },

@@ -19,7 +19,7 @@
       "translate": "advancements.farmersdelight.plant_rice.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:rice"
     },

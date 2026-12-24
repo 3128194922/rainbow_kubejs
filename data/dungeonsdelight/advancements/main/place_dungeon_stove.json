@@ -19,7 +19,7 @@
       "translate": "dungeonsdelight.advancement.place_dungeon_stove.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:dungeon_stove"
     },

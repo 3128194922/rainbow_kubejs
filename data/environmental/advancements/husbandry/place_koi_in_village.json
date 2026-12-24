@@ -11,7 +11,7 @@
       "translate": "advancements.environmental.husbandry.place_koi_in_village.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "environmental:koi_bucket"
     },

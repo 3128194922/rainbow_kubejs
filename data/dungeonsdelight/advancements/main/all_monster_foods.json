@@ -338,7 +338,7 @@
       "translate": "dungeonsdelight.advancement.all_monster_foods.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:monster_cake"
     },

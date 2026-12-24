@@ -13,7 +13,7 @@
       "translate": "advancement.create.foods.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:chocolate_glazed_berries"
     },

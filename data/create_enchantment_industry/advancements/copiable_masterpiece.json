@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.copiable_masterpiece.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:written_book"
     },

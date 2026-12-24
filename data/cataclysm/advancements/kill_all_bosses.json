@@ -120,7 +120,7 @@
       "translate": "advancements.cataclysm.kill_all_bosses.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:music_disc_the_cataclysmfarer"
     },

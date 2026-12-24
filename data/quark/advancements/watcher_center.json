@@ -11,7 +11,7 @@
       "translate": "advancements.quark.watcher_center.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:ender_watcher"
     },

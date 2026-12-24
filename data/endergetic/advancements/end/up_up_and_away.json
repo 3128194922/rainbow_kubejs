@@ -11,7 +11,7 @@
       "translate": "advancements.endergetic.end.up_up_and_away.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:bolloom_balloon"
     },

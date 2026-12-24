@@ -22,7 +22,7 @@
       "translate": "advancements.husbandry.allay_deliver_item_to_player.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:cookie"
     },

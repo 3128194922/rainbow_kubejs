@@ -30,7 +30,7 @@
       "translate": "advancements.husbandry.plant_any_sniffer_seed.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:pitcher_pod"
     },

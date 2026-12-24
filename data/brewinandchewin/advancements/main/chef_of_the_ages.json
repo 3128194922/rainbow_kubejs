@@ -158,7 +158,7 @@
       "translate": "brewinandchewin.advancement.chef_of_the_ages.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:pizza"
     },

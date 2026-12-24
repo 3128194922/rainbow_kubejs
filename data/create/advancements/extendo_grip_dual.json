@@ -13,7 +13,7 @@
       "translate": "advancement.create.extendo_grip_dual.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:extendo_grip",
       "nbt": "{Damage:0}"

@@ -11,7 +11,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.dont_move.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:peeper_head"
     },

@@ -23,7 +23,7 @@
       "translate": "dungeonsdelight.advancement.use_gunk_arrow_on_monster_yam.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:rotbulb_plant"
     },

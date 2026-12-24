@@ -21,7 +21,7 @@
       "translate": "advancement.create_enchantment_industry.lumen_nexus.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:experience_lantern"
     },

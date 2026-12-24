@@ -20,7 +20,7 @@
       "translate": "dungeonsdelight.advancement.get_sculk_polyp.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:sculk_polyp"
     },

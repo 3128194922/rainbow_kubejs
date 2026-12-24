@@ -13,7 +13,7 @@
       "translate": "advancement.create.copper_casing.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:copper_casing"
     },

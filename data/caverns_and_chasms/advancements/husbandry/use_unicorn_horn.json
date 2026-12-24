@@ -18,7 +18,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.use_unicorn_horn.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:unicorn_horn"
     },

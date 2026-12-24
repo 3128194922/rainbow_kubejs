@@ -13,7 +13,7 @@
       "translate": "advancement.create.crusher_maxed_0000.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:crushing_wheel"
     },

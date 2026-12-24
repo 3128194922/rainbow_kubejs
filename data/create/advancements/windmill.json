@@ -13,7 +13,7 @@
       "translate": "advancement.create.windmill.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:sail_frame"
     },

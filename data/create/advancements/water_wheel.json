@@ -13,7 +13,7 @@
       "translate": "advancement.create.water_wheel.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:water_wheel"
     },

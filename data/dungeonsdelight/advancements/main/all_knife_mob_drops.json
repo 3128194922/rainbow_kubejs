@@ -92,7 +92,7 @@
       "translate": "dungeonsdelight.advancement.all_knife_mob_drops.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:diamond_cleaver"
     },

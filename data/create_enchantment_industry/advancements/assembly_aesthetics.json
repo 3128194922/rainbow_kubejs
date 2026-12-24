@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.assembly_aesthetics.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_dragons_plus:rare_marble_gate_package"
     },

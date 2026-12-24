@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.probability_spike.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:diamond"
     },

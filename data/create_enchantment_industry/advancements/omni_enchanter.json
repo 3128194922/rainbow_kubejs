@@ -19,7 +19,7 @@
       "translate": "advancement.create_enchantment_industry.omni_enchanter.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:nether_star"
     },

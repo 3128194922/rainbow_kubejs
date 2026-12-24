@@ -20,7 +20,7 @@
       "translate": "advancement.behemoths.obtain_behemoth_heart.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "behemoths:behemoth_heart"
     },

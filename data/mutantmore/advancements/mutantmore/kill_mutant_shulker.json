@@ -22,7 +22,7 @@
       "translate": "advancements.mutantmore.kill_mutant_shulker.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "mutantmore:mutant_shulker_shell"
     },

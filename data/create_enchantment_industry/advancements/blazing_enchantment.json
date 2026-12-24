@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.blazing_enchantment.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:golden_helmet",
       "nbt": "{Damage:0}"

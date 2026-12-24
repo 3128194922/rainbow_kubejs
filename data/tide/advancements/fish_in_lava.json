@@ -11,7 +11,7 @@
       "translate": "advancements.tide.fish_in_lava.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "tide:lavaproof_hook"
     },

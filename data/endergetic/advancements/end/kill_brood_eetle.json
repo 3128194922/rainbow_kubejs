@@ -22,7 +22,7 @@
       "translate": "advancements.endergetic.end.kill_brood_eetle.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:eetle_egg"
     },

@@ -13,7 +13,7 @@
       "translate": "advancement.create.diving_suit.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:copper_diving_helmet",
       "nbt": "{Damage:0}"

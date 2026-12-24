@@ -13,7 +13,7 @@
       "translate": "advancement.create.arm_many_targets.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:mechanical_arm"
     },

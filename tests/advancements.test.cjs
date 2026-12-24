@@ -72,7 +72,7 @@ test('every external route root is hidden and every child is silent', () => {
     assert.equal(json.rewards, undefined)
     if (entry.parent) {
       assert.equal(json.parent, entry.parent)
-      assert.equal(json.display.hidden, true)
+      assert.equal(json.display.hidden, false)
       assert.equal(json.display.show_toast, false)
       assert.equal(json.display.announce_to_chat, false)
     } else {
@@ -86,6 +86,7 @@ test('every external route root is hidden and every child is silent', () => {
 
 test('no external visible root or toast survives outside the two Rainbow roots', () => {
   const visibleRoots = []
+  const hiddenNodes = []
   const noisyChildren = []
   for (const namespaceDir of fs.readdirSync(DATA_DIR, { withFileTypes: true })) {
     if (!namespaceDir.isDirectory()) continue
@@ -103,6 +104,7 @@ test('no external visible root or toast survives outside the two Rainbow roots',
         if (!item.name.endsWith('.json')) continue
         const json = JSON.parse(fs.readFileSync(fullPath, 'utf8'))
         if (!json.parent && json.display) visibleRoots.push(fullPath)
+        if (json.display && json.display.hidden === true) hiddenNodes.push(fullPath)
         if (json.display && (json.display.show_toast || json.display.announce_to_chat)) {
           noisyChildren.push(fullPath)
         }
@@ -111,6 +113,7 @@ test('no external visible root or toast survives outside the two Rainbow roots',
     walk(advancementsDir)
   }
   assert.deepEqual(visibleRoots, [])
+  assert.deepEqual(hiddenNodes, [])
   assert.deepEqual(noisyChildren, [])
 })
 

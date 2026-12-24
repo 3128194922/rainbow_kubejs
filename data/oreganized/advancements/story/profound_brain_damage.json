@@ -12,7 +12,7 @@
       "translate": "advancements.oreganized.profound_brain_damage.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "oreganized:molten_lead_bucket"
     },

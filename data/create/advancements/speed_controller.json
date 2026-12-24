@@ -13,7 +13,7 @@
       "translate": "advancement.create.speed_controller.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:rotation_speed_controller"
     },

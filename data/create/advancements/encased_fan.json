@@ -13,7 +13,7 @@
       "translate": "advancement.create.encased_fan.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:encased_fan"
     },

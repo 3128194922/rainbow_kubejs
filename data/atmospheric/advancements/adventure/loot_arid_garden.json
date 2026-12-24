@@ -11,7 +11,7 @@
       "translate": "advancements.atmospheric.adventure.loot_arid_garden.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:barrel_cactus"
     },

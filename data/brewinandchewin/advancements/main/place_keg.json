@@ -19,7 +19,7 @@
       "translate": "brewinandchewin.advancement.place_keg.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:keg"
     },

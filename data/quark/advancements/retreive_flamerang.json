@@ -11,7 +11,7 @@
       "translate": "advancements.quark.retreive_flamerang.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:flamerang"
     },

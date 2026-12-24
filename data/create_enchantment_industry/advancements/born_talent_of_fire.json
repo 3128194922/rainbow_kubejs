@@ -21,7 +21,7 @@
       "translate": "advancement.create_enchantment_industry.born_talent_of_fire.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:blaze_forger"
     },

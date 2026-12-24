@@ -13,7 +13,7 @@
       "translate": "advancement.create.brass_casing.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:brass_casing"
     },

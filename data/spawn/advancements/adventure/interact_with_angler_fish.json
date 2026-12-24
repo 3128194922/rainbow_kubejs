@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.interact_with_angler_fish.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:angler_fish_bucket"
     },

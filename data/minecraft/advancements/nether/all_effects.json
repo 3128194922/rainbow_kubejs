@@ -42,7 +42,7 @@
       "translate": "advancements.nether.all_effects.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:bucket"
     },

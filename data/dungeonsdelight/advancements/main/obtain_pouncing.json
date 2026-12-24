@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_pouncing.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:spider_tanghulu"
     },

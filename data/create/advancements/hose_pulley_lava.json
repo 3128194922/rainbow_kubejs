@@ -13,7 +13,7 @@
       "translate": "advancement.create.hose_pulley_lava.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:hose_pulley"
     },

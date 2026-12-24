@@ -13,7 +13,7 @@
       "translate": "advancement.create.millstone.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:millstone"
     },

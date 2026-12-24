@@ -13,7 +13,7 @@
       "translate": "advancement.create.red_signal.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:track_signal"
     },

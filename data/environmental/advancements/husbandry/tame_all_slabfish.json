@@ -713,7 +713,7 @@
       "translate": "advancements.environmental.husbandry.tame_all_slabfish.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:tropical_fish"
     },

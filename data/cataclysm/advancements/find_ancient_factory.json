@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.ancient_factory.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:emp"
     },

@@ -20,7 +20,7 @@
       "translate": "brewinandchewin.advancement.cook_fiery_fondue.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:fiery_fondue_pot"
     },

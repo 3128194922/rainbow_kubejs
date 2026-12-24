@@ -628,7 +628,7 @@
       "translate": "dungeonsdelight.advancement.all_dungeonsdelight_foods.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:monster_burger"
     },

@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.grind_to_polish.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:sand_paper",
       "nbt": "{Damage:0}"

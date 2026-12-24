@@ -20,7 +20,7 @@
       "translate": "advancements.endergetic.end.catch_puff_bug.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:puffbug_bottle"
     },

@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.burning_arena.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:altar_of_fire"
     },

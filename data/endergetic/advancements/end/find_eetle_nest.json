@@ -24,7 +24,7 @@
       "translate": "advancements.endergetic.end.find_eetle_nest.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:end_corrock_block"
     },

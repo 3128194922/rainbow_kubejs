@@ -12,7 +12,7 @@
       "translate": "advancements.oreganized.lead_to_dust.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "oreganized:lead_ore"
     },

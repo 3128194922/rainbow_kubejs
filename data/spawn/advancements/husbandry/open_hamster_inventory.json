@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.open_hamster_inventory.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:sunflower_seeds"
     },

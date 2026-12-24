@@ -20,7 +20,7 @@
       "translate": "advancements.irons_artifice.over_over_overkill.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:singularity_charge_modifier"
     },

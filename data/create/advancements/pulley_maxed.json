@@ -13,7 +13,7 @@
       "translate": "advancement.create.pulley_maxed.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:rope_pulley"
     },

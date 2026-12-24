@@ -13,7 +13,7 @@
       "translate": "advancement.create.potato_cannon.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:potato_cannon",
       "nbt": "{Damage:0}"

@@ -13,7 +13,7 @@
       "translate": "advancement.create.cuckoo_clock.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:cuckoo_clock"
     },

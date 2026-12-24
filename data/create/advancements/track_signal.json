@@ -13,7 +13,7 @@
       "translate": "advancement.create.track_signal.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:track_signal"
     },

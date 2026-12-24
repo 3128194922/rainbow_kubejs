@@ -11,7 +11,7 @@
       "translate": "advancements.quark.throw_parrot_egg.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:egg_parrot_red_blue"
     },

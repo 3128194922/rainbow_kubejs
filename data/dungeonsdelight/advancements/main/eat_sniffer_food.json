@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.eat_sniffer_food.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:sniffer_shank"
     },

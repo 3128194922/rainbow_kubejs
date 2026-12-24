@@ -13,7 +13,7 @@
       "translate": "advancement.create.crushing_wheel.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:crushing_wheel"
     },

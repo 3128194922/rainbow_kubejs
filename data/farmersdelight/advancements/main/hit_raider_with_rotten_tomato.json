@@ -35,7 +35,7 @@
       "translate": "advancements.farmersdelight.hit_raider_with_rotten_tomato.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:rotten_tomato"
     },

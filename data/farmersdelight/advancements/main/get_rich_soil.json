@@ -20,7 +20,7 @@
       "translate": "advancements.farmersdelight.get_rich_soil.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:rich_soil"
     },

@@ -217,7 +217,7 @@
       "translate": "advancements.farmersdelight.plant_all_crops.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:cabbage"
     },

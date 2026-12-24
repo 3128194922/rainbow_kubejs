@@ -20,7 +20,7 @@
       "translate": "advancements.story.iron_tools.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:iron_pickaxe",
       "nbt": "{Damage:0}"

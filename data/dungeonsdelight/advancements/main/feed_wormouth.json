@@ -11,7 +11,7 @@
       "translate": "dungeonsdelight.advancement.feed_wormouth.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:wormouth"
     },

@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.supply_chain_refactor.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:cardboard_package_12x12"
     },

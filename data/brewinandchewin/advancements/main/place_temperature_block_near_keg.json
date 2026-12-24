@@ -206,7 +206,7 @@
       "translate": "brewinandchewin.advancement.place_temperature_block_near_keg.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:ice_crate"
     },

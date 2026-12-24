@@ -11,7 +11,7 @@
       "translate": "advancements.atmospheric.husbandry.finish_gateau.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:yucca_gateau"
     },

@@ -18,7 +18,7 @@
       "translate": "advancements.adventure.ol_betsy.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:crossbow",
       "nbt": "{Damage:0}"

@@ -40,7 +40,7 @@
       "translate": "advancements.environmental.husbandry.shear_yak_with_pants.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "environmental:yak_pants",
       "nbt": "{Damage:0}"

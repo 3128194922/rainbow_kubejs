@@ -13,7 +13,7 @@
       "translate": "advancement.create.frogport.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:package_frogport"
     },

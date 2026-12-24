@@ -11,7 +11,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.use_tuning_fork.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:tuning_fork"
     },

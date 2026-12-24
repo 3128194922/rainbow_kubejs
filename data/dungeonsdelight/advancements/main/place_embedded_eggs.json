@@ -19,7 +19,7 @@
       "translate": "dungeonsdelight.advancement.place_embedded_eggs.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:embedded_eggs"
     },

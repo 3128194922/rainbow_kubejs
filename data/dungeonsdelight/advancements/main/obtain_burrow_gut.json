@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_burrow_gut.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:silverfish_fried_rice"
     },

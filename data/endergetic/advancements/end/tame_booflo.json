@@ -11,7 +11,7 @@
       "translate": "advancements.endergetic.end.tame_booflo.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:booflo_hide"
     },

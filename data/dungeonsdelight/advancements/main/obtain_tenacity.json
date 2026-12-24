@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_tenacity.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:salt_soaked_stew"
     },

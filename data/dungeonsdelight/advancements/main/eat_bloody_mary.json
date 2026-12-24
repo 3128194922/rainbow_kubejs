@@ -18,7 +18,7 @@
       "translate": "dungeonsdelight.advancement.eat_bloody_mary.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:bloody_mary"
     },

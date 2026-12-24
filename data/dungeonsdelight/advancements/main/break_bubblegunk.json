@@ -19,7 +19,7 @@
       "translate": "dungeonsdelight.advancement.break_bubblegunk.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:bubblegunk"
     },

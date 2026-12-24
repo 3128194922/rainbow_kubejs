@@ -56,7 +56,7 @@
       "translate": "advancements.story.shiny_gear.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:diamond_chestplate",
       "nbt": "{Damage:0}"

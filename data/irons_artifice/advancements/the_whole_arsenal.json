@@ -50,7 +50,7 @@
       "translate": "advancements.irons_artifice.the_whole_arsenal.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:clockwork_rifle"
     },

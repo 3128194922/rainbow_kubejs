@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.find_ruined_citadel.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:chiseled_end_stone_bricks"
     },

@@ -20,7 +20,7 @@
       "translate": "advancements.spawn.obtain_snail_shell.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:snail_shell"
     },

@@ -14,7 +14,7 @@
     "frame": "goal",
     "show_toast": false,
     "announce_to_chat": false,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "silk_touch_break_limpet": {

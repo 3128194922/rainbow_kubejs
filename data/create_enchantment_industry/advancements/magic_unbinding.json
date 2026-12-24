@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.magic_unbinding.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:enchanting_template"
     },

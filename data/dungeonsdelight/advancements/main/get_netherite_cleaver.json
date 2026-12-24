@@ -20,7 +20,7 @@
       "translate": "dungeonsdelight.advancement.get_netherite_cleaver.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:netherite_cleaver"
     },

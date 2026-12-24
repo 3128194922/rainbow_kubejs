@@ -13,7 +13,7 @@
       "translate": "advancement.create.super_glue.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:super_glue",
       "nbt": "{Damage:0}"

@@ -22,7 +22,7 @@
       "translate": "advancements.mutantmore.kill_mutant_hoglin.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "mutantmore:mutant_hoglin_tusk"
     },

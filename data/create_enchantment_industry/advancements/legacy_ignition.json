@@ -27,7 +27,7 @@
       "translate": "advancement.create_enchantment_industry.legacy_ignition.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:classic_blaze_enchanter"
     },

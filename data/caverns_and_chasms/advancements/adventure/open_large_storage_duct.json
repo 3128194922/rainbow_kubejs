@@ -16,7 +16,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.open_large_storage_duct.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:storage_duct"
     },

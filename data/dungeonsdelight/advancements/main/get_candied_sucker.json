@@ -21,7 +21,7 @@
       "translate": "dungeonsdelight.advancement.get_candied_sucker.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:candied_vex_sucker"
     },

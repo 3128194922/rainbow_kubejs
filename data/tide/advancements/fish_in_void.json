@@ -11,7 +11,7 @@
       "translate": "advancements.tide.fish_in_void.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "tide:void_hook"
     },

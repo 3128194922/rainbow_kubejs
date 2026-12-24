@@ -11,7 +11,7 @@
       "translate": "advancements.tide.journal_completed.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "tide:fishing_journal"
     },

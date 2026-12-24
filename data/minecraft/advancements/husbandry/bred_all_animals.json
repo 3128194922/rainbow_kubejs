@@ -371,7 +371,7 @@
       "translate": "advancements.husbandry.breed_all_animals.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:golden_carrot"
     },

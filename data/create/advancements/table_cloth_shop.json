@@ -13,7 +13,7 @@
       "translate": "advancement.create.table_cloth_shop.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:red_table_cloth"
     },

@@ -14,7 +14,7 @@
       "translate": "advancements.irons_artifice.fully_loaded.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:bullet"
     },

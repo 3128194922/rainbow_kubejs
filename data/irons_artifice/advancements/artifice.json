@@ -16,7 +16,7 @@
       "translate": "advancements.irons_artifice.artifice.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:incendiary_tip_modifier"
     },

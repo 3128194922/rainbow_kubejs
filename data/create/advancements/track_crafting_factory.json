@@ -13,7 +13,7 @@
       "translate": "advancement.create.track_crafting_factory.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:mechanical_press"
     },

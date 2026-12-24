@@ -24,7 +24,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.find_monolith.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:raw_tin"
     },

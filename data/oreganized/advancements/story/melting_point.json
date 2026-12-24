@@ -20,7 +20,7 @@
       "translate": "advancements.oreganized.melting_point.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "oreganized:molten_lead_bucket"
     },

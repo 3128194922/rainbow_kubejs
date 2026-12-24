@@ -19,7 +19,7 @@
       "translate": "advancement.create.track_0.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:track"
     },

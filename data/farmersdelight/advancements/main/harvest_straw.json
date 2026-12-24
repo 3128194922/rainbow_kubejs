@@ -20,7 +20,7 @@
       "translate": "advancements.farmersdelight.harvest_straw.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:straw"
     },

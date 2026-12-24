@@ -20,7 +20,7 @@
       "translate": "dungeonsdelight.advancement.get_slime_noodles.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:slime_noodles"
     },

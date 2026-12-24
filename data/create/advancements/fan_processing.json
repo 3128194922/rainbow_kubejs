@@ -13,7 +13,7 @@
       "translate": "advancement.create.fan_processing.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:propeller"
     },

@@ -32,7 +32,7 @@
       "translate": "advancements.spawn.play_jukebox_in_seagrass_meadows.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:jukebox"
     },

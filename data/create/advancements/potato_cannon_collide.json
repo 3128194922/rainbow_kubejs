@@ -13,7 +13,7 @@
       "translate": "advancement.create.potato_cannon_collide.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:carrot"
     },

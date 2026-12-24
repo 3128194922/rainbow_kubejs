@@ -20,7 +20,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.copy_music_disc.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:music_disc_copy"
     },

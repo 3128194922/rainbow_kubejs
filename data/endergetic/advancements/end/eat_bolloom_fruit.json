@@ -18,7 +18,7 @@
       "translate": "advancements.endergetic.end.eat_bolloom_fruit.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:bolloom_fruit"
     },

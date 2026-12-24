@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.acropolis.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:lacrima"
     },

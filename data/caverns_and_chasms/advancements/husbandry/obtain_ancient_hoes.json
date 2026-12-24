@@ -25,7 +25,7 @@
       "translate": "advancements.caverns_and_chasms.husbandry.obtain_ancient_hoes.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:necromium_hoe",
       "nbt": "{Damage:0}"

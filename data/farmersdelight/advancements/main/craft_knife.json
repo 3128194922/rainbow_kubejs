@@ -68,7 +68,7 @@
       "translate": "advancements.farmersdelight.craft_knife.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:flint_knife",
       "nbt": "{Damage:0}"

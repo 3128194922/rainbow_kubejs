@@ -18,7 +18,7 @@
       "translate": "dungeonsdelight.advancement.eat_ghastly_spirits.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:ghastly_spirits"
     },

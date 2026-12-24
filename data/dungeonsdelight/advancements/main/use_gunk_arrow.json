@@ -20,7 +20,7 @@
       "translate": "dungeonsdelight.advancement.use_gunk_arrow.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:gunk_arrow"
     },

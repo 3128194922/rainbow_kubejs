@@ -74,7 +74,7 @@
       "translate": "advancements.farmersdelight.place_feast.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:roast_chicken_block"
     },

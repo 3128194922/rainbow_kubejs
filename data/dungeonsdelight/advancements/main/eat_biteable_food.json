@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.eat_biteable_food.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:cob_n_candy"
     },

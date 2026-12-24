@@ -16,7 +16,7 @@
       "translate": "advancements.irons_artifice.fan_the_hammer.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:hair_trigger_modifier"
     },

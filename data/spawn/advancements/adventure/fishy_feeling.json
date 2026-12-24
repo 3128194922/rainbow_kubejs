@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.fishy_feeling.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:music_disc_jammed"
     },

@@ -11,7 +11,7 @@
       "translate": "advancements.quark.throw_pickarang.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:pickarang"
     },

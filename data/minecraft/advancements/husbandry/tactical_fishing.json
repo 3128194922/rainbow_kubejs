@@ -48,7 +48,7 @@
       "translate": "advancements.husbandry.tactical_fishing.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:pufferfish_bucket"
     },

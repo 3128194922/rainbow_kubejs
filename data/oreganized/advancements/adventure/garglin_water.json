@@ -12,7 +12,7 @@
       "translate": "advancements.oreganized.garglin_water.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:water_bucket"
     },

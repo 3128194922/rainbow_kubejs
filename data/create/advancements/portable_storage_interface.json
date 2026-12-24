@@ -13,7 +13,7 @@
       "translate": "advancement.create.portable_storage_interface.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:portable_storage_interface"
     },

@@ -11,7 +11,7 @@
       "translate": "advancements.quark.crawl_in_hollow_log.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:hollow_oak_log"
     },

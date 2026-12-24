@@ -116,7 +116,7 @@
       "translate": "advancements.quark.apply_color_rune.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:smithing_template_rune"
     },

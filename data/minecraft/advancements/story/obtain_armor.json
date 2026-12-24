@@ -56,7 +56,7 @@
       "translate": "advancements.story.obtain_armor.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:iron_chestplate",
       "nbt": "{Damage:0}"

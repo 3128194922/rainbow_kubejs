@@ -31,7 +31,7 @@
       "translate": "advancements.irons_artifice.pistols_at_dawn.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:tricorne",
       "nbt": "{Damage:0}"

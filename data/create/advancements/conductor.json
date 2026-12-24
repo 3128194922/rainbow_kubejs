@@ -13,7 +13,7 @@
       "translate": "advancement.create.conductor.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:schedule"
     },

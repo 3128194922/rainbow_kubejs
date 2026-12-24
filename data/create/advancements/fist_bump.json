@@ -13,7 +13,7 @@
       "translate": "advancement.create.fist_bump.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:deployer"
     },

@@ -11,7 +11,7 @@
       "translate": "advancements.quark.mine_toretoise.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:diamond_pickaxe"
     },

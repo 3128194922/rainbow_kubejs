@@ -21,7 +21,7 @@
       "translate": "dungeonsdelight.advancement.all_monster_effects.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:bloody_mary"
     },

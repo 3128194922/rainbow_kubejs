@@ -11,7 +11,7 @@
       "translate": "advancements.quark.pat_potato.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:tiny_potato"
     },

@@ -56,7 +56,7 @@
       "translate": "advancements.farmersdelight.get_fd_seed.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:wild_onions"
     },

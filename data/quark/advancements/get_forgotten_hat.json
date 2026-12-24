@@ -20,7 +20,7 @@
       "translate": "advancements.quark.get_forgotten_hat.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:forgotten_hat"
     },

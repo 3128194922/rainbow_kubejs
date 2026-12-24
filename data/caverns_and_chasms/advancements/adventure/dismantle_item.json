@@ -11,7 +11,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.dismantle_item.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:dismantling_table"
     },

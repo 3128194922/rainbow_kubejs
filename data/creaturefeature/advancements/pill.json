@@ -18,7 +18,7 @@
     "title": {
       "translate": "advancement.creaturefeature.pill"
     },
-    "hidden": true
+    "hidden": false
   },
   "requirements": [
     [

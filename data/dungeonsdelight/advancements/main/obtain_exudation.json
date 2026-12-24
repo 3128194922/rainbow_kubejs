@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_exudation.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:taro_milk_tea"
     },

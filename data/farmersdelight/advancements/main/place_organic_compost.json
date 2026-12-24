@@ -19,7 +19,7 @@
       "translate": "advancements.farmersdelight.place_organic_compost.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:organic_compost"
     },

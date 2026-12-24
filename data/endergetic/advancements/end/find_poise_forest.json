@@ -24,7 +24,7 @@
       "translate": "advancements.endergetic.end.find_poise_forest.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "endergetic:poismoss"
     },

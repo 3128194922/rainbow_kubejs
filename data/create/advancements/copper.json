@@ -21,7 +21,7 @@
       "translate": "advancement.create.copper.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:copper_ingot"
     },

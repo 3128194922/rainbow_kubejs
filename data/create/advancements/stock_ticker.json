@@ -13,7 +13,7 @@
       "translate": "advancement.create.stock_ticker.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:stock_ticker"
     },

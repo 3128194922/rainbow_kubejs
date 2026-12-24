@@ -20,7 +20,7 @@
       "translate": "advancements.husbandry.netherite_hoe.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:netherite_hoe",
       "nbt": "{Damage:0}"

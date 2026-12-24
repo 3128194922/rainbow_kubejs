@@ -28,7 +28,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.ricochet_bullseye.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:bouncer"
     },

@@ -20,7 +20,7 @@
       "translate": "advancements.story.upgrade_tools.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:stone_pickaxe",
       "nbt": "{Damage:0}"

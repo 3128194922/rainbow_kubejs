@@ -11,7 +11,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.hatch_saddled_grazer.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:saddled_egg"
     },

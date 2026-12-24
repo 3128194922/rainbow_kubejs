@@ -18,7 +18,7 @@
     "title": {
       "translate": "advancement.creaturefeature.sleepy"
     },
-    "hidden": true
+    "hidden": false
   },
   "requirements": [
     [

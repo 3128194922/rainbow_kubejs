@@ -21,7 +21,7 @@
       "translate": "advancement.create.precision_mechanism.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:precision_mechanism"
     },

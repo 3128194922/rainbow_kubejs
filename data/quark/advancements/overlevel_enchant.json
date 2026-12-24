@@ -11,7 +11,7 @@
       "translate": "advancements.quark.overlevel_enchant.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:ancient_tome"
     },

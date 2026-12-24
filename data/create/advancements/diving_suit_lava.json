@@ -13,7 +13,7 @@
       "translate": "advancement.create.diving_suit_lava.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:netherite_diving_helmet",
       "nbt": "{Damage:0}"

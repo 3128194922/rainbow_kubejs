@@ -20,7 +20,7 @@
       "translate": "advancements.mutantmore.brew_formula_y.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "mutantmore:formula_y"
     },

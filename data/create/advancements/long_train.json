@@ -13,7 +13,7 @@
       "translate": "advancement.create.long_train.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:minecart"
     },

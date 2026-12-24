@@ -16,7 +16,7 @@
       "translate": "advancements.farmersdelight.eat_nourishing_food.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:steak_and_potatoes"
     },

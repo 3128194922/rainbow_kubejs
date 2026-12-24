@@ -25,7 +25,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.ricochet_hit.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:ricochet_arrow"
     },

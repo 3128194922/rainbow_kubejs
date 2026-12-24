@@ -13,7 +13,7 @@
       "translate": "advancement.create.lava_wheel_00000.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:water_wheel"
     },

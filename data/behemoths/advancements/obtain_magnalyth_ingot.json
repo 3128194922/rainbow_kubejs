@@ -20,7 +20,7 @@
       "translate": "advancement.behemoths.obtain_magnalyth_ingot.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "behemoths:magnalyth_ingot"
     },

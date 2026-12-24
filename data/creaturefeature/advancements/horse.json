@@ -19,7 +19,7 @@
     "title": {
       "translate": "advancement.creaturefeature.horse"
     },
-    "hidden": true
+    "hidden": false
   },
   "requirements": [
     [

@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_decisive.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:soaked_skewer"
     },

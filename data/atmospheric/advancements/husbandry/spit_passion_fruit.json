@@ -26,7 +26,7 @@
       "translate": "advancements.atmospheric.husbandry.spit_passion_fruit.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:passion_fruit"
     },

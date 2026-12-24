@@ -176,7 +176,7 @@
       "translate": "advancements.tide.all_fishing_rods.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "tide:crystal_fishing_rod",
       "nbt": "{Damage:0}"

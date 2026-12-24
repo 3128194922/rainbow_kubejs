@@ -484,7 +484,7 @@
       "translate": "advancements.adventure.kill_all_mobs.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:diamond_sword",
       "nbt": "{Damage:0}"

@@ -16,7 +16,7 @@
       "translate": "advancements.quark.tame_foxhound.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:coal"
     },

@@ -20,7 +20,7 @@
       "translate": "advancements.environmental.husbandry.find_truffle.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "environmental:truffle"
     },

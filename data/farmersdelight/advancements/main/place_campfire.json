@@ -30,7 +30,7 @@
       "translate": "advancements.farmersdelight.place_campfire.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:campfire"
     },

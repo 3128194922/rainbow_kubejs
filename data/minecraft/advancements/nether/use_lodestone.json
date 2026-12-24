@@ -33,7 +33,7 @@
       "translate": "advancements.nether.use_lodestone.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:lodestone"
     },

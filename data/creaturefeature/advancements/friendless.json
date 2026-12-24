@@ -18,7 +18,7 @@
     "title": {
       "translate": "advancement.creaturefeature.friendless"
     },
-    "hidden": true
+    "hidden": false
   },
   "requirements": [
     [

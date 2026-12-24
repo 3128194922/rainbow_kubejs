@@ -22,7 +22,7 @@
       "translate": "advancements.caverns_and_chasms.husbandry.kill_guardian_with_rat.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:bone_flute"
     },

@@ -36,7 +36,7 @@
       "translate": "advancements.caverns_and_chasms.adventure.thunderstruck.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:copper_helmet",
       "nbt": "{Damage:0}"

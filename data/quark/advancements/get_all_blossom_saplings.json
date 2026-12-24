@@ -68,7 +68,7 @@
       "translate": "advancements.quark.get_all_blossom_saplings.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:red_blossom_sapling"
     },

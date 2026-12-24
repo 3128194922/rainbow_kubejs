@@ -20,7 +20,7 @@
       "translate": "advancements.spawn.obtain_ant_farm.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:ant_farm"
     },

@@ -27,7 +27,7 @@
       "translate": "advancements.environmental.husbandry.truffle_shuffle.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:golden_carrot"
     },

@@ -141,7 +141,7 @@
       "translate": "advancements.mutantmore.name_a_mutant.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:name_tag"
     },

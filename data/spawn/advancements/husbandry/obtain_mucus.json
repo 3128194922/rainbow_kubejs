@@ -20,7 +20,7 @@
       "translate": "advancements.spawn.obtain_mucus.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:mucus"
     },

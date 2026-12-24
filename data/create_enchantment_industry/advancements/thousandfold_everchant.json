@@ -25,7 +25,7 @@
       "translate": "advancement.create_enchantment_industry.thousandfold_everchant.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:classic_blaze_enchanter"
     },

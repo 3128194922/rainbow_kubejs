@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.went_through_ghostly_mucus.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:ghostly_mucus_block"
     },

@@ -31,7 +31,7 @@
       "translate": "advancements.oreganized.weeping_devil.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "oreganized:gargoyle"
     },

@@ -88,7 +88,7 @@
       "translate": "advancements.nether.explore_nether.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:netherite_boots",
       "nbt": "{Damage:0}"

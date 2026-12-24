@@ -24,7 +24,7 @@
       "translate": "advancements.spawn.find_cold_island.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:reefstone"
     },

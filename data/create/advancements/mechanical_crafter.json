@@ -13,7 +13,7 @@
       "translate": "advancement.create.mechanical_crafter.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:mechanical_crafter"
     },

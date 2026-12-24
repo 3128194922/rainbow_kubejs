@@ -12,7 +12,7 @@
       "translate": "advancements.irons_artifice.arms.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "irons_artifice:flintlock"
     },

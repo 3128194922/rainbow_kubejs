@@ -33,7 +33,7 @@
       "translate": "advancement.create.wrench_goggles.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:wrench"
     },

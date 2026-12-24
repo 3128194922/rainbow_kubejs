@@ -45,7 +45,7 @@ function buildSuppressedAdvancement(entry) {
     ...(advancement.display || {}),
     show_toast: false,
     announce_to_chat: false,
-    hidden: true,
+    hidden: false,
   }
   return advancement
 }

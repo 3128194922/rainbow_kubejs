@@ -20,7 +20,7 @@
       "translate": "advancements.oreganized.mirror_mirror.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "oreganized:silver_mirror"
     },

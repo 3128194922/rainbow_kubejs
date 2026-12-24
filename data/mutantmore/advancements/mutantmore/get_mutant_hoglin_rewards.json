@@ -44,7 +44,7 @@
       "translate": "advancements.mutantmore.get_mutant_hoglin_rewards.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "mutantmore:hoglance"
     },

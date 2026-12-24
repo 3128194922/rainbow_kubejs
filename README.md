@@ -1135,8 +1135,8 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 （`tick`、`inventory_changed`、`player_killed_entity`、`location`、`changed_dimension`）。
 
 第三方进度清理规则：25 个原根节点移除 `display`；非根节点保留原条件和显示字段以兼容
-Quark 的运行时补丁，但强制 `hidden=true`、关闭 toast/聊天公告并移除奖励，达到路线不可见且
-不产生弹窗/奖励的效果。
+Quark 的运行时补丁，但统一 `hidden=false`、关闭 toast/聊天公告并移除奖励；旧路线不再生成
+标签、不产生弹窗或奖励，也不保留隐藏进度标记。
 
 ```powershell
 node tools\advancements\generate.cjs       # 重建 114 个整合进度并覆盖 919 个第三方进度
@@ -1144,7 +1144,7 @@ node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约
 ```
 
 状态：静态测试、跨 jar ID 核对与隔离桌面 `TestClient` 数据包加载通过；界面自动布局与逐项
-触发尚未逐线实测。证据：`Docs\Evidence\20261224-advancement-full-tick\`、
+触发尚未逐线实测。证据：`Docs\Evidence\20261224-advancement-visible\`、
 `Docs\Evidence\20261224-advancement-full-live3\`。
 
 ---

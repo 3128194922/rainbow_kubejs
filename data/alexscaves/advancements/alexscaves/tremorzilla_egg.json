@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancements.alexscaves.tremorzilla_egg.desc"
     },
-    "hidden": true,
+    "hidden": false,
     "show_toast": false,
     "announce_to_chat": false
   },

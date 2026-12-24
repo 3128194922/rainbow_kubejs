@@ -11,7 +11,7 @@
       "translate": "advancements.tide.journal_halfway_completed.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "tide:fishy_note"
     },

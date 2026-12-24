@@ -21,7 +21,7 @@
       "translate": "advancement.create.brass.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:brass_ingot"
     },

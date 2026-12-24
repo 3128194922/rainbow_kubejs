@@ -20,7 +20,7 @@
       "translate": "advancements.atmospheric.husbandry.obtain_blood_orange.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "atmospheric:blood_orange"
     },

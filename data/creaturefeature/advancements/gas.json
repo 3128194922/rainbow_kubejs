@@ -18,7 +18,7 @@
     "title": {
       "translate": "advancement.creaturefeature.gas"
     },
-    "hidden": true
+    "hidden": false
   },
   "requirements": [
     [

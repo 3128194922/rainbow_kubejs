@@ -13,7 +13,7 @@
       "translate": "advancement.create.pipe_organ.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:steam_whistle"
     },

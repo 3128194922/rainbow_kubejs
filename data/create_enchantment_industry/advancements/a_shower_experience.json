@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.a_shower_experience.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:experience_nugget"
     },

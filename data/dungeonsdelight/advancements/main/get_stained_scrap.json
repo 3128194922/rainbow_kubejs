@@ -20,7 +20,7 @@
       "translate": "dungeonsdelight.advancement.get_stained_scrap.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:stained_scrap"
     },

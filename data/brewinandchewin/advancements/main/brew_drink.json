@@ -18,7 +18,7 @@
       "translate": "brewinandchewin.advancement.brew_drink.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:vodka"
     },

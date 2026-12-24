@@ -32,7 +32,7 @@
       "translate": "brewinandchewin.advancement.ferment_cheese.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "brewinandchewin:unripe_flaxen_cheese_wheel"
     },

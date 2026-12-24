@@ -19,7 +19,7 @@
       "translate": "dungeonsdelight.advancement.place_rotbulb_crop.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:rotbulb_crop"
     },

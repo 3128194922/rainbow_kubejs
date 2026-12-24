@@ -21,7 +21,7 @@
       "translate": "dungeonsdelight.advancement.eat_horse.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:saddle"
     },

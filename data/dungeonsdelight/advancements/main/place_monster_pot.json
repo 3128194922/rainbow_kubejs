@@ -19,7 +19,7 @@
       "translate": "dungeonsdelight.advancement.place_monster_pot.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:monster_pot"
     },

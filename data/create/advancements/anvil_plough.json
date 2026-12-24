@@ -13,7 +13,7 @@
       "translate": "advancement.create.anvil_plough.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:chipped_anvil"
     },

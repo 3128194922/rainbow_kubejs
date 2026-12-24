@@ -19,7 +19,7 @@
       "translate": "advancement.create_enchantment_industry.thousand_runes.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:blaze_enchanter"
     },

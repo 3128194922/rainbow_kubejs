@@ -12,7 +12,7 @@
       "translate": "advancements.adventure.trade.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:emerald"
     },

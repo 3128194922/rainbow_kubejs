@@ -11,7 +11,7 @@
       "translate": "advancements.spawn.got_stuck_in_mucus.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:mucus_block"
     },

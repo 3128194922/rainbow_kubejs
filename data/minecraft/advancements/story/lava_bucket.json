@@ -20,7 +20,7 @@
       "translate": "advancements.story.lava_bucket.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:lava_bucket"
     },

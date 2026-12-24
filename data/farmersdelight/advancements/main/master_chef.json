@@ -278,7 +278,7 @@
       "translate": "advancements.farmersdelight.master_chef.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:honey_glazed_ham"
     },

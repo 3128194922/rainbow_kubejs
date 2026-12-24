@@ -21,7 +21,7 @@
       "translate": "advancement.create_enchantment_industry.experienced_engineer.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:experience_nugget"
     },

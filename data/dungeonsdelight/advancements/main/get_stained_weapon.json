@@ -21,7 +21,7 @@
       "translate": "dungeonsdelight.advancement.get_stained_weapon.desc"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:stained_knife"
     },

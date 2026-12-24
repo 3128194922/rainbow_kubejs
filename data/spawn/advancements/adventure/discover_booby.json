@@ -27,7 +27,7 @@
       "translate": "advancements.spawn.discover_booby.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "spawn:booby_egg"
     },

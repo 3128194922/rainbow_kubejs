@@ -18,7 +18,7 @@
       "translate": "advancements.nether.fast_travel.description"
     },
     "frame": "challenge",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:map"
     },

@@ -20,7 +20,7 @@
       "translate": "advancements.husbandry.obtain_sniffer_egg.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:sniffer_egg"
     },

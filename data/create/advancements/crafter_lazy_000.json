@@ -13,7 +13,7 @@
       "translate": "advancement.create.crafter_lazy_000.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:mechanical_crafter"
     },

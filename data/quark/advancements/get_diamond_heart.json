@@ -20,7 +20,7 @@
       "translate": "advancements.quark.get_diamond_heart.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:diamond_heart"
     },

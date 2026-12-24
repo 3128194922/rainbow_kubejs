@@ -13,7 +13,7 @@
       "translate": "advancement.create.arm_blaze_burner.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:blaze_burner"
     },

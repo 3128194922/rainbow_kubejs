@@ -25,7 +25,7 @@
       "translate": "advancements.environmental.husbandry.feed_deer_flower.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:apple"
     },

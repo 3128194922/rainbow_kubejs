@@ -19,7 +19,7 @@
       "translate": "advancements.farmersdelight.place_cooking_pot.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "farmersdelight:cooking_pot"
     },

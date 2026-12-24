@@ -13,7 +13,7 @@
       "translate": "advancement.create.cardboard_armor_trim.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:cardboard_chestplate",
       "nbt": "{Damage:0,Trim:{material:\"minecraft:diamond\",pattern:\"minecraft:sentry\"}}"

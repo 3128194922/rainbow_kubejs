@@ -19,7 +19,7 @@
       "translate": "advancement.create_enchantment_industry.experienced_recycler.desc"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create_enchantment_industry:grindstone_drain"
     },

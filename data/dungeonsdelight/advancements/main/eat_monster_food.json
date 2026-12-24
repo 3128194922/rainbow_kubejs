@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.eat_monster_food.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:ghoulash"
     },

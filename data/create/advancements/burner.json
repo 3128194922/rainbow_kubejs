@@ -21,7 +21,7 @@
       "translate": "advancement.create.burner.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:blaze_burner"
     },

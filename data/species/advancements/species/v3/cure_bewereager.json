@@ -14,7 +14,7 @@
     "frame": "challenge",
     "show_toast": false,
     "announce_to_chat": false,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "cure_bewereager": {

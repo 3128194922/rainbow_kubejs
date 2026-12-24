@@ -16,7 +16,7 @@
       "translate": "dungeonsdelight.advancement.obtain_voracity.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "dungeonsdelight:guardian_angel"
     },

@@ -24,7 +24,7 @@
       "translate": "advancements.nether.fright_before_xmas.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "netherexp:netherite_plated_block",
       "nbt": "{CustomModelData:1}"

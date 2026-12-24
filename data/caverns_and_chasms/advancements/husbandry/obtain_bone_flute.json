@@ -20,7 +20,7 @@
       "translate": "advancements.caverns_and_chasms.husbandry.obtain_bone_flute.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:bone_flute"
     },

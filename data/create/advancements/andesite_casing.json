@@ -13,7 +13,7 @@
       "translate": "advancement.create.andesite_casing.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:andesite_casing"
     },

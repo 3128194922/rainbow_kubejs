@@ -20,7 +20,7 @@
       "translate": "advancements.quark.get_bottled_cloud.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:bottled_cloud"
     },

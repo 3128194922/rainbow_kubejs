@@ -11,7 +11,7 @@
       "translate": "advancements.quark.use_viaduct.description"
     },
     "frame": "goal",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:myalite_crystal"
     },

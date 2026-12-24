@@ -13,7 +13,7 @@
       "translate": "advancement.create.display_link.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:display_link"
     },

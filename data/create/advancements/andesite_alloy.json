@@ -21,7 +21,7 @@
       "translate": "advancement.create.andesite_alloy.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "create:andesite_alloy"
     },

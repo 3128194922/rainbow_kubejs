@@ -30,7 +30,7 @@
       "translate": "advancements.caverns_and_chasms.nether.ride_boat_with_deeper.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "caverns_and_chasms:deeper_head"
     },

@@ -12,7 +12,7 @@
       "translate": "advancement.create_enchantment_industry.brand_registry.desc"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "minecraft:name_tag"
     },

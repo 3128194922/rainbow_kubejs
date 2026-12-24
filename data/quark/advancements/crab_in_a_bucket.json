@@ -18,7 +18,7 @@
       "translate": "advancements.quark.crab_in_a_bucket.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "quark:crab_bucket"
     },

@@ -24,7 +24,7 @@
       "translate": "advancements.cataclysm.sunken_city.description"
     },
     "frame": "task",
-    "hidden": true,
+    "hidden": false,
     "icon": {
       "item": "cataclysm:stone_tiles"
     },

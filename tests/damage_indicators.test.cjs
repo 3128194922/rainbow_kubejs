@@ -7,6 +7,7 @@ const vm = require('node:vm');
 
 const CRITICAL = 'com.morecallback.event.ApothicCriticalHitEvent';
 const DAMAGE = 'net.minecraftforge.event.entity.living.LivingDamageEvent';
+const HEAL = 'net.minecraftforge.event.entity.living.LivingHealEvent';
 const TICK = 'net.minecraftforge.event.TickEvent$ServerTickEvent';
 
 function harness() {
@@ -23,11 +24,12 @@ function harness() {
     const file = path.join(__dirname, '..', 'startup_scripts', 'damage_indicators', 'main.js');
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
     const level = { isClientSide: () => false, getTime: () => 100 };
-    function entity(id, x = 20) {
+    function entity(id, x = 20, health = 10, maxHealth = 20) {
         return {
             level, getUuid: () => id, getX: () => x, getY: () => 64,
             getZ: () => 30, getEyeY: () => 65.6, getBbHeight: () => 1.8,
-            getRandomX: () => x, getRandomZ: () => 30
+            getRandomX: () => x, getRandomZ: () => 30,
+            getHealth: () => health, getMaxHealth: () => maxHealth
         };
     }
     function fire(id, event) {
@@ -40,6 +42,9 @@ function harness() {
         crit: (target, source) => fire(CRITICAL, { getTarget: () => target, getDamageSource: () => source }),
         damage: (target, source, amount = 12.25) => fire(DAMAGE, {
             getEntity: () => target, getSource: () => source, getAmount: () => amount
+        }),
+        heal: (target, amount) => fire(HEAL, {
+            getEntity: () => target, getAmount: () => amount
         })
     };
 }
@@ -158,4 +163,32 @@ test('客户端事件不生成文本或暴击标记', () => {
     h.level.isClientSide = () => false;
     h.damage(target, hit);
     assert.deepEqual(h.particles.map(p => p.text), ['12.3']);
+});
+
+test('治疗事件显示实际恢复量，不把溢出治疗算进飘字', () => {
+    const h = harness(), target = h.entity('victim', 20, 10, 12);
+    h.heal(target, 4.26);
+    assert.equal(h.particles.length, 1);
+    assert.equal(h.particles[0].text, '+2.0');
+    assert.equal(h.particles[0].textColor, 0x55FF55);
+    assert.equal(h.particles[0].textOutlineColor, 0x003300);
+    assert.deepEqual([h.particles[0].x, h.particles[0].y, h.particles[0].z], [20, 65.6, 30]);
+});
+
+test('治疗数字保留一位小数并使用普通文本粒子', () => {
+    const h = harness(), target = h.entity('victim', 20, 0, 20);
+    h.heal(target, 7.04);
+    assert.equal(h.particles[0].text, '+7.0');
+    assert.equal(h.particles[0].id, 'rainbow:damage_indicator_text');
+});
+
+test('满血、零值、负值和客户端治疗不生成治疗粒子', () => {
+    const h = harness();
+    h.heal(h.entity('full', 20, 20, 20), 4);
+    h.heal(h.entity('zero', 20, 10, 20), 0);
+    h.heal(h.entity('negative', 20, 10, 20), -3);
+    const clientTarget = h.entity('client', 20, 10, 20);
+    h.level.isClientSide = () => true;
+    h.heal(clientTarget, 4);
+    assert.equal(h.particles.length, 0);
 });

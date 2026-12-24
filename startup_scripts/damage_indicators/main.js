@@ -345,6 +345,33 @@ function spawnDamageIndicator(entity, difference, source) {
     }
 }
 
+function spawnHealIndicator(entity, amount) {
+    try {
+        if (entity == null || entity.level == null || amount == null) return false;
+        let healed = Number(amount);
+        if (!isFinite(healed) || healed <= 0) return false;
+
+        let x = entity.getRandomX(0.5);
+        let y = entity.getEyeY();
+        let z = entity.getRandomZ(0.5);
+        // 治疗数字使用绿色并带加号，恢复量按实际生效值保留一位小数。
+        return sendTextParticle(
+            entity.level,
+            x,
+            y,
+            z,
+            '+' + formatDamageIndicatorAmount(healed),
+            0x55FF55,
+            true,
+            0x003300
+        );
+    } catch (e) {
+        console.log('[ParticleJS] 生成治疗数字出错: ' + e);
+        console.log(e);
+        return false;
+    }
+}
+
 global.spawnDamageIndicator = function (entity, difference, source) {
     return spawnDamageIndicator(entity, difference, source);
 };
@@ -366,6 +393,23 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDamageEvent', 
         }
     } catch (e) {
         console.log('[ParticleJS] LivingDamageEvent文本粒子出错: ' + e);
+        console.log(e);
+    }
+});
+
+// Forge 原生 LivingHealEvent 已覆盖 heal()、自然恢复、再生与瞬间治疗，无需 morecallback 额外转发。
+// 事件在扣减实际恢复量前触发，因此按当前缺失生命值计算真正恢复的血量，满血时不显示。
+ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHealEvent', event => {
+    try {
+        let entity = event.getEntity();
+        if (entity == null || entity.level == null || entity.level.isClientSide()) return;
+        let requestedAmount = Number(event.getAmount());
+        if (!isFinite(requestedAmount) || requestedAmount <= 0) return;
+        let missingHealth = Number(entity.getMaxHealth()) - Number(entity.getHealth());
+        if (!isFinite(missingHealth) || missingHealth <= 0) return;
+        spawnHealIndicator(entity, Math.min(requestedAmount, missingHealth));
+    } catch (e) {
+        console.log('[ParticleJS] LivingHealEvent治疗粒子出错: ' + e);
         console.log(e);
     }
 });

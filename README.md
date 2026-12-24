@@ -742,7 +742,8 @@ ParticleJS 文本粒子与伤害飘字基础设施（priority 4000），注册�
 - **分色：** 物理红 / 魔法紫 / 真实伤害白；`rainbow:unholy_cross`、`rainbow:ancient_skull` 等自定义伤害类型按注册表 ID 判定为真实伤害（`message_id` 为 player 时不会误判为普通攻击）
 - **全局 API：** `global.sendParticleText`、`global.sendParticleTextInFront`、`global.spawnDamageIndicator`
 - **自动触发：** `LivingDamageEvent` 生成伤害数字并对近战播放切割动画；神化暴击与本次最终伤害合并为单个「暴击 12.3！」文本粒子，背刺伤害显示「背刺 12.3！」，两者同时触发则显示「背刺 暴击 12.3！」；这些提示使用放大字号并沿用对应伤害类型的文字颜色和描边（暴击不再统一改为亮红色），普通命中只显示数字；持 `mysticartifacts:katana` 格挡时飘「格挡！」；morecallback 神化闪避、原版跳劈分别飘「闪避！/重击！」。其他脚本仍可通过原有 `global.sendParticleText`、`global.sendParticleTextInFront` 接口发送文本粒子。
-- **数值格式：** 伤害值先通过 `new java.lang.Float(value)` 转回 `float` 精度，再用 `toFixed(1)` 保留一位小数，使伤害粒子与 PowerfulDummy 假人的一位小数显示一致；异常时退回原值格式化。已通过 `tests/damage_indicators.test.cjs` 的 `7.0499 → 7.0` 回归测试，尚未进入游戏用假人复测。
+- **治疗提示：** 服务端监听 Forge `LivingHealEvent`，按目标当前缺失生命值截断后显示绿色 `+2.0` 文本粒子，满血不显示；覆盖 `heal()`、自然恢复、再生和瞬间治疗。事件在写回实际恢复量前触发，`setHealth` 这类直接写入不会触发。
+- **数值格式：** 伤害与治疗数值直接使用 `toFixed(1)` 保留一位小数，使伤害粒子与 PowerfulDummy 假人的一位小数显示一致；异常时退回原值格式化。`tests/damage_indicators.test.cjs` 覆盖 `7.0499 → 7.0`、溢出治疗截断与满血过滤；未进游戏用假人复测。
 
 ### Cataclysm Boss 强化
 

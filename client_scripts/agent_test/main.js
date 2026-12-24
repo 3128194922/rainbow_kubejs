@@ -170,6 +170,7 @@
             let runId = String(PlaywrightTest.runId())
             if (runId.indexOf('pw-voidquiver-') === 0) return
             if (runId.indexOf('pwsp-family-') === 0) return
+            if (runId.indexOf('pwsp-heal-') === 0) return
             if (runId.indexOf('pwsp-backroom-') === 0) return
             if (runId.indexOf('pwsp-recovery-') === 0) return
             if (runId.indexOf('pwsp-vperf-') === 0) return

@@ -157,7 +157,8 @@
     }
 
     function respawnAfterDeath() {
-        return page.waitForTimeout(800).then(function () {
+        // DeathScreen 的“重生”按钮约 1 秒后才启用，过早 click 会被 Playwright 直接拒绝。
+        return page.waitForTimeout(2200).then(function () {
             return page.gui().snapshot()
         }).then(function (gui) {
             if (String(gui.get('type')) === 'DeathScreen') {

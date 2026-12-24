@@ -80,3 +80,12 @@ test('撤离配置包含音乐副歌与终章高潮阶段', () => {
   assert.ok(climax.squadSize > config.extractionPatrol.squadSize);
   assert.ok(climax.cooldownTicks < config.extractionPatrol.cooldownTicks);
 });
+
+test('撤离音乐通过 MutantMore 覆盖标签压制追猎者战斗音乐', () => {
+  const tagPath = path.join(root, 'data', 'mutantmore', 'tags', 'sound_event', 'overrides_battle_music.json');
+  const tag = JSON.parse(fs.readFileSync(tagPath, 'utf8'));
+  assert.equal(tag.replace, false);
+  assert.ok(tag.values.includes('backroomroguelike:music.backroom_extraction'));
+  const soundsJson = JSON.parse(readMod('src', 'main', 'resources', 'assets', 'backroomroguelike', 'sounds.json'));
+  assert.ok(Object.prototype.hasOwnProperty.call(soundsJson, 'music.backroom_extraction'));
+});

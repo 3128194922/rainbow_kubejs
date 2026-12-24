@@ -1,0 +1,363 @@
+// 运行实际巡逻脚本；Minecraft 侧使用最小替身，验证调度、路线、编队和 GatewaysJS 调用。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const scriptPath = path.join(root, 'server_scripts', 'backroom', 'patrols.js');
+const configPath = path.join(root, 'config', 'backroom', 'patrols.json');
+
+class Tag {
+  constructor() { this.values = new Map(); }
+  contains(key) { return this.values.has(key); }
+  getCompound(key) { return this.values.get(key) || new Tag(); }
+  put(key, value) { this.values.set(key, value); }
+  getString(key) { return this.values.get(key) || ''; }
+  putString(key, value) { this.values.set(key, String(value)); }
+  getLong(key) { return this.values.get(key) || 0; }
+  putLong(key, value) { this.values.set(key, Number(value)); }
+  getBoolean(key) { return !!this.values.get(key); }
+  putBoolean(key, value) { this.values.set(key, !!value); }
+  getDouble(key) { return this.values.get(key) || 0; }
+  putDouble(key, value) { this.values.set(key, Number(value)); }
+  getAllKeys() { return [...this.values.keys()]; }
+  remove(key) { this.values.delete(key); }
+}
+
+class BlockPos {
+  constructor(x, y, z) { this.x = Math.floor(x); this.y = Math.floor(y); this.z = Math.floor(z); }
+  getX() { return this.x; }
+  getY() { return this.y; }
+  getZ() { return this.z; }
+  above() { return new BlockPos(this.x, this.y + 1, this.z); }
+}
+
+function harness() {
+  const h = {
+    now: 1000000,
+    tick: 0,
+    players: [],
+    entities: [],
+    runs: new Map(),
+    attempt: 0,
+    extractionPos: null,
+    callbacks: {},
+    lastRecipeRegister: null,
+    customBuilders: [],
+    logs: []
+  };
+  const groundY = -62;
+  const level = h.level = {
+    dimension: 'backroomroguelike:backroom',
+    persistentData: new Tag(),
+    get players() { return h.players; },
+    get entities() { return h.entities.filter(entity => !entity.removed); },
+    isClientSide: () => false,
+    getTime: () => h.tick,
+    hasChunkAt: () => true,
+    getMinBuildHeight: () => -64,
+    getMaxBuildHeight: () => 320,
+    getCurrentDifficultyAt: pos => ({ pos }),
+    getBlockState: pos => ({
+      isFaceSturdy: () => pos.y <= groundY,
+      getFluidState: () => ({ isEmpty: () => true }),
+      isAir: () => pos.y > groundY
+    }),
+    noCollision: () => true,
+    containsAnyLiquid: () => false,
+    getEntity: uuid => h.entities.find(entity => String(entity.uuid) === String(uuid) && !entity.removed) || null,
+    createEntity: id => {
+      if (id === 'minecraft:marker') {
+        return {
+          x: 0, y: 0, z: 0, removed: false,
+          setPos(x, y, z) { Object.assign(this, { x, y, z }); },
+          discard() { this.removed = true; }
+        };
+      }
+      return new Mob(id, h);
+    }
+  };
+  const server = h.server = {
+    getPlayerList: () => ({ getPlayer: uuid => h.players.find(player => String(player.uuid) === String(uuid)) || null })
+  };
+  level.server = server;
+  level.getServer = () => server;
+
+  h.player = (uuid, enteredAt = h.now) => {
+    const player = {
+      uuid,
+      x: 100.5, y: -61, z: 100.5,
+      isAlive: () => true,
+      isCreative: () => false,
+      isSpectator: () => false,
+      getLevel: () => level,
+      getLookAngle: () => ({ x: () => 0, y: () => 0, z: () => 1 }),
+      hasLineOfSight: () => false
+    };
+    h.players.push(player);
+    h.runs.set(uuid, {
+      enteredAt: () => enteredAt,
+      deadlineAt: () => enteredAt + 1200000,
+      state: () => 'ACTIVE'
+    });
+    return player;
+  };
+
+  class GatewayBuilderMock {
+    constructor(id, h, custom) {
+      this.id = id;
+      this.h = h;
+      this.custom = custom;
+      this.calls = [];
+      this.waveCalls = [];
+      this.ruleArgs = null;
+    }
+    name(value) { this.calls.push(['name', value]); return this; }
+    tooltipText(value) { this.calls.push(['tooltipText', value]); return this; }
+    size(value) { this.calls.push(['size', value]); return this; }
+    color(value) { this.calls.push(['color', value]); return this; }
+    bossEvent(...args) { this.calls.push(['bossEvent', ...args]); return this; }
+    spawnAlgorithm(value) { this.calls.push(['spawnAlgorithm', value]); return this; }
+    rules(...args) { this.ruleArgs = args; return this; }
+    addWave(callback) {
+      const wave = {
+        entities: [],
+        addEntity: (id, count) => { wave.entities.push([id, count]); return wave; },
+        setupTime: value => { wave.setupTime = value; return wave; },
+        maxTime: value => { wave.maxTime = value; return wave; }
+      };
+      callback(wave);
+      this.waveCalls.push(wave);
+      return this;
+    }
+    addReward() { this.calls.push(['addReward']); return this; }
+    addMobEffectFailure() { this.calls.push(['addMobEffectFailure']); return this; }
+    pos(x, y, z) { this.position = [x, y, z]; return this; }
+    summoner(player) { this.summonerPlayer = player; return this; }
+    register() { this.h.lastRecipeRegister = this; return this; }
+    exists() { return true; }
+    spawn(world) {
+      const portal = new Portal(this.id, this.position[0], this.position[1], this.position[2], this.h);
+      this.h.entities.push(portal);
+      return portal;
+    }
+  }
+
+  h.Gateway = {
+    customBuilder: id => {
+      const builder = new GatewayBuilderMock(id, h, true);
+      h.customBuilders.push(builder);
+      return builder;
+    },
+    builder: id => new GatewayBuilderMock(id, h, false),
+    exists: () => true
+  };
+
+  const context = {
+    console: { log: value => h.logs.push(String(value)) },
+    Date: { now: () => h.now },
+    Math, Number, String, Array, Object, Boolean, JSON, Error,
+    global: { backroomMobTeamJoin: (serverValue, entity) => { h.teamJoined.push({ server: serverValue, entity }); return true; } },
+    teamJoined: h.teamJoined = [],
+    CompoundTag: Tag,
+    BlockPos,
+    Direction: { UP: 'up' },
+    UUID: { fromString: value => value },
+    JsonIO: { read: () => JSON.parse(fs.readFileSync(configPath, 'utf8')) },
+    BackroomRunData: { get: () => ({ get: uuid => h.runs.get(uuid) || null }) },
+    BackroomRunManager: {
+      getExtractionAttemptId: () => h.attempt,
+      getExtractionPosition: () => h.extractionPos,
+      isExtracting: () => h.attempt > 0
+    },
+    MiniBossApi: {
+      clear: entity => { entity.powers = []; h.eliteCleared.push(entity); },
+      addPower: (entity, id, level) => { entity.powers.push([id, level]); h.powersAdded.push({ entity, id, level }); return true; }
+    },
+    Item: {
+      of: (id, nbt) => ({
+        id, nbt, enchants: [], empty: false,
+        isEmpty() { return this.empty; },
+        enchant(enchantment, level) { this.enchants.push([enchantment, level]); return this; }
+      })
+    },
+    ForgeEventFactory: { onFinalizeSpawn: entity => { entity.initialized = true; } },
+    MobSpawnType: { EVENT: 'event' },
+    Gateway: h.Gateway,
+    LevelEvents: { tick: (dimension, callback) => { h.callbacks.tick = callback; h.dimension = dimension; } },
+    ServerEvents: { recipes: callback => { h.callbacks.recipes = callback; } },
+    GatewaysEvents: { waveEntitySpawned: callback => { h.callbacks.waveSpawned = callback; } },
+    EntityEvents: { spawned: (entityId, callback) => { h.callbacks['spawned:' + entityId] = callback; } }
+  };
+  context.global.convertToMiniBoss = entity => { entity.converted = true; return true; };
+  h.eliteCleared = [];
+  h.powersAdded = [];
+  h.context = context;
+  h.load = () => vm.runInNewContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
+  h.step = (millis = 0, ticks = 20) => {
+    h.now += millis;
+    h.tick += ticks;
+    h.callbacks.tick({ level });
+  };
+  h.spawned = () => h.entities.filter(entity => entity.patrol);
+  h.load();
+  return h;
+}
+
+class Mob {
+  constructor(type, h) {
+    this.type = type;
+    this.h = h;
+    this.uuid = type + '-' + h.entities.length + '-' + Math.random();
+    this.persistentData = new Tag();
+    this.removed = false;
+    this.alive = true;
+    this.patrol = false;
+    this.x = 0; this.y = 0; this.z = 0;
+    this.slots = {};
+    this.attributes = {};
+    this.powers = [];
+    this.converted = false;
+    this.target = null;
+    this.moves = [];
+    this.stops = 0;
+    this.setTargetCalls = 0;
+  }
+  setPos(x, y, z) { Object.assign(this, { x, y, z }); }
+  getBoundingBox() { return { maxY: this.y + 2 }; }
+  setPersistenceRequired() {}
+  getAttribute(id) {
+    if (!this.attributes[id]) this.attributes[id] = {
+      value: 1,
+      getValue() { return this.value; },
+      setBaseValue(value) { this.value = value; }
+    };
+    return this.attributes[id];
+  }
+  setItemSlot(slot, stack) { this.slots[slot] = stack; }
+  setHealth(value) { this.health = value; }
+  getMaxHealth() { return 20; }
+  getNavigation() { return { moveTo: (...args) => this.moves.push(args), stop: () => { this.stops++; } }; }
+  getTarget() { return this.target; }
+  setTarget(target) { this.setTargetCalls++; this.target = target; }
+  isAlive() { return this.alive && !this.removed; }
+  discard() { this.removed = true; }
+  spawn() {
+    this.patrol = this.persistentData.getBoolean('backroomPatrolEntity');
+    this.h.entities.push(this);
+  }
+}
+
+class Portal {
+  constructor(gatewayId, x, y, z, h) {
+    this.gatewayId = gatewayId;
+    this.uuid = 'portal-' + h.entities.length + '-' + Math.random();
+    this.persistentData = new Tag();
+    this.x = x; this.y = y; this.z = z;
+    this.removed = false;
+    this.isAlive = () => !this.removed;
+    this.discard = () => { this.removed = true; };
+  }
+}
+
+test('配置注册两个无奖励无惩罚挑战门，默认掉落率为 0', () => {
+  const h = harness();
+  h.callbacks.recipes({});
+  assert.equal(h.customBuilders.length, 2);
+  for (const builder of h.customBuilders) {
+    assert.ok(builder.id.startsWith('rainbow:backroom_portal_'));
+    assert.equal(builder.ruleArgs[9], 0);
+    assert.ok(builder.waveCalls.length >= 1);
+    assert.ok(builder.waveCalls[0].entities.length >= 1);
+    assert.equal(builder.calls.some(call => call[0] === 'addReward'), false);
+    assert.equal(builder.calls.some(call => call[0] === 'addMobEffectFailure'), false);
+  }
+});
+
+test('普通巡逻默认三只精英，路线中点为玩家快照位置且不调用 setTarget', () => {
+  const h = harness();
+  const player = h.player('p1');
+  h.step(0, 20);
+  h.step(60000, 20);
+  const mobs = h.spawned();
+  assert.equal(mobs.length, 3);
+  for (const mob of mobs) {
+    assert.equal(mob.initialized, true);
+    assert.equal(mob.converted, true);
+    assert.ok(mob.powers.length >= 1);
+    assert.equal(mob.setTargetCalls, 0);
+    assert.equal(mob.persistentData.getString('backroomPatrolOwner'), 'p1');
+    assert.equal(mob.persistentData.getString('backroomPatrolKind'), 'normal');
+    const routeX = mob.persistentData.getDouble('backroomPatrolAnchorX');
+    const endX = mob.persistentData.getDouble('backroomPatrolEndX');
+    assert.ok(Math.abs((routeX + endX) / 2 - player.x) < 0.001);
+  }
+  assert.equal(h.teamJoined.length, 3);
+});
+
+test('原生目标存在时不覆盖导航，丢失目标后才继续巡逻', () => {
+  const h = harness();
+  h.player('p1');
+  h.step(0, 20);
+  h.step(60000, 20);
+  const mob = h.spawned()[0];
+  const before = mob.moves.length;
+  mob.target = { isAlive: () => true };
+  h.step(1000, 20);
+  assert.equal(mob.moves.length, before);
+  mob.target = null;
+  h.step(1000, 20);
+  assert.ok(mob.moves.length > before);
+});
+
+test('每个玩家独立冷却并生成自己的巡逻队', () => {
+  const h = harness();
+  const first = h.player('p1');
+  h.step(0, 20);
+  h.step(60000, 20);
+  assert.equal(h.spawned().length, 3);
+  const second = h.player('p2');
+  h.step(0, 20);
+  h.step(60000, 20);
+  assert.equal(h.spawned().length, 6);
+  assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolOwner') === 'p2').length, 3);
+  assert.notEqual(first.x, second.x + 1);
+});
+
+test('撤离开始生成挑战门和撤离巡逻，巡逻目标为门坐标', () => {
+  const h = harness();
+  const player = h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 7;
+  h.step(0, 20);
+  const portal = h.entities.find(entity => entity.gatewayId);
+  assert.ok(portal);
+  assert.match(portal.gatewayId, /^rainbow:backroom_portal_/);
+  const extractionMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.equal(extractionMobs.length, 3);
+  for (const mob of extractionMobs) {
+    assert.ok(Math.abs(mob.persistentData.getDouble('backroomPatrolTargetX') - portal.x) < 0.001);
+    assert.ok(Math.abs(mob.persistentData.getDouble('backroomPatrolTargetZ') - portal.z) < 0.001);
+    assert.equal(mob.setTargetCalls, 0);
+  }
+  assert.equal(player.x, 100.5);
+});
+
+test('撤离进度重置后清理旧门和增援并按新尝试重建', () => {
+  const h = harness();
+  h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 1;
+  h.step(0, 20);
+  const firstPortal = h.entities.find(entity => entity.gatewayId);
+  const firstMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  h.attempt = 2;
+  h.step(20, 20);
+  assert.equal(firstPortal.removed, true);
+  assert.ok(firstMobs.every(mob => mob.removed));
+  const secondPortal = h.entities.find(entity => entity.gatewayId && !entity.removed);
+  assert.ok(secondPortal);
+  assert.notEqual(secondPortal.uuid, firstPortal.uuid);
+});

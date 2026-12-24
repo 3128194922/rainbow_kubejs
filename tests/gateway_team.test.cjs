@@ -27,6 +27,7 @@ function loadHarness(overrides, options) {
   }, overrides || {});
   const sandbox = {
     console: { log: message => logs.push(String(message)) },
+    global: {},
     GatewaysEvents: {
       waveEntitySpawned: handler => { handlers.spawn = handler; }
     },
@@ -43,6 +44,7 @@ function loadHarness(overrides, options) {
 function makeEvent(server) {
   const waveEntity = { name: 'mob-1', toString: () => 'Mob[mob-1]' };
   return {
+    gatewayId: 'gateways:test',
     entity: { serverLevel: server },
     waveEntity
   };
@@ -85,8 +87,10 @@ test('服务端加载时预建队伍，首个波次直接编队', () => {
   handlers.loaded({ server });
   handlers.spawn(makeEvent(server));
 
-  assert.equal(created.length, 1);
+  assert.equal(created.length, 2);
   assert.equal(created[0].server, server);
+  assert.equal(created[0].id, 'gateway');
+  assert.equal(created[1].id, 'backroom_mobs');
   assert.equal(assigned.length, 1);
 });
 
@@ -99,9 +103,10 @@ test('世界卸载后重新创建队伍', () => {
   handlers.unloaded({});
   handlers.spawn(makeEvent(second));
 
-  assert.equal(created.length, 2);
+  assert.equal(created.length, 3);
   assert.equal(created[0].server, first);
-  assert.equal(created[1].server, second);
+  assert.equal(created[1].id, 'backroom_mobs');
+  assert.equal(created[2].server, second);
 });
 
 test('创建队伍异常时只记录日志，不编队也不抛出', () => {
@@ -146,4 +151,19 @@ test('缺少 MineTeamAPI 时只提示一次并跳过', () => {
   assert.equal(assigned.length, 0);
   assert.equal(logs.length, 1);
   assert.match(logs[0], /未找到 MineTeamAPI/);
+});
+
+test('后室挑战门怪物进入后室怪物隐藏队伍', () => {
+  const { handlers, created, assigned } = loadHarness();
+  const server = { name: 'server' };
+  const event = makeEvent(server);
+  event.gatewayId = 'rainbow:backroom_portal_skeleton';
+
+  handlers.spawn(event);
+
+  assert.equal(created.length, 1);
+  assert.equal(created[0].id, 'backroom_mobs');
+  assert.equal(assigned.length, 1);
+  assert.equal(assigned[0].entity, event.waveEntity);
+  assert.equal(assigned[0].id, 'backroom_mobs');
 });

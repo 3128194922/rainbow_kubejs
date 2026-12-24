@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "normalPatrol": {
+    "firstSpawnDelayTicks": 1200,
+    "cooldownTicks": 6000,
+    "retryTicks": 200,
+    "squadSize": 3,
+    "spawnMinDistance": 20,
+    "spawnMaxDistance": 32,
+    "maxLifetimeTicks": 2400,
+    "profileWeights": {
+      "skeleton": 3,
+      "zombie": 3,
+      "mixed": 2
+    }
+  },
+  "extractionPatrol": {
+    "cooldownTicks": 200,
+    "retryTicks": 40,
+    "squadSize": 3,
+    "spawnMinDistance": 20,
+    "spawnMaxDistance": 32,
+    "maxLifetimeTicks": 2400,
+    "profileWeights": {
+      "skeleton": 1,
+      "zombie": 1,
+      "mixed": 2
+    }
+  },
+  "profiles": [
+    {
+      "id": "skeleton",
+      "members": [
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 1,
+          "equipment": {
+            "mainhand": {
+              "item": "minecraft:bow",
+              "enchantments": {
+                "minecraft:power": 2
+              }
+            },
+            "head": "minecraft:chainmail_helmet",
+            "chest": "minecraft:chainmail_chestplate",
+            "legs": "minecraft:chainmail_leggings",
+            "feet": "minecraft:chainmail_boots"
+          },
+          "attributes": {
+            "minecraft:generic.max_health": 28.0,
+            "minecraft:generic.attack_damage": 4.0,
+            "minecraft:generic.armor": 8.0,
+            "minecraft:generic.movement_speed": 0.25,
+            "minecraft:generic.follow_range": 32.0
+          },
+          "miniboss": true,
+          "powers": [
+            {
+              "id": "HeavyArmor",
+              "level": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zombie",
+      "members": [
+        {
+          "entity": "minecraft:zombie",
+          "weight": 1,
+          "equipment": {
+            "mainhand": {
+              "item": "minecraft:iron_sword",
+              "enchantments": {
+                "minecraft:sharpness": 2
+              }
+            },
+            "offhand": "minecraft:shield",
+            "head": "minecraft:iron_helmet",
+            "chest": "minecraft:iron_chestplate",
+            "legs": "minecraft:iron_leggings",
+            "feet": "minecraft:iron_boots"
+          },
+          "attributes": {
+            "minecraft:generic.max_health": 32.0,
+            "minecraft:generic.attack_damage": 5.0,
+            "minecraft:generic.armor": 10.0,
+            "minecraft:generic.movement_speed": 0.23,
+            "minecraft:generic.follow_range": 32.0
+          },
+          "miniboss": true,
+          "powers": [
+            {
+              "id": "Regenerate",
+              "level": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "members": [
+        {
+          "entity": "minecraft:skeleton",
+          "weight": 1,
+          "equipment": {
+            "mainhand": {
+              "item": "minecraft:bow",
+              "enchantments": {
+                "minecraft:power": 2
+              }
+            },
+            "head": "minecraft:chainmail_helmet",
+            "chest": "minecraft:chainmail_chestplate",
+            "legs": "minecraft:chainmail_leggings",
+            "feet": "minecraft:chainmail_boots"
+          },
+          "attributes": {
+            "minecraft:generic.max_health": 28.0,
+            "minecraft:generic.attack_damage": 4.0,
+            "minecraft:generic.armor": 8.0,
+            "minecraft:generic.movement_speed": 0.25,
+            "minecraft:generic.follow_range": 32.0
+          },
+          "miniboss": true,
+          "powers": [
+            {
+              "id": "Fury",
+              "level": 1
+            }
+          ]
+        },
+        {
+          "entity": "minecraft:zombie",
+          "weight": 1,
+          "equipment": {
+            "mainhand": {
+              "item": "minecraft:iron_sword",
+              "enchantments": {
+                "minecraft:sharpness": 2
+              }
+            },
+            "offhand": "minecraft:shield",
+            "head": "minecraft:iron_helmet",
+            "chest": "minecraft:iron_chestplate",
+            "legs": "minecraft:iron_leggings",
+            "feet": "minecraft:iron_boots"
+          },
+          "attributes": {
+            "minecraft:generic.max_health": 32.0,
+            "minecraft:generic.attack_damage": 5.0,
+            "minecraft:generic.armor": 10.0,
+            "minecraft:generic.movement_speed": 0.23,
+            "minecraft:generic.follow_range": 32.0
+          },
+          "miniboss": true,
+          "powers": [
+            {
+              "id": "Fury",
+              "level": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "portals": {
+    "spawnMinDistance": 2.5,
+    "spawnMaxDistance": 8.0,
+    "profiles": [
+      {
+        "id": "skeleton",
+        "weight": 1,
+        "name": "苍白挑战门",
+        "tooltip": "后室挑战门 · 仅生成怪物",
+        "size": "small",
+        "color": 9133302,
+        "waves": [
+          {
+            "setupTime": 10,
+            "maxTime": 300,
+            "mobs": [
+              {
+                "entity": "minecraft:skeleton",
+                "count": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "zombie",
+        "weight": 1,
+        "name": "血腥挑战门",
+        "tooltip": "后室挑战门 · 仅生成怪物",
+        "size": "small",
+        "color": 14427686,
+        "waves": [
+          {
+            "setupTime": 10,
+            "maxTime": 300,
+            "mobs": [
+              {
+                "entity": "minecraft:zombie",
+                "count": 2
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -161,6 +161,9 @@ function backroomHunterSpawn(level, player, run, state) {
       return null
     }
     entity.setPersistenceRequired()
+    if (typeof global !== 'undefined' && typeof global.backroomMobTeamJoin === 'function') {
+      global.backroomMobTeamJoin(level.getServer(), entity)
+    }
     // 在 spawn 前预留名额，实体入场事件才能确认该实体属于当前本局。
     state.putString('Entity', String(entity.uuid))
     entity.spawn()
@@ -356,6 +359,9 @@ EntityEvents.spawned(BACKROOM_HUNTERS.entity, event => {
     reject = run == null || entity.persistentData.getString(BACKROOM_HUNTERS.runKey) != run.id ||
       state.getString('Run') != run.id || state.getString('Entity') != String(entity.uuid)
     if (reject) backroomHunterRelease(backroomHunterState(level), entity)
+    else if (typeof global !== 'undefined' && typeof global.backroomMobTeamJoin === 'function') {
+      global.backroomMobTeamJoin(level.getServer(), entity)
+    }
     backroomHunterDebug('入场验证', '玩家=' + owner + '，实体=' + String(entity.uuid) + '，结果=' + (reject ? '拒绝：本局或名额不匹配' : '允许'))
   } catch (error) { backroomHunterLog('入场验证', error); reject = true }
   if (reject) event.cancel()

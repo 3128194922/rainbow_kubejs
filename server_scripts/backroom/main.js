@@ -196,7 +196,7 @@ function backroomHunterSpawn(level, player, run, state) {
 
 function backroomHunterTick(level) {
   let tick = Number(level.getTime())
-  if (!Number.isFinite(tick) || tick % 20 != 0) return
+  if (!Number.isFinite(tick)) return
   let now = Date.now()
   // 每 20 tick 一次的心跳，帮助区分“事件未运行”和“仍在等待生成周期”。
   backroomHunterDebug('维度运行', 'tick=' + tick + '，now=' + now + '，计时模式=' + BACKROOM_HUNTERS.clock)
@@ -338,26 +338,24 @@ function backroomHunterTick(level) {
 }
 
 let backroomHunterLastPlayerTickWorld = -1
-let backroomHunterWatchedPlayers = {}
+let backroomHunterPlayerTickCounters = {}
 
 PlayerEvents.tick(event => {
   try {
     let player = event.player
     if (player == null) return
     let owner = String(player.uuid)
-    if (backroomHunterWatchedPlayers[owner] !== true) {
-      if (Number(player.tickCount) % 20 != 0) return
-      let probeLevel = player.getLevel()
-      if (probeLevel.isClientSide() || String(probeLevel.dimension) != BACKROOM_HUNTERS.dimension) return
-      backroomHunterWatchedPlayers[owner] = true
-    }
-    let level = player.getLevel()
-    let worldTick = Number(level.getTime())
-    if (worldTick % 20 != 0 || worldTick == backroomHunterLastPlayerTickWorld) return
-    if (level.isClientSide() || String(level.dimension) != BACKROOM_HUNTERS.dimension) {
-      delete backroomHunterWatchedPlayers[owner]
+    // Rhino 读取 player.tickCount 不可靠，门卫改用 JS 计数器，20 tick 才读一次维度。
+    let playerTicks = (backroomHunterPlayerTickCounters[owner] || 0) + 1
+    if (playerTicks < 20) {
+      backroomHunterPlayerTickCounters[owner] = playerTicks
       return
     }
+    backroomHunterPlayerTickCounters[owner] = 0
+    let level = player.getLevel()
+    let worldTick = Number(level.getTime())
+    if (level.isClientSide() || String(level.dimension) != BACKROOM_HUNTERS.dimension) return
+    if (worldTick == backroomHunterLastPlayerTickWorld) return
     backroomHunterLastPlayerTickWorld = worldTick
     if (BackroomRunData == null) { backroomHunterLog('接口缺失', '未安装支持 BackroomRunData 的 BackroomRoguelike'); return }
     backroomHunterTick(level)
@@ -405,7 +403,7 @@ EntityEvents.death(BACKROOM_HUNTERS.entity, event => {
 PlayerEvents.loggedOut(event => {
   try {
     let player = event.player
-    delete backroomHunterWatchedPlayers[String(player.uuid)]
+    delete backroomHunterPlayerTickCounters[String(player.uuid)]
     let level = player.getLevel()
     if (String(level.dimension) != BACKROOM_HUNTERS.dimension) return
     let owner = String(player.uuid)

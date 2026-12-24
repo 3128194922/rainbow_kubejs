@@ -104,8 +104,10 @@ function harness() {
   };
   h.step = (millis = 0, ticks = 20) => {
     h.now += millis;
-    h.tick += ticks;
-    if (h.players.length > 0) h.listeners.playerTick({ player: h.players[0] });
+    for (let index = 0; index < ticks; index++) {
+      h.tick += 1;
+      if (h.players.length > 0) h.listeners.playerTick({ player: h.players[0] });
+    }
   };
   h.live = () => h.entities.filter(e => e.alive && !e.removed);
   h.flush = () => { h.pending.splice(0).forEach(fn => fn()); };

@@ -42,6 +42,7 @@ function harness() {
     entities: [],
     runs: new Map(),
     attempt: 0,
+    elapsedTicks: 0,
     extractionPos: null,
     callbacks: {},
     lastRecipeRegister: null,
@@ -172,6 +173,7 @@ function harness() {
     BackroomRunManager: {
       getExtractionAttemptId: () => h.attempt,
       getExtractionPosition: () => h.extractionPos,
+      getExtractionElapsedTicks: () => h.attempt > 0 ? h.elapsedTicks : -1,
       isExtracting: () => h.attempt > 0
     },
     MiniBossApi: {
@@ -210,8 +212,11 @@ function harness() {
   h.load = () => vm.runInNewContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
   h.step = (millis = 0, ticks = 20) => {
     h.now += millis;
-    h.tick += ticks;
-    if (h.players.length > 0) h.callbacks.tick({ player: h.players[0] });
+    for (let index = 0; index < ticks; index++) {
+      h.tick += 1;
+      if (h.attempt > 0) h.elapsedTicks += 1;
+      if (h.players.length > 0) h.callbacks.tick({ player: h.players[0] });
+    }
   };
   h.spawned = () => h.entities.filter(entity => entity.patrol && !entity.removed);
   h.load();
@@ -238,6 +243,7 @@ class Mob {
     this.setTargetCalls = 0;
   }
   setPos(x, y, z) { Object.assign(this, { x, y, z }); }
+  setNbt(nbt) { this.nbt = String(nbt); if (this.nbt.indexOf('IsBaby:1b') >= 0) this.baby = true; }
   getBoundingBox() { return { maxY: this.y + 2 }; }
   setPersistenceRequired() {}
   getAttribute(id) {
@@ -288,13 +294,30 @@ test('配置注册两个无奖励无惩罚挑战门，默认掉落率为 0', () 
   }
 });
 
-test('普通巡逻默认三只精英，路线中点为玩家快照位置且不调用 setTarget', () => {
+test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤离 20 秒后开始', () => {
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  assert.ok(config.profiles.length >= 1);
+  for (const profile of config.profiles) {
+    assert.equal(profile.members.length, 3);
+    assert.equal(profile.members.filter(member => member.entity === 'minecraft:skeleton').length, 1);
+    assert.equal(profile.members.filter(member => member.entity === 'minecraft:zombie' && member.baby !== true).length, 1);
+    assert.equal(profile.members.filter(member => member.entity === 'minecraft:zombie' && member.baby === true).length, 1);
+    assert.ok(profile.members.every(member => member.miniboss === true));
+  }
+  assert.equal(config.extractionPatrol.startDelayTicks, 400);
+  assert.ok(config.extractionPatrol.phases.some(phase => phase.id === 'final_climax' && phase.climax === true));
+});
+
+test('普通巡逻默认三只混编精英，路线中点为玩家快照位置且不调用 setTarget', () => {
   const h = harness();
   const player = h.player('p1');
   h.step(0, 20);
   h.step(60000, 20);
   const mobs = h.spawned();
   assert.equal(mobs.length, 3);
+  assert.equal(mobs.filter(mob => mob.type === 'minecraft:skeleton').length, 1);
+  assert.equal(mobs.filter(mob => mob.type === 'minecraft:zombie' && !mob.baby).length, 1);
+  assert.equal(mobs.filter(mob => mob.type === 'minecraft:zombie' && mob.baby).length, 1);
   for (const mob of mobs) {
     assert.equal(mob.initialized, true);
     assert.equal(mob.miniboss, true);
@@ -357,18 +380,37 @@ test('PlayerEvents.tick 在普通世界每 20 tick 才做一次维度探测', ()
   assert.equal(levelReads, 1);
 });
 
-test('撤离开始生成挑战门和撤离巡逻，巡逻目标为撤离电台坐标', () => {
+test('玩家 tick 门卫不依赖世界时间与玩家 tickCount 对齐', () => {
+  const h = harness();
+  h.player('p1');
+  h.tick = 5;
+  h.step(0, 20);
+  assert.equal(h.tick % 20, 5);
+  const state = h.level.persistentData.getCompound('rainbow_backroom_patrols').getCompound('p1');
+  assert.notEqual(state.getString('Run'), '');
+});
+
+test('撤离开启 20 秒后才生成挑战门和混编撤离巡逻，目标为撤离电台坐标', () => {
   const h = harness();
   const player = h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
   h.attempt = 7;
+  h.elapsedTicks = 0;
+  h.step(0, 20);
+  h.step(0, 380);
+  assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
+  assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
   h.step(0, 20);
   const portal = h.entities.find(entity => entity.gatewayId);
   assert.ok(portal);
   assert.match(portal.gatewayId, /^rainbow:backroom_portal_/);
   const extractionMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(extractionMobs.length, 3);
+  assert.equal(extractionMobs.filter(mob => mob.type === 'minecraft:skeleton').length, 1);
+  assert.equal(extractionMobs.filter(mob => mob.type === 'minecraft:zombie' && !mob.baby).length, 1);
+  assert.equal(extractionMobs.filter(mob => mob.type === 'minecraft:zombie' && mob.baby).length, 1);
   for (const mob of extractionMobs) {
+    assert.equal(mob.miniboss, true);
     assert.equal(mob.persistentData.getDouble('backroomPatrolTargetX'), 100.5);
     assert.equal(mob.persistentData.getDouble('backroomPatrolTargetY'), -60.5);
     assert.equal(mob.persistentData.getDouble('backroomPatrolTargetZ'), 100.5);
@@ -382,7 +424,9 @@ test('撤离取消后清理旧门和增援，重新开启时按新尝试重建',
   h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
   h.attempt = 1;
+  h.elapsedTicks = 0;
   h.step(0, 20);
+  h.step(0, 400);
   const firstPortal = h.entities.find(entity => entity.gatewayId);
   const firstMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   h.attempt = 0;
@@ -392,7 +436,10 @@ test('撤离取消后清理旧门和增援，重新开启时按新尝试重建',
   assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
   assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
   h.attempt = 2;
+  h.elapsedTicks = 0;
   h.step(20, 20);
+  assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
+  h.step(0, 400);
   const secondPortal = h.entities.find(entity => entity.gatewayId && !entity.removed);
   assert.ok(secondPortal);
   assert.notEqual(secondPortal.uuid, firstPortal.uuid);
@@ -403,7 +450,9 @@ test('撤离增援在配置冷却到期时清除上一队并刷新下一队', ()
   h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
   h.attempt = 1;
+  h.elapsedTicks = 0;
   h.step(0, 20);
+  h.step(0, 400);
   const first = h.spawned()
     .filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction')
     .map(mob => String(mob.uuid));
@@ -416,4 +465,45 @@ test('撤离增援在配置冷却到期时清除上一队并刷新下一队', ()
     .map(mob => String(mob.uuid));
   assert.equal(second.length, 3);
   assert.equal(second.some(id => first.includes(id)), false);
+});
+
+test('撤离阶段随音乐副歌与终章高潮提高波次人数和刷新频率', () => {
+  const h = harness();
+  const player = h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 1;
+  h.elapsedTicks = 0;
+  h.step(0, 20);
+  h.step(0, 400);
+  assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 3);
+
+  // 第一段副歌：42s-57.5s（830-1150 tick），每队 4 只。
+  h.tick = 1380;
+  h.elapsedTicks = 810;
+  h.step(0, 20);
+  let chorus = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.equal(chorus.length, 4);
+  assert.equal(chorus.filter(mob => mob.type === 'minecraft:skeleton').length >= 1, true);
+  assert.equal(chorus.filter(mob => mob.type === 'minecraft:zombie' && mob.baby).length >= 1, true);
+  assert.ok(chorus.every(mob => mob.miniboss));
+
+  // 终章高潮：100.5s-127.5s（2010-2550 tick），每队 6 只。
+  h.tick = 2380;
+  h.elapsedTicks = 1990;
+  h.step(0, 20);
+  let climax = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.equal(climax.length, 6);
+  assert.equal(climax.filter(mob => mob.type === 'minecraft:skeleton').length, 2);
+  assert.equal(climax.filter(mob => mob.type === 'minecraft:zombie' && !mob.baby).length, 2);
+  assert.equal(climax.filter(mob => mob.type === 'minecraft:zombie' && mob.baby).length, 2);
+  assert.ok(climax.every(mob => mob.miniboss));
+  const firstClimaxIds = climax.map(mob => String(mob.uuid));
+
+  // 高潮段冷却 80 tick（4 秒）再次刷新，上一波仍可并存。
+  h.tick = 2460;
+  h.elapsedTicks = 2070;
+  h.step(0, 20);
+  let refreshed = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
+  assert.equal(refreshed.length >= 12, true);
+  assert.ok(refreshed.some(mob => firstClimaxIds.indexOf(String(mob.uuid)) < 0));
 });

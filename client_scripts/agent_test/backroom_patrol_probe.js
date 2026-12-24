@@ -40,6 +40,23 @@
         })
     }
 
+    function ensureTestUnpaused(context) {
+        let details = []
+        try {
+            let mc = Minecraft.getInstance()
+            mc.options.pauseOnLostFocus = false
+            details.push('set=' + String(mc.options.pauseOnLostFocus))
+            details.push('paused=' + String(mc.isPaused()))
+            if (mc.screen != null && String(mc.screen.getClass().getName()).indexOf('PauseScreen') >= 0) {
+                mc.setScreen(null)
+                details.push('closedPauseScreen')
+            }
+        } catch (error) {
+            details.push('error=' + String(error))
+        }
+        record('test-unpaused-' + context, details.join(','))
+    }
+
     function fail(error) {
         let detail = stage + ': ' + String(error)
         console.error('[PW-BACKROOM] FAILED ' + detail)
@@ -103,6 +120,7 @@
         record.team = String(BackroomMineTeamApiClient.getTeamId(entity))
         record.miniboss = !!BackroomMiniBossApiClient.isMiniBoss(entity)
         record.powers = String(BackroomMiniBossApiClient.getPowers(entity))
+        record.baby = !!entity.persistentData.getBoolean('backroomPatrolBaby')
         return record
     }
 
@@ -180,7 +198,7 @@
         let server = integratedServer()
         let player = serverPlayer()
         let station = new BackroomBlockPosClient(
-            Math.floor(Number(player.x)) + 2,
+            Math.floor(Number(player.x)),
             Math.floor(Number(player.y)),
             Math.floor(Number(player.z))
         )
@@ -287,6 +305,7 @@
         let extractionSnapshot = null
 
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
+            ensureTestUnpaused('after-world')
             stage = 'prepare-entry'
             return page.chat().command('clear @s')
         }).then(function () {
@@ -297,11 +316,14 @@
             stage = 'enter-backroom'
             return useEntryUntilBackroom(2)
         }).then(function (world) {
+            ensureTestUnpaused('after-backroom')
             record('entered-backroom', String(world.get('dimension')))
             return page.waitForTimeout(1000)
         }).then(function () {
             // 复用测试存档时角色可能从生存/创造状态直接载入后室；本功能只服务冒险/生存玩家。
             return page.chat().command('gamemode survival @s')
+        }).then(function () {
+            return page.chat().command('attribute @s minecraft:generic.knockback_resistance base set 1')
         }).then(function () {
             return page.chat().command('effect give @s minecraft:resistance 300 4')
         }).then(function () {
@@ -319,6 +341,12 @@
             if (!backroomExtractionOnly) {
                 assertProbe(normalSnapshot.normalPatrols.length === 3,
                     'normal patrol count=' + normalSnapshot.normalPatrols.length)
+                assertProbe(normalSnapshot.normalPatrols.filter(entity => entity.type === 'minecraft:skeleton').length === 1,
+                    'normal patrol skeleton mix mismatch')
+                assertProbe(normalSnapshot.normalPatrols.filter(entity => entity.type === 'minecraft:zombie' && !entity.baby).length === 1,
+                    'normal patrol adult zombie mix mismatch')
+                assertProbe(normalSnapshot.normalPatrols.filter(entity => entity.type === 'minecraft:zombie' && entity.baby).length === 1,
+                    'normal patrol baby zombie mix mismatch')
                 for (let entity of normalSnapshot.normalPatrols) {
                     assertProbe(entity.miniboss, 'normal patrol is not MiniBoss')
                     assertProbe(entity.team === 'backroom_mobs', 'normal patrol team=' + entity.team)
@@ -336,11 +364,20 @@
             station = startExtractionNearPlayer()
             return page.waitForTimeout(3000)
         }).then(function () {
-            extractionSnapshot = snapshotBackroom()
-            if (extractionSnapshot.portalMobs.length < 2) {
-                return waitForPortalWave(6)
-            }
-            return extractionSnapshot
+            let delayed = snapshotBackroom()
+            record('extraction-delay-check', JSON.stringify({
+                portals: delayed.portals.length,
+                extractionPatrols: delayed.extractionPatrols.length
+            }))
+            assertProbe(delayed.portals.length === 0, 'portal spawned before 20s delay')
+            assertProbe(delayed.extractionPatrols.length === 0, 'extraction patrol spawned before 20s delay')
+            return page.waitForTimeout(19000)
+        }).then(function () {
+            return waitForExtractionPatrol(12)
+        }).then(function () {
+            return waitForPortalWave(14)
+        }).then(function () {
+            return snapshotBackroom()
         }).then(function (snapshot) {
             extractionSnapshot = snapshot
             let status = extractionStatus()
@@ -358,12 +395,21 @@
                 assertProbe(entity.miniboss, 'extraction patrol is not MiniBoss')
                 assertProbe(entity.team === 'backroom_mobs', 'extraction patrol team=' + entity.team)
             }
+            assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:skeleton'), 'extraction patrol missing skeleton')
+            assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:zombie' && !entity.baby), 'extraction patrol missing adult zombie')
+            assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:zombie' && entity.baby), 'extraction patrol missing baby zombie')
             assertProbe(extractionSnapshot.portalMobs.length >= 2,
                 'portal wave mob count=' + extractionSnapshot.portalMobs.length)
             for (let entity of extractionSnapshot.portalMobs) {
                 assertProbe(entity.team === 'backroom_mobs', 'portal mob team=' + entity.team)
             }
             return screenshot('backroom-extraction-started')
+        }).then(function () {
+            stage = 'clear-mobs-for-damage-test'
+            return page.chat().command('kill @e[type=minecraft:zombie]')
+                .then(function () { return page.chat().command('kill @e[type=minecraft:skeleton]') })
+                .then(function () { return page.chat().command('kill @e[type=mutantmore:mutant_wither_skeleton]') })
+                .then(function () { return page.waitForTimeout(800) })
         }).then(function () {
             stage = 'test-damage-no-interrupt'
             return page.chat().command('effect clear @s minecraft:resistance')
@@ -410,16 +456,20 @@
             assertProbe(!status.extracting, 'extraction remained active after away timeout')
             assertProbe(status.attempt === 0, 'attempt id was not cleared after away cancel')
             assertProbe(status.remainingTicks < 0, 'remaining ticks were not cleared after away cancel')
+            return page.waitForTimeout(1200)
+        }).then(function () {
             let cancelled = snapshotBackroom()
             assertProbe(cancelled.portals.length === 0, 'portal was not removed after away cancel')
             assertProbe(cancelled.extractionPatrols.length === 0, 'extraction patrol was not removed after away cancel')
-            return page.waitForTimeout(250)
+            return null
         }).then(function () {
             stage = 'restart-extraction'
             station = startExtractionNearPlayer()
-            return page.waitForTimeout(3000)
+            return page.waitForTimeout(21000)
         }).then(function () {
-            return waitForPortalWave(6)
+            return waitForExtractionPatrol(10)
+        }).then(function () {
+            return waitForPortalWave(14)
         }).then(function (snapshot) {
             extractionSnapshot = snapshot
             let restarted = extractionStatus()
@@ -451,7 +501,7 @@
             assertProbe(secondSquad.some(function (uuid) { return firstResetSquad.indexOf(uuid) < 0 }),
                 'extraction patrol was not refreshed after cooldown')
             stage = 'hold-until-complete'
-            return holdAtStationUntilOverworld(station, 60)
+            return holdAtStationUntilOverworld(station, 100)
         }).then(function (world) {
             record('extraction-completed', String(world.get('dimension')))
             let status = extractionStatus()

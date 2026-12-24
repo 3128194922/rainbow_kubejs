@@ -16,16 +16,18 @@ const BACKROOM_PATROL_FALLBACK = {
     spawnMinDistance: 20,
     spawnMaxDistance: 32,
     maxLifetimeTicks: 2400,
-    profileWeights: { skeleton: 1, zombie: 1 }
+    profileWeights: { mixed_standard: 1 }
   },
   extractionPatrol: {
+    startDelayTicks: 400,
     cooldownTicks: 200,
     retryTicks: 40,
     squadSize: 3,
     spawnMinDistance: 20,
     spawnMaxDistance: 32,
-    maxLifetimeTicks: 2400,
-    profileWeights: { skeleton: 1, zombie: 1 }
+    maxLifetimeTicks: 200,
+    profileWeights: { mixed_standard: 1 },
+    phases: []
   },
   profiles: [],
   portals: { spawnMinDistance: 2.5, spawnMaxDistance: 8.0, profiles: [] }
@@ -157,23 +159,25 @@ function backroomPatrolSelectProfile(section) {
     return backroomPatrolWeightedChoice(profiles, section == null ? null : section.profileWeights, fallbackId)
 }
 
-function backroomPatrolSelectMember(profile) {
-    if (profile == null || profile.members == null || profile.members.length == 0) return null
-    let roll = 0
-    let total = 0
+// 同一队按随机顺序轮转配置成员，保证 3 人队包含骷髅、僵尸、小僵尸各一只，6 人队各两只。
+function backroomPatrolBuildSquad(profile, squadSize) {
+    let pool = []
+    if (profile == null || profile.members == null) return pool
     for (let member of profile.members) {
-        let weight = backroomPatrolNumber(member.weight, 1)
-        if (weight > 0) total += weight
+        if (member == null) continue
+        if (backroomPatrolNumber(member.weight, 1) <= 0) continue
+        pool.push(member)
     }
-    if (total <= 0) return profile.members[0]
-    roll = Math.random() * total
-    for (let member of profile.members) {
-        let weight = backroomPatrolNumber(member.weight, 1)
-        if (weight <= 0) continue
-        roll -= weight
-        if (roll < 0) return member
+    if (pool.length == 0) return pool
+    for (let index = pool.length - 1; index > 0; index--) {
+        let swapIndex = Math.floor(Math.random() * (index + 1))
+        let temp = pool[index]
+        pool[index] = pool[swapIndex]
+        pool[swapIndex] = temp
     }
-    return profile.members[profile.members.length - 1]
+    let squad = []
+    for (let index = 0; index < squadSize; index++) squad.push(pool[index % pool.length])
+    return squad
 }
 
 function backroomPatrolStandable(level, pos) {
@@ -332,12 +336,12 @@ function backroomPatrolApplyAttributes(entity, attributes) {
 }
 
 function backroomPatrolApplyElite(entity, member) {
-    if (member == null || !member.miniboss) return
     try {
         if (MiniBossApi == null) return
-        let powers = member.powers
+        let powers = member == null ? null : member.powers
         let added = 0
         // 明确配置词条时只写入这些词条，避免先随机转化再清空留下属性或效果副作用。
+        // 巡逻队强制全部转为 MiniBoss，配置里漏写 miniboss 也不会退化为普通怪。
         MiniBossApi.clear(entity)
         if (powers != null) {
             for (let power of powers) {
@@ -365,8 +369,11 @@ function backroomPatrolApplyLoadout(entity, member) {
     }
 }
 
-function backroomPatrolSpawnSquad(level, player, run, kind, state, target) {
-    let section = kind == 'extraction' ? BACKROOM_PATROL_CONFIG.extractionPatrol : BACKROOM_PATROL_CONFIG.normalPatrol
+function backroomPatrolSpawnSquad(level, player, run, kind, state, target, sectionOverride) {
+    let section = sectionOverride != null
+        ? sectionOverride
+        : (kind == 'extraction' ? BACKROOM_PATROL_CONFIG.extractionPatrol : BACKROOM_PATROL_CONFIG.normalPatrol)
+    if (section == null) return false
     let profile = backroomPatrolSelectProfile(section)
     if (profile == null) {
         backroomPatrolLog('巡逻配置', '没有可用 profile')
@@ -375,10 +382,12 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target) {
     let group = backroomPatrolFindGroup(level, player, section)
     if (group == null) return false
     let squadSize = Math.max(1, Math.floor(backroomPatrolNumber(section.squadSize, 3)))
+    let squadMembers = backroomPatrolBuildSquad(profile, squadSize)
+    if (squadMembers.length == 0) return false
     let expiresAt = Number(level.getTime()) + backroomPatrolNumber(section.maxLifetimeTicks, 2400)
     let spawned = 0
     for (let index = 0; index < squadSize; index++) {
-        let member = backroomPatrolSelectMember(profile)
+        let member = squadMembers[index]
         if (member == null) continue
         let entity = null
         try {
@@ -392,6 +401,14 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target) {
             }
             let spawnBlock = new BlockPos(position.x, position.y, position.z)
             ForgeEventFactory.onFinalizeSpawn(entity, level, level.getCurrentDifficultyAt(spawnBlock), MobSpawnType.EVENT, null, null)
+            if (member.baby === true) {
+                try {
+                    entity.setNbt('{IsBaby:1b}')
+                    entity.setPos(position.x + 0.5, position.y, position.z + 0.5)
+                } catch (babyError) {
+                    backroomPatrolLog('小僵尸形态', babyError)
+                }
+            }
             if (!backroomPatrolEntitySafe(level, entity)) {
                 entity.discard()
                 continue
@@ -404,6 +421,7 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target) {
             data.putString('backroomPatrolRun', run.id)
             data.putString('backroomPatrolKind', kind)
             data.putString('backroomPatrolAttempt', String(state.getLong('Attempt')))
+            data.putBoolean('backroomPatrolBaby', member.baby === true)
             data.putLong('backroomPatrolExpiresAt', expiresAt)
             data.putDouble('backroomPatrolDirX', group.route.dirX)
             data.putDouble('backroomPatrolDirZ', group.route.dirZ)
@@ -663,9 +681,40 @@ function backroomPatrolRegisterPortals() {
     }
 }
 
+// 按音乐波段配置切换撤离阶段：普通段、第一次副歌(42-57.5s)、终章高潮(100.5-127.5s)。
+function backroomPatrolExtractionPhase(elapsedTicks) {
+    let base = BACKROOM_PATROL_CONFIG.extractionPatrol
+    if (base == null) return null
+    let phases = base.phases
+    if (phases != null) {
+        for (let phase of phases) {
+            if (phase == null) continue
+            let startTicks = backroomPatrolNumber(phase.startTicks, -1)
+            let endTicks = backroomPatrolNumber(phase.endTicks, -1)
+            if (startTicks < 0 || endTicks <= startTicks) continue
+            if (elapsedTicks < startTicks || elapsedTicks >= endTicks) continue
+            let section = {}
+            for (let key in base) section[key] = base[key]
+            if (phase.cooldownTicks != null) section.cooldownTicks = phase.cooldownTicks
+            if (phase.retryTicks != null) section.retryTicks = phase.retryTicks
+            if (phase.squadSize != null) section.squadSize = phase.squadSize
+            if (phase.spawnMinDistance != null) section.spawnMinDistance = phase.spawnMinDistance
+            if (phase.spawnMaxDistance != null) section.spawnMaxDistance = phase.spawnMaxDistance
+            if (phase.maxLifetimeTicks != null) section.maxLifetimeTicks = phase.maxLifetimeTicks
+            if (phase.profileWeights != null) section.profileWeights = phase.profileWeights
+            return {
+                phaseId: String(phase.id == null ? 'phase' : phase.id),
+                section: section,
+                climax: phase.climax === true
+            }
+        }
+    }
+    return { phaseId: 'base', section: base, climax: false }
+}
+
 function backroomPatrolTick(level) {
     let tick = Number(level.getTime())
-    if (!Number.isFinite(tick) || tick % 20 != 0) return
+    if (!Number.isFinite(tick)) return
     let now = Date.now()
     let root = backroomPatrolState(level)
     let online = {}
@@ -680,7 +729,11 @@ function backroomPatrolTick(level) {
                 state.putString('Run', run.id)
                 state.putLong('NextNormal', run.elapsedTicks + backroomPatrolNumber(BACKROOM_PATROL_CONFIG.normalPatrol.firstSpawnDelayTicks, 1200))
                 state.putLong('Attempt', 0)
+                state.putLong('ExtractionStartTick', 0)
+                state.putLong('ExtractionReadyAt', 0)
                 state.putLong('NextExtraction', 0)
+                state.putString('ExtractionPhase', '')
+                state.putBoolean('ExtractionClimax', false)
                 state.putBoolean('PortalSpawned', false)
                 state.putString('PortalUuid', '')
                 root.put(owner, state)
@@ -771,25 +824,54 @@ function backroomPatrolTick(level) {
             let attempt = Number(BackroomRunManager.getExtractionAttemptId(info.player))
             if (attempt != Number(state.getLong('Attempt'))) {
                 state.putLong('Attempt', attempt)
-                state.putLong('NextExtraction', tick)
+                state.putString('ExtractionPhase', '')
+                state.putBoolean('ExtractionClimax', false)
                 state.putBoolean('PortalSpawned', false)
                 state.putString('PortalUuid', '')
+                if (attempt > 0) {
+                    let delay = Math.max(0, Math.floor(backroomPatrolNumber(BACKROOM_PATROL_CONFIG.extractionPatrol.startDelayTicks, 400)))
+                    state.putLong('ExtractionStartTick', tick)
+                    state.putLong('ExtractionReadyAt', tick + delay)
+                    state.putLong('NextExtraction', tick + delay)
+                } else {
+                    state.putLong('ExtractionStartTick', 0)
+                    state.putLong('ExtractionReadyAt', 0)
+                    state.putLong('NextExtraction', 0)
+                }
                 backroomPatrolCleanupAttempt(level, owner, attempt)
             }
             if (attempt <= 0) continue
+            if (tick < Number(state.getLong('ExtractionReadyAt'))) continue
 
             let extractionPos = BackroomRunManager.getExtractionPosition(info.player)
             if (extractionPos == null) continue
+            let elapsedTicks = -1
+            try {
+                elapsedTicks = Number(BackroomRunManager.getExtractionElapsedTicks(info.player))
+            } catch (elapsedError) {
+                elapsedTicks = -1
+            }
+            if (!Number.isFinite(elapsedTicks) || elapsedTicks < 0) {
+                elapsedTicks = Math.max(0, tick - Number(state.getLong('ExtractionStartTick')))
+            }
+            let phaseInfo = backroomPatrolExtractionPhase(elapsedTicks)
+            if (phaseInfo == null) continue
+            if (state.getString('ExtractionPhase') != phaseInfo.phaseId) {
+                state.putString('ExtractionPhase', phaseInfo.phaseId)
+                state.putBoolean('ExtractionClimax', phaseInfo.climax)
+                // 进入新阶段时立即排下一波，高潮段首波不等待上一阶段冷却。
+                state.putLong('NextExtraction', tick)
+            }
             if (!state.getBoolean('PortalSpawned')) {
                 let portal = backroomPatrolSpawnPortal(level, info.player, extractionPos, state)
                 if (portal != null) state.putBoolean('PortalSpawned', true)
             }
 
-            let extraction = BACKROOM_PATROL_CONFIG.extractionPatrol
-            if ((extractionCounts[owner] || 0) == 0 && tick >= Number(state.getLong('NextExtraction'))) {
+            let extraction = phaseInfo.section
+            if (tick >= Number(state.getLong('NextExtraction'))) {
                 // 巡逻队直接前往玩家正在使用的撤离电台；挑战门只负责额外刷怪。
                 let target = extractionPos
-                if (backroomPatrolSpawnSquad(level, info.player, info.run, 'extraction', state, target)) {
+                if (backroomPatrolSpawnSquad(level, info.player, info.run, 'extraction', state, target, extraction)) {
                     state.putLong('NextExtraction', tick + backroomPatrolNumber(extraction.cooldownTicks, 200))
                 } else {
                     state.putLong('NextExtraction', tick + backroomPatrolNumber(extraction.retryTicks, 40))
@@ -816,26 +898,24 @@ ServerEvents.recipes(event => {
 })
 
 let backroomPatrolLastPlayerTickWorld = -1
-let backroomPatrolWatchedPlayers = {}
+let backroomPatrolPlayerTickCounters = {}
 
 PlayerEvents.tick(event => {
     try {
         let player = event.player
         if (player == null) return
         let owner = String(player.uuid)
-        if (backroomPatrolWatchedPlayers[owner] !== true) {
-            if (Number(player.tickCount) % 20 != 0) return
-            let probeLevel = player.getLevel()
-            if (probeLevel.isClientSide() || String(probeLevel.dimension) != 'backroomroguelike:backroom') return
-            backroomPatrolWatchedPlayers[owner] = true
-        }
-        let level = player.getLevel()
-        let worldTick = Number(level.getTime())
-        if (worldTick % 20 != 0 || worldTick == backroomPatrolLastPlayerTickWorld) return
-        if (level.isClientSide() || String(level.dimension) != 'backroomroguelike:backroom') {
-            delete backroomPatrolWatchedPlayers[owner]
+        // Rhino 读取 player.tickCount 不可靠，门卫改用 JS 计数器，20 tick 才读一次维度。
+        let playerTicks = (backroomPatrolPlayerTickCounters[owner] || 0) + 1
+        if (playerTicks < 20) {
+            backroomPatrolPlayerTickCounters[owner] = playerTicks
             return
         }
+        backroomPatrolPlayerTickCounters[owner] = 0
+        let level = player.getLevel()
+        let worldTick = Number(level.getTime())
+        if (level.isClientSide() || String(level.dimension) != 'backroomroguelike:backroom') return
+        if (worldTick == backroomPatrolLastPlayerTickWorld) return
         backroomPatrolLastPlayerTickWorld = worldTick
         backroomPatrolTick(level)
     } catch (error) {
@@ -844,7 +924,7 @@ PlayerEvents.tick(event => {
 })
 
 PlayerEvents.loggedOut(event => {
-    if (event.player != null) delete backroomPatrolWatchedPlayers[String(event.player.uuid)]
+    if (event.player != null) delete backroomPatrolPlayerTickCounters[String(event.player.uuid)]
 })
 
 GatewaysEvents.waveEntitySpawned(event => {

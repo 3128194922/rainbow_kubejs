@@ -1,0 +1,82 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const modRoot = path.join(root, '..', '..', '..', 'MyMods', 'BackroomRoguelike');
+const readMod = (...parts) => fs.readFileSync(path.join(modRoot, ...parts), 'utf8');
+
+function readVorbisDuration(filePath) {
+  const buffer = fs.readFileSync(filePath);
+  let position = 0;
+  let sampleRate = 0;
+  let streamSerial = -1;
+  let lastGranule = 0;
+  let pages = 0;
+  while (position + 27 <= buffer.length && buffer.toString('ascii', position, position + 4) === 'OggS') {
+    const granule = Number(buffer.readBigInt64LE(position + 6));
+    const serial = buffer.readUInt32LE(position + 14);
+    const segmentCount = buffer[position + 26];
+    let bodySize = 0;
+    for (let index = 0; index < segmentCount; index++) bodySize += buffer[position + 27 + index];
+    const body = position + 27 + segmentCount;
+    const payload = buffer.subarray(body, body + bodySize);
+    if (sampleRate === 0 && payload.length >= 16 && payload[1] === 0x76 && payload[2] === 0x6f &&
+        payload[3] === 0x72 && payload[4] === 0x62 && payload[5] === 0x69 && payload[6] === 0x73) {
+      sampleRate = payload.readUInt32LE(12);
+      streamSerial = serial;
+    }
+    if (serial === streamSerial && granule > 0) lastGranule = Math.max(lastGranule, granule);
+    pages++;
+    position = body + bodySize;
+  }
+  assert.ok(sampleRate > 0 && pages > 0, 'Ogg 文件不含有效 Vorbis 音轨');
+  return { sampleRate, lastGranule, pages, seconds: lastGranule / sampleRate };
+}
+
+test('撤离音乐重命名为纯 Vorbis backroom_extraction.ogg，时长与 132 秒撤离读条对齐', () => {
+  const rules = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRules.java');
+  assert.match(rules, /EXTRACTION_TICKS = 2640L/);
+  const audioPath = path.join(modRoot, 'src', 'main', 'resources', 'assets', 'backroomroguelike',
+    'sounds', 'music', 'backroom_extraction.ogg');
+  const audio = readVorbisDuration(audioPath);
+  assert.ok(audio.seconds > 131.9 && audio.seconds < 132.1, '音乐时长=' + audio.seconds);
+  assert.ok(Math.abs(Math.round(audio.seconds * 20) - 2640) <= 1, '音乐 tick 数未对齐 2640');
+});
+
+test('电台方块注册并播放/停止撤离音乐，取消后重新开启会从头播放', () => {
+  const sounds = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'registry', 'ModSounds.java');
+  const manager = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRunManager.java');
+  const soundsJson = JSON.parse(readMod('src', 'main', 'resources', 'assets', 'backroomroguelike', 'sounds.json'));
+  assert.match(sounds, /music\.backroom_extraction/);
+  assert.match(manager, /playExtractionMusic\(player, pos\)/);
+  assert.match(manager, /ModSounds\.EXTRACTION_MUSIC\.get\(\), SoundSource\.RECORDS/);
+  assert.match(manager, /ClientboundStopSoundPacket/);
+  assert.match(manager, /stopExtractionMusic\(player\)/);
+  assert.equal(soundsJson['music.backroom_extraction'].sounds[0].stream, true);
+  assert.equal(soundsJson['music.backroom_extraction'].sounds[0].name, 'backroomroguelike:music/backroom_extraction');
+});
+
+test('撤离倒计时改为百分比显示并暴露精确经过 tick 供高潮阶段调度', () => {
+  const manager = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRunManager.java');
+  assert.match(manager, /getExtractionElapsedTicks/);
+  assert.match(manager, /撤离倒计时：100%/);
+  assert.match(manager, /撤离倒计时：\" \+ remainingPercent \+ \"%/);
+  assert.doesNotMatch(manager, /remainingSeconds/);
+});
+
+test('撤离配置包含音乐副歌与终章高潮阶段', () => {
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'config', 'backroom', 'patrols.json'), 'utf8'));
+  const phases = config.extractionPatrol.phases;
+  assert.ok(Array.isArray(phases) && phases.length >= 2);
+  const chorus = phases.find(phase => phase.id === 'chorus_1');
+  const climax = phases.find(phase => phase.id === 'final_climax');
+  assert.ok(chorus && climax);
+  assert.equal(chorus.climax, true);
+  assert.equal(climax.climax, true);
+  assert.ok(chorus.startTicks >= 830 && chorus.endTicks <= 1150);
+  assert.ok(climax.startTicks >= 2010 && climax.endTicks <= 2550);
+  assert.ok(climax.squadSize > config.extractionPatrol.squadSize);
+  assert.ok(climax.cooldownTicks < config.extractionPatrol.cooldownTicks);
+});

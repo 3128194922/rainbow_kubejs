@@ -816,20 +816,35 @@ ServerEvents.recipes(event => {
 })
 
 let backroomPatrolLastPlayerTickWorld = -1
+let backroomPatrolWatchedPlayers = {}
 
 PlayerEvents.tick(event => {
     try {
         let player = event.player
         if (player == null) return
+        let owner = String(player.uuid)
+        if (backroomPatrolWatchedPlayers[owner] !== true) {
+            if (Number(player.tickCount) % 20 != 0) return
+            let probeLevel = player.getLevel()
+            if (probeLevel.isClientSide() || String(probeLevel.dimension) != 'backroomroguelike:backroom') return
+            backroomPatrolWatchedPlayers[owner] = true
+        }
         let level = player.getLevel()
-        if (level.isClientSide() || String(level.dimension) != 'backroomroguelike:backroom') return
         let worldTick = Number(level.getTime())
         if (worldTick % 20 != 0 || worldTick == backroomPatrolLastPlayerTickWorld) return
+        if (level.isClientSide() || String(level.dimension) != 'backroomroguelike:backroom') {
+            delete backroomPatrolWatchedPlayers[owner]
+            return
+        }
         backroomPatrolLastPlayerTickWorld = worldTick
         backroomPatrolTick(level)
     } catch (error) {
         backroomPatrolLog('维度 tick', error)
     }
+})
+
+PlayerEvents.loggedOut(event => {
+    if (event.player != null) delete backroomPatrolWatchedPlayers[String(event.player.uuid)]
 })
 
 GatewaysEvents.waveEntitySpawned(event => {

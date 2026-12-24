@@ -72,7 +72,7 @@ function harness() {
   };
   level.getServer = () => server;
   h.player = (uuid, enteredAt = h.now) => {
-    const p = { uuid, x: 100, y: -61, z: 100, messages: [], sounds: [],
+    const p = { uuid, x: 100, y: -61, z: 100, get tickCount() { return h.tick; }, messages: [], sounds: [],
       isAlive: () => true, isCreative: () => false, isSpectator: () => false,
       getLevel: () => level, tell(message) { this.messages.push(message); },
       playNotifySound(...args) { this.sounds.push(args); },

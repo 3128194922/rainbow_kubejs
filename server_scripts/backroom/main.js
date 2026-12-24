@@ -338,15 +338,26 @@ function backroomHunterTick(level) {
 }
 
 let backroomHunterLastPlayerTickWorld = -1
+let backroomHunterWatchedPlayers = {}
 
 PlayerEvents.tick(event => {
   try {
     let player = event.player
     if (player == null) return
+    let owner = String(player.uuid)
+    if (backroomHunterWatchedPlayers[owner] !== true) {
+      if (Number(player.tickCount) % 20 != 0) return
+      let probeLevel = player.getLevel()
+      if (probeLevel.isClientSide() || String(probeLevel.dimension) != BACKROOM_HUNTERS.dimension) return
+      backroomHunterWatchedPlayers[owner] = true
+    }
     let level = player.getLevel()
-    if (level.isClientSide() || String(level.dimension) != BACKROOM_HUNTERS.dimension) return
     let worldTick = Number(level.getTime())
     if (worldTick % 20 != 0 || worldTick == backroomHunterLastPlayerTickWorld) return
+    if (level.isClientSide() || String(level.dimension) != BACKROOM_HUNTERS.dimension) {
+      delete backroomHunterWatchedPlayers[owner]
+      return
+    }
     backroomHunterLastPlayerTickWorld = worldTick
     if (BackroomRunData == null) { backroomHunterLog('接口缺失', '未安装支持 BackroomRunData 的 BackroomRoguelike'); return }
     backroomHunterTick(level)
@@ -394,6 +405,7 @@ EntityEvents.death(BACKROOM_HUNTERS.entity, event => {
 PlayerEvents.loggedOut(event => {
   try {
     let player = event.player
+    delete backroomHunterWatchedPlayers[String(player.uuid)]
     let level = player.getLevel()
     if (String(level.dimension) != BACKROOM_HUNTERS.dimension) return
     let owner = String(player.uuid)

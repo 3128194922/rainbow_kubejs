@@ -90,6 +90,7 @@ function harness() {
     const player = {
       uuid,
       x: 100.5, y: -61, z: 100.5,
+      get tickCount() { return h.tick; },
       isAlive: () => true,
       isCreative: () => false,
       isSpectator: () => false,
@@ -195,7 +196,10 @@ function harness() {
     ServerEvents: {
       recipes: callback => { h.callbacks.recipes = callback; }
     },
-    PlayerEvents: { tick: callback => { h.callbacks.tick = callback; } },
+    PlayerEvents: {
+      tick: callback => { h.callbacks.tick = callback; },
+      loggedOut: callback => { h.callbacks.logout = callback; }
+    },
     GatewaysEvents: { waveEntitySpawned: callback => { h.callbacks.waveSpawned = callback; } },
     EntityEvents: { spawned: (entityId, callback) => { h.callbacks['spawned:' + entityId] = callback; } }
   };
@@ -334,6 +338,25 @@ test('每个玩家独立冷却并生成自己的巡逻队', () => {
   assert.notEqual(first.x, second.x + 1);
 });
 
+test('PlayerEvents.tick 在普通世界每 20 tick 才做一次维度探测', () => {
+  const h = harness();
+  const player = h.player('p1');
+  let levelReads = 0;
+  const overworld = {
+    dimension: 'minecraft:overworld',
+    isClientSide: () => false,
+    getTime: () => h.tick
+  };
+  player.getLevel = () => {
+    levelReads++;
+    return overworld;
+  };
+  for (let index = 0; index < 19; index++) h.step(50, 1);
+  assert.equal(levelReads, 0);
+  h.step(50, 1);
+  assert.equal(levelReads, 1);
+});
+
 test('撤离开始生成挑战门和撤离巡逻，巡逻目标为撤离电台坐标', () => {
   const h = harness();
   const player = h.player('p1');
@@ -354,7 +377,7 @@ test('撤离开始生成挑战门和撤离巡逻，巡逻目标为撤离电台�
   assert.equal(player.x, 100.5);
 });
 
-test('撤离进度重置后清理旧门和增援并按新尝试重建', () => {
+test('撤离取消后清理旧门和增援，重新开启时按新尝试重建', () => {
   const h = harness();
   h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
@@ -362,10 +385,14 @@ test('撤离进度重置后清理旧门和增援并按新尝试重建', () => {
   h.step(0, 20);
   const firstPortal = h.entities.find(entity => entity.gatewayId);
   const firstMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
-  h.attempt = 2;
+  h.attempt = 0;
   h.step(20, 20);
   assert.equal(firstPortal.removed, true);
   assert.ok(firstMobs.every(mob => mob.removed));
+  assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
+  assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
+  h.attempt = 2;
+  h.step(20, 20);
   const secondPortal = h.entities.find(entity => entity.gatewayId && !entity.removed);
   assert.ok(secondPortal);
   assert.notEqual(secondPortal.uuid, firstPortal.uuid);

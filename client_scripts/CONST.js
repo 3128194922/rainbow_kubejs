@@ -40,6 +40,7 @@ const JavaInteger = Java.loadClass('java.lang.Integer')
 // 后室实机探针：只在 Playwright 的 pwsp-backroom-* 场景读取服务端状态并触发真实撤离入口。
 const BackroomRunManagerClient = Java.tryLoadClass('com.servermod.backroomroguelike.session.BackroomRunManager')
 const BackroomRunDataClient = Java.tryLoadClass('com.servermod.backroomroguelike.session.BackroomRunData')
+const BackroomRecoveryDataClient = Java.tryLoadClass('com.servermod.backroomroguelike.session.BackroomRecoveryData')
 const BackroomMineTeamApiClient = Java.tryLoadClass('com.xiaohunao.mine_team.api.MineTeamAPI')
 const BackroomMiniBossApiClient = Java.tryLoadClass('com.rainbow.miniboss.api.MiniBossApi')
 const BackroomBlockPosClient = Java.loadClass('net.minecraft.core.BlockPos')

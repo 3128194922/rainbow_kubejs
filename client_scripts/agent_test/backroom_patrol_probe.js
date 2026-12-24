@@ -400,23 +400,43 @@
             let status = extractionStatus()
             assertProbe(status.attempt === initialAttempt, 'short portal trip reset extraction')
         }).then(function () {
-            stage = 'test-away-reset'
+            stage = 'test-away-cancel'
             return page.chat().command('tp @s ' + (station.getX() + 10.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
         }).then(function () {
             return page.waitForTimeout(5500)
         }).then(function () {
             let status = extractionStatus()
-            record('away-five-seconds-reset', JSON.stringify(status))
-            assertProbe(status.extracting, 'extraction ended instead of resetting')
-            assertProbe(status.attempt > initialAttempt, 'attempt id did not advance after away reset')
-            assertProbe(status.remainingTicks > 1150, 'remaining ticks did not reset near 1200')
-            resetAttempt = status.attempt
-            return page.chat().command('tp @s ' + (station.getX() + 0.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
+            record('away-five-seconds-cancel', JSON.stringify(status))
+            assertProbe(!status.extracting, 'extraction remained active after away timeout')
+            assertProbe(status.attempt === 0, 'attempt id was not cleared after away cancel')
+            assertProbe(status.remainingTicks < 0, 'remaining ticks were not cleared after away cancel')
+            let cancelled = snapshotBackroom()
+            assertProbe(cancelled.portals.length === 0, 'portal was not removed after away cancel')
+            assertProbe(cancelled.extractionPatrols.length === 0, 'extraction patrol was not removed after away cancel')
+            return page.waitForTimeout(250)
         }).then(function () {
-            return waitForExtractionPatrol(15)
+            stage = 'restart-extraction'
+            station = startExtractionNearPlayer()
+            return page.waitForTimeout(3000)
+        }).then(function () {
+            return waitForPortalWave(6)
         }).then(function (snapshot) {
-            firstResetSquad = snapshot.extractionPatrols.map(function (entry) { return entry.uuid })
-            assertProbe(firstResetSquad.length === 3, 'reset squad count=' + firstResetSquad.length)
+            extractionSnapshot = snapshot
+            let restarted = extractionStatus()
+            resetAttempt = restarted.attempt
+            firstResetSquad = extractionSnapshot.extractionPatrols.map(function (entry) { return entry.uuid })
+            record('extraction-restarted', JSON.stringify({
+                status: restarted,
+                portals: extractionSnapshot.portals.length,
+                squad: firstResetSquad,
+                portalMobs: extractionSnapshot.portalMobs.length
+            }))
+            assertProbe(restarted.extracting, 'extraction did not restart')
+            assertProbe(restarted.attempt !== initialAttempt, 'restart reused the cancelled attempt id')
+            assertProbe(extractionSnapshot.portals.length === 1, 'restarted portal count=' + extractionSnapshot.portals.length)
+            assertProbe(firstResetSquad.length === 3, 'restarted squad count=' + firstResetSquad.length)
+            assertProbe(extractionSnapshot.portalMobs.length >= 2,
+                'restarted portal wave mob count=' + extractionSnapshot.portalMobs.length)
             stage = 'wait-extraction-patrol-refresh'
             return page.waitForTimeout(10500)
         }).then(function () {
@@ -441,7 +461,7 @@
             return screenshot('backroom-after-extraction')
         }).then(function () {
             PlaywrightTest.finish('PASS',
-                'Live Backroom patrol, elite/team, challenge gate, damage-safe 60s extraction and away-reset verified')
+                'Live Backroom patrol, elite/team, challenge gate, damage-safe extraction and away-cancel/restart verified')
         })
     }
 

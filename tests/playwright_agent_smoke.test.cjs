@@ -62,6 +62,7 @@ test('虚无箭袋探针只在 pw-voidquiver runId 下触发并验证力场加�
     assert.match(probeSource, /shootAndRead\('boosted'\)/);
     assert.match(probeSource, /void-quiver-client-wearing/);
     assert.match(probeSource, /THIRD_PERSON_BACK/);
+    assert.match(probeSource, /aimAtRotatingField/);
     assert.match(probeSource, /void-quiver-unowned-arrow/);
     assert.match(probeSource, /PlaywrightTest\.finish\('PASS'/);
     assert.doesNotMatch(probeSource, /\?\./);

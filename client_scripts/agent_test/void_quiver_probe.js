@@ -17,6 +17,7 @@
     let bowSlot = -1
     let lastArrowMessage = ''
     let baselineMotion = null
+    let aimYaw = 0
 
     function screenshotPath(name) {
         return 'test-results/' + name + '-' + probeRunId + '.png'
@@ -151,7 +152,7 @@
         }).then(function () {
             return page.inventory().selectHotbar(bowSlot)
         }).then(function () {
-            return page.look().set(0, 0)
+            return page.look().set(aimYaw, 0)
         }).then(function () {
             return page.waitForTimeout(200)
         }).then(function () {
@@ -224,6 +225,22 @@
         }
     }
 
+    function aimAtRotatingField() {
+        try {
+            var vqMcClass = Java.loadClass('net.minecraft.client.Minecraft')
+            var vqItemClass = Java.loadClass('com.uniye.mysticartifacts.item.impl.VoidQuiverItem')
+            var vqMinecraft = vqMcClass.getInstance()
+            aimYaw = Number(vqItemClass.fieldAimYawDegrees(vqMinecraft.player, 40.0))
+            if (!isFinite(aimYaw)) {
+                throw new Error('non-finite aim yaw')
+            }
+            record('void-quiver-aim-yaw', aimYaw.toFixed(2))
+        } catch (error) {
+            record('void-quiver-aim-error', String(error))
+            aimYaw = 0
+        }
+    }
+
     function runScenario() {
         return command('gamerule sendCommandFeedback true', 200)
             .then(function () {
@@ -292,6 +309,7 @@
                 setCameraMode('FIRST_PERSON')
                 return page.waitForTimeout(300)
             }).then(function () {
+                aimAtRotatingField()
                 return shootAndRead('boosted')
             }).then(function () {
                 const boostedMotion = parseMotion(lastArrowMessage)

@@ -20,7 +20,7 @@
     "squadSize": 3,
     "spawnMinDistance": 20,
     "spawnMaxDistance": 32,
-    "maxLifetimeTicks": 2400,
+    "maxLifetimeTicks": 200,
     "profileWeights": {
       "skeleton": 1,
       "zombie": 1,

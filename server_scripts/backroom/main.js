@@ -337,11 +337,19 @@ function backroomHunterTick(level) {
   }
 }
 
-LevelEvents.tick(BACKROOM_HUNTERS.dimension, event => {
+let backroomHunterLastPlayerTickWorld = -1
+
+PlayerEvents.tick(event => {
   try {
-    if (event.level.isClientSide()) return
+    let player = event.player
+    if (player == null) return
+    let level = player.getLevel()
+    if (level.isClientSide() || String(level.dimension) != BACKROOM_HUNTERS.dimension) return
+    let worldTick = Number(level.getTime())
+    if (worldTick % 20 != 0 || worldTick == backroomHunterLastPlayerTickWorld) return
+    backroomHunterLastPlayerTickWorld = worldTick
     if (BackroomRunData == null) { backroomHunterLog('接口缺失', '未安装支持 BackroomRunData 的 BackroomRoguelike'); return }
-    backroomHunterTick(event.level)
+    backroomHunterTick(level)
   } catch (error) { backroomHunterLog('维度 tick', error) }
 })
 

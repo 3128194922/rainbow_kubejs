@@ -24,6 +24,12 @@ function gatewayTeamIsBackroom(gatewayId) {
     return typeof gatewayId === 'string' && gatewayId.indexOf(BACKROOM_GATEWAY_PREFIX) === 0
 }
 
+function gatewayEntityIsBackroom(gatewayEntity) {
+    return typeof global !== 'undefined' &&
+        typeof global.backroomGatewayIsBackroomPortal === 'function' &&
+        global.backroomGatewayIsBackroomPortal(gatewayEntity)
+}
+
 // 创建隐藏队伍（幂等）。返回是否可用，失败只记日志，不阻断传送门生成。
 function gatewayTeamEnsure(server) {
     if (gatewayTeamReady) return true
@@ -93,7 +99,9 @@ GatewaysEvents.waveEntitySpawned(event => {
     try {
         let server = null
         if (event.entity != null) server = event.entity.serverLevel
-        if (gatewayTeamIsBackroom(event.gatewayId)) global.backroomMobTeamJoin(server, event.waveEntity)
+        if (gatewayTeamIsBackroom(event.gatewayId) || gatewayEntityIsBackroom(event.entity)) {
+            global.backroomMobTeamJoin(server, event.waveEntity)
+        }
         else gatewayTeamJoin(server, event.waveEntity)
     } catch (error) {
         console.log('[传送门编队] 处理传送门生成事件失败: ' + error)

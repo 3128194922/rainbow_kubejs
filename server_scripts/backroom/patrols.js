@@ -83,6 +83,21 @@ function backroomPatrolIsExtractionGateway(gatewayId) {
     return typeof gatewayId === 'string' && gatewayId.indexOf(BACKROOM_PATROL_PORTAL_PREFIX) === 0
 }
 
+// GatewaysJS 动态门在 waveEntitySpawned 中可能返回 gatewayId=unknown；按门实体 UUID 与本次撤离状态对账。
+global.backroomGatewayIsBackroomPortal = function (gatewayEntity) {
+    try {
+        if (gatewayEntity == null) return false
+        let portalUuid = String(gatewayEntity.uuid)
+        let owner = String(gatewayEntity.getSummonerUuid())
+        if (portalUuid == '' || owner == '' || owner == 'null') return false
+        let state = backroomPatrolState(gatewayEntity.serverLevel).getCompound(owner)
+        return state.getBoolean('PortalSpawned') && state.getString('PortalUuid') == portalUuid
+    } catch (error) {
+        backroomPatrolLog('识别动态挑战门', error)
+        return false
+    }
+}
+
 function backroomPatrolWeightedChoice(entries, weights, fallbackId) {
     if (entries == null || entries.length == 0) return null
     let total = 0
@@ -321,14 +336,17 @@ function backroomPatrolApplyElite(entity, member) {
     try {
         if (MiniBossApi == null) return
         let powers = member.powers
-        if (powers != null && powers.length > 0) {
-            // 明确配置词条时只写入这些词条，避免先随机转化再清空留下属性或效果副作用。
-            MiniBossApi.clear(entity)
+        let added = 0
+        // 明确配置词条时只写入这些词条，避免先随机转化再清空留下属性或效果副作用。
+        MiniBossApi.clear(entity)
+        if (powers != null) {
             for (let power of powers) {
                 if (power == null) continue
-                MiniBossApi.addPower(entity, String(power.id), Math.max(1, Math.floor(backroomPatrolNumber(power.level, 1))))
+                if (MiniBossApi.addPower(entity, String(power.id),
+                    Math.max(1, Math.floor(backroomPatrolNumber(power.level, 1))))) added++
             }
-        } else {
+        }
+        if (added == 0) {
             global.convertToMiniBoss(entity)
         }
     } catch (error) {
@@ -797,10 +815,18 @@ ServerEvents.recipes(event => {
     backroomPatrolRegisterPortals()
 })
 
-LevelEvents.tick('backroomroguelike:backroom', event => {
+let backroomPatrolLastPlayerTickWorld = -1
+
+PlayerEvents.tick(event => {
     try {
-        if (event.level.isClientSide()) return
-        backroomPatrolTick(event.level)
+        let player = event.player
+        if (player == null) return
+        let level = player.getLevel()
+        if (level.isClientSide() || String(level.dimension) != 'backroomroguelike:backroom') return
+        let worldTick = Number(level.getTime())
+        if (worldTick % 20 != 0 || worldTick == backroomPatrolLastPlayerTickWorld) return
+        backroomPatrolLastPlayerTickWorld = worldTick
+        backroomPatrolTick(level)
     } catch (error) {
         backroomPatrolLog('维度 tick', error)
     }
@@ -808,7 +834,10 @@ LevelEvents.tick('backroomroguelike:backroom', event => {
 
 GatewaysEvents.waveEntitySpawned(event => {
     try {
-        if (!backroomPatrolIsExtractionGateway(event.gatewayId)) return
+        let dynamicBackroomPortal = typeof global !== 'undefined' &&
+            typeof global.backroomGatewayIsBackroomPortal === 'function' &&
+            global.backroomGatewayIsBackroomPortal(event.entity)
+        if (!backroomPatrolIsExtractionGateway(event.gatewayId) && !dynamicBackroomPortal) return
         let owner = String(event.entity.getSummonerUuid())
         if (owner == '' || owner == 'null') return
         let player = event.entity.serverLevel.getServer().getPlayerList().getPlayer(UUID.fromString(owner))

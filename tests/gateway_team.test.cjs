@@ -15,6 +15,7 @@ function loadHarness(overrides, options) {
   const created = [];
   const assigned = [];
   const logs = [];
+  const globalObject = {};
   const api = Object.assign({
     createHiddenTeam: (server, id, color, name) => {
       created.push({ server, id, color, name });
@@ -27,7 +28,7 @@ function loadHarness(overrides, options) {
   }, overrides || {});
   const sandbox = {
     console: { log: message => logs.push(String(message)) },
-    global: {},
+    global: globalObject,
     GatewaysEvents: {
       waveEntitySpawned: handler => { handlers.spawn = handler; }
     },
@@ -38,7 +39,7 @@ function loadHarness(overrides, options) {
     MineTeamAPI: opts.missingApi ? null : api
   };
   vm.runInNewContext(script, sandbox, { filename: 'gateway_team/main.js' });
-  return { handlers, created, assigned, logs };
+  return { handlers, created, assigned, logs, globalObject };
 }
 
 function makeEvent(server) {
@@ -165,5 +166,17 @@ test('后室挑战门怪物进入后室怪物隐藏队伍', () => {
   assert.equal(created[0].id, 'backroom_mobs');
   assert.equal(assigned.length, 1);
   assert.equal(assigned[0].entity, event.waveEntity);
+  assert.equal(assigned[0].id, 'backroom_mobs');
+});
+
+test('动态后室门的 gatewayId 为 unknown 时按门实体识别并进入后室队伍', () => {
+  const { handlers, assigned, globalObject } = loadHarness();
+  const event = makeEvent({ name: 'server' });
+  event.gatewayId = 'unknown';
+  globalObject.backroomGatewayIsBackroomPortal = entity => entity === event.entity;
+
+  handlers.spawn(event);
+
+  assert.equal(assigned.length, 1);
   assert.equal(assigned[0].id, 'backroom_mobs');
 });

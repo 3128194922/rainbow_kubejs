@@ -32,7 +32,7 @@ function makeRun(enteredAt) {
 }
 
 function harness() {
-  const h = { now: 1000000, tick: 0, entities: [], players: [], runs: new Map(), listeners: {}, pending: [], logs: [], created: 0, chunksLoaded: true, collision: false, support: true, spawnEvents: 0, registered: true, acceptSpawn: true, collisionChecks: [], initialized: [], extracting: false };
+  const h = { now: 1000000, tick: 0, dimension: 'backroomroguelike:backroom', entities: [], players: [], runs: new Map(), listeners: {}, pending: [], logs: [], created: 0, chunksLoaded: true, collision: false, support: true, spawnEvents: 0, registered: true, acceptSpawn: true, collisionChecks: [], initialized: [], extracting: false };
   const level = h.level = {
     dimension: 'backroomroguelike:backroom', persistentData: new Tag(),
     isClientSide: () => false, getTime: () => h.tick,
@@ -68,6 +68,7 @@ function harness() {
   const server = h.server = {
     scheduleInTicks: (ticks, callback) => h.pending.push(callback),
     getPlayerList: () => ({ getPlayer: uuid => h.players.find(p => p.uuid === uuid) || null }),
+    getAllLevels: () => [level],
   };
   level.getServer = () => server;
   h.player = (uuid, enteredAt = h.now) => {
@@ -91,14 +92,21 @@ function harness() {
       MobSpawnType: { EVENT: 'event' },
       BackroomRunData: { runMillis: () => 1200000, get: () => ({ get: uuid => h.runs.get(uuid) || null }) },
       BackroomRunManager: { isExtracting: player => h.extracting },
-      LevelEvents: { tick: (dimension, fn) => { h.dimension = dimension; h.listeners.tick = fn; } },
+      ServerEvents: {},
       EntityEvents: { spawned: (type, fn) => { h.listeners.spawned = fn; }, death: (type, fn) => { h.listeners.death = fn; } },
-      PlayerEvents: { loggedOut: fn => { h.listeners.logout = fn; } },
+      PlayerEvents: {
+        loggedOut: fn => { h.listeners.logout = fn; },
+        tick: fn => { h.listeners.playerTick = fn; }
+      },
     };
     vm.runInNewContext(fs.readFileSync(script, 'utf8'), context, { filename: script });
     h.context = context;
   };
-  h.step = (millis = 0, ticks = 20) => { h.now += millis; h.tick += ticks; h.listeners.tick({ level, server }); };
+  h.step = (millis = 0, ticks = 20) => {
+    h.now += millis;
+    h.tick += ticks;
+    if (h.players.length > 0) h.listeners.playerTick({ player: h.players[0] });
+  };
   h.live = () => h.entities.filter(e => e.alive && !e.removed);
   h.flush = () => { h.pending.splice(0).forEach(fn => fn()); };
   h.load();
@@ -181,7 +189,7 @@ test('断线但本局仍有效时保留追猎者，重连后继续使用同一�
 
 test('断线期间本局超时后，已加载追猎者会被清理', () => {
   const h = harness(); const p = h.player('p'); h.step(); h.step(60000); const e = h.live()[0];
-  h.players = []; h.step(1200000);
+  h.players = []; h.player('observer'); h.step(1200000);
   assert.equal(e.removed, true);
 });
 

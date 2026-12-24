@@ -80,7 +80,8 @@ function harness() {
     }
   };
   const server = h.server = {
-    getPlayerList: () => ({ getPlayer: uuid => h.players.find(player => String(player.uuid) === String(uuid)) || null })
+    getPlayerList: () => ({ getPlayer: uuid => h.players.find(player => String(player.uuid) === String(uuid)) || null }),
+    getAllLevels: () => [level]
   };
   level.server = server;
   level.getServer = () => server;
@@ -191,8 +192,10 @@ function harness() {
     ForgeEventFactory: { onFinalizeSpawn: entity => { entity.initialized = true; } },
     MobSpawnType: { EVENT: 'event' },
     Gateway: h.Gateway,
-    LevelEvents: { tick: (dimension, callback) => { h.callbacks.tick = callback; h.dimension = dimension; } },
-    ServerEvents: { recipes: callback => { h.callbacks.recipes = callback; } },
+    ServerEvents: {
+      recipes: callback => { h.callbacks.recipes = callback; }
+    },
+    PlayerEvents: { tick: callback => { h.callbacks.tick = callback; } },
     GatewaysEvents: { waveEntitySpawned: callback => { h.callbacks.waveSpawned = callback; } },
     EntityEvents: { spawned: (entityId, callback) => { h.callbacks['spawned:' + entityId] = callback; } }
   };
@@ -204,9 +207,9 @@ function harness() {
   h.step = (millis = 0, ticks = 20) => {
     h.now += millis;
     h.tick += ticks;
-    h.callbacks.tick({ level });
+    if (h.players.length > 0) h.callbacks.tick({ player: h.players[0] });
   };
-  h.spawned = () => h.entities.filter(entity => entity.patrol);
+  h.spawned = () => h.entities.filter(entity => entity.patrol && !entity.removed);
   h.load();
   return h;
 }
@@ -366,4 +369,24 @@ test('撤离进度重置后清理旧门和增援并按新尝试重建', () => {
   const secondPortal = h.entities.find(entity => entity.gatewayId && !entity.removed);
   assert.ok(secondPortal);
   assert.notEqual(secondPortal.uuid, firstPortal.uuid);
+});
+
+test('撤离增援在配置冷却到期时清除上一队并刷新下一队', () => {
+  const h = harness();
+  h.player('p1');
+  h.extractionPos = new BlockPos(100, -61, 100);
+  h.attempt = 1;
+  h.step(0, 20);
+  const first = h.spawned()
+    .filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction')
+    .map(mob => String(mob.uuid));
+  assert.equal(first.length, 3);
+  h.step(9000, 180);
+  assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 3);
+  h.step(1000, 20);
+  const second = h.spawned()
+    .filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction')
+    .map(mob => String(mob.uuid));
+  assert.equal(second.length, 3);
+  assert.equal(second.some(id => first.includes(id)), false);
 });

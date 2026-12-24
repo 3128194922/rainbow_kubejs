@@ -320,14 +320,16 @@ function backroomPatrolApplyElite(entity, member) {
     if (member == null || !member.miniboss) return
     try {
         if (MiniBossApi == null) return
-        global.convertToMiniBoss(entity)
         let powers = member.powers
         if (powers != null && powers.length > 0) {
+            // 明确配置词条时只写入这些词条，避免先随机转化再清空留下属性或效果副作用。
             MiniBossApi.clear(entity)
             for (let power of powers) {
                 if (power == null) continue
                 MiniBossApi.addPower(entity, String(power.id), Math.max(1, Math.floor(backroomPatrolNumber(power.level, 1))))
             }
+        } else {
+            global.convertToMiniBoss(entity)
         }
     } catch (error) {
         backroomPatrolLog('精英词条', error)
@@ -767,16 +769,8 @@ function backroomPatrolTick(level) {
 
             let extraction = BACKROOM_PATROL_CONFIG.extractionPatrol
             if ((extractionCounts[owner] || 0) == 0 && tick >= Number(state.getLong('NextExtraction'))) {
-                let target = null
-                if (state.getBoolean('PortalSpawned') && state.getString('PortalUuid') != '') {
-                    target = new BlockPos(
-                        Math.floor(state.getDouble('PortalX')),
-                        Math.floor(state.getDouble('PortalY')),
-                        Math.floor(state.getDouble('PortalZ'))
-                    )
-                } else {
-                    target = extractionPos
-                }
+                // 巡逻队直接前往玩家正在使用的撤离电台；挑战门只负责额外刷怪。
+                let target = extractionPos
                 if (backroomPatrolSpawnSquad(level, info.player, info.run, 'extraction', state, target)) {
                     state.putLong('NextExtraction', tick + backroomPatrolNumber(extraction.cooldownTicks, 200))
                 } else {

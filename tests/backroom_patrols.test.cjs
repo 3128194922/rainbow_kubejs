@@ -174,7 +174,12 @@ function harness() {
     },
     MiniBossApi: {
       clear: entity => { entity.powers = []; h.eliteCleared.push(entity); },
-      addPower: (entity, id, level) => { entity.powers.push([id, level]); h.powersAdded.push({ entity, id, level }); return true; }
+      addPower: (entity, id, level) => {
+        entity.powers.push([id, level]);
+        entity.miniboss = true;
+        h.powersAdded.push({ entity, id, level });
+        return true;
+      }
     },
     Item: {
       of: (id, nbt) => ({
@@ -285,7 +290,7 @@ test('普通巡逻默认三只精英，路线中点为玩家快照位置且不�
   assert.equal(mobs.length, 3);
   for (const mob of mobs) {
     assert.equal(mob.initialized, true);
-    assert.equal(mob.converted, true);
+    assert.equal(mob.miniboss, true);
     assert.ok(mob.powers.length >= 1);
     assert.equal(mob.setTargetCalls, 0);
     assert.equal(mob.persistentData.getString('backroomPatrolOwner'), 'p1');
@@ -326,7 +331,7 @@ test('每个玩家独立冷却并生成自己的巡逻队', () => {
   assert.notEqual(first.x, second.x + 1);
 });
 
-test('撤离开始生成挑战门和撤离巡逻，巡逻目标为门坐标', () => {
+test('撤离开始生成挑战门和撤离巡逻，巡逻目标为撤离电台坐标', () => {
   const h = harness();
   const player = h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
@@ -338,8 +343,9 @@ test('撤离开始生成挑战门和撤离巡逻，巡逻目标为门坐标', ()
   const extractionMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(extractionMobs.length, 3);
   for (const mob of extractionMobs) {
-    assert.ok(Math.abs(mob.persistentData.getDouble('backroomPatrolTargetX') - portal.x) < 0.001);
-    assert.ok(Math.abs(mob.persistentData.getDouble('backroomPatrolTargetZ') - portal.z) < 0.001);
+    assert.equal(mob.persistentData.getDouble('backroomPatrolTargetX'), 100.5);
+    assert.equal(mob.persistentData.getDouble('backroomPatrolTargetY'), -60.5);
+    assert.equal(mob.persistentData.getDouble('backroomPatrolTargetZ'), 100.5);
     assert.equal(mob.setTargetCalls, 0);
   }
   assert.equal(player.x, 100.5);

@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:burning_ashes"
+    },
+    "title": {
+      "text": "燃烧竞技场"
+    },
+    "description": {
+      "text": "在下界寻找燃烧竞技场，并击败点燃的亡魂。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "burning_arena": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "cataclysm:burning_arena"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ignited_revenant": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:ignited_revenant"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/nether",
+  "rewards": {
+    "experience": 150
+  },
+  "requirements": [
+    [
+      "burning_arena"
+    ],
+    [
+      "ignited_revenant"
+    ]
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "display": {
+    "icon": {
+      "item": "rainbow:field_guide_boss"
+    },
+    "title": {
+      "text": "图鉴四篇"
+    },
+    "description": {
+      "text": "集齐植物、动物、怪物与 Boss 四篇图鉴饰品，分别强化治疗、宠物、输出与闪避。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "plant": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:field_guide_plant"
+            ]
+          }
+        ]
+      }
+    },
+    "animal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:field_guide_animal"
+            ]
+          }
+        ]
+      }
+    },
+    "monster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:field_guide_monster"
+            ]
+          }
+        ]
+      }
+    },
+    "boss": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:field_guide_boss"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/curio_field_guide",
+  "rewards": {
+    "experience": 180
+  },
+  "requirements": [
+    [
+      "plant"
+    ],
+    [
+      "animal"
+    ],
+    [
+      "monster"
+    ],
+    [
+      "boss"
+    ]
+  ]
+}

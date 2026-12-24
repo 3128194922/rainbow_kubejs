@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "item": "behemoths:behemoth_heart"
+    },
+    "title": {
+      "text": "巨兽猎手"
+    },
+    "description": {
+      "text": "探索巨兽领地并击杀任意巨兽，取得巨兽之心；Hollowborne 可用灵魂沙驯服。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "behemoth_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "behemoths:behemoth_heart"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:combat/parry",
+  "rewards": {
+    "experience": 220
+  },
+  "requirements": [
+    [
+      "behemoth_heart"
+    ]
+  ]
+}

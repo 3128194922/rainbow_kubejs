@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:netherite_sword"
+    },
+    "title": {
+      "text": "战斗主线"
+    },
+    "description": {
+      "text": "踏上强敌猎场：从第一只骷髅到灾变八王与五条怪猎巨龙。"
+    },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false,
+    "background": "minecraft:textures/block/deepslate_tiles.png"
+  },
+  "criteria": {
+    "awake": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "awake"
+    ]
+  ],
+  "better_tab": {
+    "title": "战斗主线",
+    "background": "minecraft:textures/block/deepslate_tiles.png",
+    "bg_width": 16,
+    "bg_height": 16,
+    "static_background": true,
+    "index": 0,
+    "background_rules": "[]"
+  }
+}

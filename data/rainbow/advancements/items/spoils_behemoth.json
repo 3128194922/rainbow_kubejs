@@ -1,0 +1,60 @@
+{
+  "display": {
+    "icon": {
+      "item": "behemoths:magnalyth_sword"
+    },
+    "title": {
+      "text": "巨兽锻造"
+    },
+    "description": {
+      "text": "获得 Magnalyth 武器或锭，把巨兽材料锻成终局装备。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "behemoths:magnalyth_sword"
+            ]
+          }
+        ]
+      }
+    },
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "behemoths:magnalyth_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/spoils_dragon",
+  "rewards": {
+    "experience": 180
+  },
+  "requirements": [
+    [
+      "sword",
+      "ingot"
+    ]
+  ]
+}

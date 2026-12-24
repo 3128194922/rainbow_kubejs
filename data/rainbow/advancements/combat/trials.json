@@ -1,0 +1,51 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:copper_block"
+    },
+    "title": {
+      "text": "试炼密室"
+    },
+    "description": {
+      "text": "寻找回移植的试炼密室，体验试炼刷怪笼、钥匙与宝库。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "trial_chambers": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "minecraft:trial_chambers"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:combat/parry",
+  "rewards": {
+    "experience": 100
+  },
+  "requirements": [
+    [
+      "trial_chambers"
+    ]
+  ]
+}

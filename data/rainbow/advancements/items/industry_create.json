@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "create:mechanical_press"
+    },
+    "title": {
+      "text": "第一台压机"
+    },
+    "description": {
+      "text": "制作机械动力压机与黄铜手，开启应力、传动与自动化生产。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "mechanical_press": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create:mechanical_press"
+            ]
+          }
+        ]
+      }
+    },
+    "brass_hand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create:brass_hand"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/root",
+  "rewards": {
+    "experience": 70
+  },
+  "requirements": [
+    [
+      "mechanical_press"
+    ],
+    [
+      "brass_hand"
+    ]
+  ]
+}

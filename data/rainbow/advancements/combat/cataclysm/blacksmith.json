@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:infernal_forge"
+    },
+    "title": {
+      "text": "灵魂铁匠铺"
+    },
+    "description": {
+      "text": "找到灵魂铁匠铺，并击败下界合金巨兽。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "soul_black_smith": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "cataclysm:soul_black_smith"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "netherite_monstrosity": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:netherite_monstrosity"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/nether",
+  "rewards": {
+    "experience": 250
+  },
+  "requirements": [
+    [
+      "soul_black_smith"
+    ],
+    [
+      "netherite_monstrosity"
+    ]
+  ]
+}

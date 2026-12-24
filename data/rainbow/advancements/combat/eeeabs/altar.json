@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "eeeabsmobs:heart_of_pagan"
+    },
+    "title": {
+      "text": "血肉祭坛"
+    },
+    "description": {
+      "text": "找到 EEEAB 血肉祭坛，并击败死尸术士 Corpse Warlock。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "bloody_altar": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "eeeabsmobs:bloody_altar"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "corpse_warlock": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "eeeabsmobs:corpse_warlock"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/parry",
+  "rewards": {
+    "experience": 160
+  },
+  "requirements": [
+    [
+      "bloody_altar"
+    ],
+    [
+      "corpse_warlock"
+    ]
+  ]
+}

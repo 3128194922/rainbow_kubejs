@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "item": "cataclysm:gauntlet_of_guard"
+    },
+    "title": {
+      "text": "守卫者陨落"
+    },
+    "description": {
+      "text": "深入毁坏城塞，击败灾变 Boss 末影守卫者。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "ender_guardian": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "cataclysm:ender_guardian"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/cataclysm/citadel",
+  "rewards": {
+    "experience": 250
+  },
+  "requirements": [
+    [
+      "ender_guardian"
+    ]
+  ]
+}

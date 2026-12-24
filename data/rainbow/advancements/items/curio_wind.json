@@ -1,0 +1,122 @@
+{
+  "display": {
+    "icon": {
+      "item": "rainbow:wind_eye_compass"
+    },
+    "title": {
+      "text": "风之奇物"
+    },
+    "description": {
+      "text": "集齐气压、静风、风蚀、风眼、迎风盾与风语披风，学会借风战斗与翻滚。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "pressure": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:wind_pressure_charm"
+            ]
+          }
+        ]
+      }
+    },
+    "still_air": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:still_air_pendant"
+            ]
+          }
+        ]
+      }
+    },
+    "erosion": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:wind_erosion_charm"
+            ]
+          }
+        ]
+      }
+    },
+    "eye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:wind_eye_compass"
+            ]
+          }
+        ]
+      }
+    },
+    "shield": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:headwind_shield"
+            ]
+          }
+        ]
+      }
+    },
+    "cloak": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:windwhisper_cloak"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/curio_dice",
+  "rewards": {
+    "experience": 180
+  },
+  "requirements": [
+    [
+      "pressure"
+    ],
+    [
+      "still_air"
+    ],
+    [
+      "erosion"
+    ],
+    [
+      "eye"
+    ],
+    [
+      "shield"
+    ],
+    [
+      "cloak"
+    ]
+  ]
+}

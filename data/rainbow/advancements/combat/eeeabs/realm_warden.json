@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "item": "eeeabsmobs:doombolt_battleaxe"
+    },
+    "title": {
+      "text": "界域戍卫"
+    },
+    "description": {
+      "text": "击败遗迹军团最强守门者 Realm Warden，取得末日战斧。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "realm_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "eeeabsmobs:realm_warden"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/eeeabs/coreforge",
+  "rewards": {
+    "experience": 300
+  },
+  "requirements": [
+    [
+      "realm_warden"
+    ]
+  ]
+}

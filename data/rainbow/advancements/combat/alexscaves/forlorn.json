@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "alexscaves:immortal_embryo"
+    },
+    "title": {
+      "text": "遗弃之地的守望者"
+    },
+    "description": {
+      "text": "进入被遗忘的深渊，击败 Forlorn Hollows 的 Forsaken。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "forlorn_bridge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "alexscaves:forlorn_bridge"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "forsaken": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "alexscaves:forsaken"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/parry",
+  "rewards": {
+    "experience": 260
+  },
+  "requirements": [
+    [
+      "forlorn_bridge"
+    ],
+    [
+      "forsaken"
+    ]
+  ]
+}

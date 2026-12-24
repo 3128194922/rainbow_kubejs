@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "monsterexpansion:leivekilth_tusk"
+    },
+    "title": {
+      "text": "猎杀 Leivekilth"
+    },
+    "description": {
+      "text": "找到冰原巨龙 Leivekilth 的巢穴，并完成断尾与破部位狩猎。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "leivekilth_structure": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "monsterexpansion:leivekilth_structure"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "leivekilth": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "monsterexpansion:leivekilth"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/monster/skrythe",
+  "rewards": {
+    "experience": 170
+  },
+  "requirements": [
+    [
+      "leivekilth_structure"
+    ],
+    [
+      "leivekilth"
+    ]
+  ]
+}

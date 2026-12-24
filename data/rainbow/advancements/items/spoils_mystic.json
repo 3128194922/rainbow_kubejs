@@ -1,0 +1,86 @@
+{
+  "display": {
+    "icon": {
+      "item": "mysticartifacts:katana"
+    },
+    "title": {
+      "text": "奇器玄兵"
+    },
+    "description": {
+      "text": "获得任意一件 MysticArtifacts 奇物：武士刀、直死之魔眼、雷电瓶或饕餮之锅。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "katana": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mysticartifacts:katana"
+            ]
+          }
+        ]
+      }
+    },
+    "death_eye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mysticartifacts:death_eye"
+            ]
+          }
+        ]
+      }
+    },
+    "lightning_bottle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mysticartifacts:lightning_bottle"
+            ]
+          }
+        ]
+      }
+    },
+    "eldritch_pan": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mysticartifacts:eldritch_pan"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/root",
+  "rewards": {
+    "experience": 140
+  },
+  "requirements": [
+    [
+      "katana",
+      "death_eye",
+      "lightning_bottle",
+      "eldritch_pan"
+    ]
+  ]
+}

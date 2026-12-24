@@ -1117,24 +1117,28 @@ ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clangi
 
 ## 成就系统
 
-> 配置：[data/rainbow/advancements/](data/rainbow/advancements/)
+> 数据：[data/rainbow/advancements/](data/rainbow/advancements/)；清单与生成器：
+> [tools/advancements/generate.cjs](tools/advancements/generate.cjs)；测试：
+> [tests/advancements.test.cjs](tests/advancements.test.cjs)；设计说明：
+> [Docs/AdvancementTree.md](../../../Docs/AdvancementTree.md)。
 
-| 成就ID | 名称 | 说明 |
+旧 `rainbow` 进度已全部删除，现由 82 个节点组成两个 `Reliable Advancements` 标签：
+
+| 根进度 | 标签 | 内容 |
 |--------|------|------|
-| `root` | 彩虹动力 | 根成就 |
-| `super` | 遥遥领先 | 获得超精密构件 |
-| `overkill` | 赶尽杀绝 | 一击造成 18 点伤害 |
-| `democracy` | 民主庇佑 | 穿戴完整民主套装 |
-| `ccb` | - | 大象骑乘村民 |
-| `haniba` | - | - |
-| `hite_player` | - | - |
-| `jiangjiang` | - | - |
-| `jiulong` | - | - |
-| `luguan` | - | - |
-| `shejin` | - | - |
-| `theenchest` | - | - |
-| `thehuman` | - | - |
-| `whatcis` | - | - |
+| `rainbow:combat/root` | 战斗主线 | 基础战斗 → 下界/末地/试炼密室 → 灾变八王与结构 → 灾变拓展 → EEEAB 遗迹 → Alex 洞穴 → 巨兽 → 怪猎五龙结构 → 血肉科技 → 扭曲监守者 → 终焉猎场 |
+| `rainbow:items/root` | 万物图鉴 | 自制武装、Curios 套装/奇物、Create 工业与附魔工业、农夫乐事/酿酒/双钓鱼、图鉴与后室、Etched/Waystones/Lootr、主要 Boss 战利品与综合收藏 |
+
+两个根节点带 `Reliable Advancements` 的 `better_tab` 与分支配色字段；条件全部使用原版触发器
+（`tick`、`inventory_changed`、`player_killed_entity`、`location`、`changed_dimension`）。
+
+```powershell
+node tools\advancements\generate.cjs       # 重建 82 个 JSON（清空旧文件）
+node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约测试
+```
+
+状态：静态测试、跨 jar ID 核对与隔离桌面 `TestClient` 数据包加载通过；界面自动布局与逐项
+触发尚未逐线实测。证据：`Docs\Evidence\20261224-advancement-tree-live2\`。
 
 ---
 

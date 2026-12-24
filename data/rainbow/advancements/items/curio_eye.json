@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "item": "rainbow:eye_of_satori"
+    },
+    "title": {
+      "text": "觉之瞳"
+    },
+    "description": {
+      "text": "取得 rainbow:eye_of_satori：读心标记怪物，开启或关闭增幅模式。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "eye_of_satori": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "rainbow:eye_of_satori"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/curio_lilith",
+  "rewards": {
+    "experience": 90
+  },
+  "requirements": [
+    [
+      "eye_of_satori"
+    ]
+  ]
+}

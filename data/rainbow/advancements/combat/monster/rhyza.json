@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "monsterexpansion:rhyza_claw"
+    },
+    "title": {
+      "text": "猎杀 Rhyza"
+    },
+    "description": {
+      "text": "深入 Rhyza 的领地，击败这只迅捷的掠食巨龙。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "rhyza_structure": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "monsterexpansion:rhyza_structure"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rhyza": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "monsterexpansion:rhyza"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/monster/leivekilth",
+  "rewards": {
+    "experience": 180
+  },
+  "requirements": [
+    [
+      "rhyza_structure"
+    ],
+    [
+      "rhyza"
+    ]
+  ]
+}

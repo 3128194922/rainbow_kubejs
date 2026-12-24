@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "item": "create_enchantment_industry:experience_bucket"
+    },
+    "title": {
+      "text": "液态经验"
+    },
+    "description": {
+      "text": "取得附魔工业的经验桶，把等级变成可泵送、可储存的工业资源。"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#31B7A0",
+    "uncompleted_line_color": "#52605D",
+    "completed_icon_color": "#7CE3C9",
+    "uncompleted_icon_color": "#CAD7D3",
+    "completed_title_color": "#7CE3C9",
+    "uncompleted_title_color": "#E0ECE9",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "experience_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "create_enchantment_industry:experience_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rainbow:items/industry_create",
+  "rewards": {
+    "experience": 90
+  },
+  "requirements": [
+    [
+      "experience_bucket"
+    ]
+  ]
+}

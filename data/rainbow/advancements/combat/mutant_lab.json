@@ -1,0 +1,62 @@
+{
+  "display": {
+    "icon": {
+      "item": "mutantmore:mutant_wither_skeleton_skull"
+    },
+    "title": {
+      "text": "废弃实验体"
+    },
+    "description": {
+      "text": "找到突变生物模组的废弃实验室，并击败突变凋灵骷髅。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "completed_line_color": "#D99A2B",
+    "uncompleted_line_color": "#6B6560",
+    "completed_icon_color": "#FFD166",
+    "uncompleted_icon_color": "#D8D2C4",
+    "completed_title_color": "#FFD166",
+    "uncompleted_title_color": "#E8E3D5",
+    "draw_direct_lines": false
+  },
+  "criteria": {
+    "derelict_laboratory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "mutantmore:derelict_laboratory"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mutant_wither_skeleton": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mutantmore:mutant_wither_skeleton"
+        }
+      }
+    }
+  },
+  "parent": "rainbow:combat/parry",
+  "rewards": {
+    "experience": 120
+  },
+  "requirements": [
+    [
+      "derelict_laboratory"
+    ],
+    [
+      "mutant_wither_skeleton"
+    ]
+  ]
+}

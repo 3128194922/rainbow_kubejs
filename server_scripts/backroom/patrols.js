@@ -358,6 +358,17 @@ function backroomPatrolApplyElite(entity, member) {
     }
 }
 
+// 与血月精英一致的 Dyeing 滚动护甲特效；必须在实体 spawn 后调用才能按 UUID 命中。
+function backroomPatrolApplyDyeing(entity) {
+    try {
+        if (typeof global !== 'undefined' && typeof global.applyMiniBossDyeing === 'function') {
+            global.applyMiniBossDyeing(entity)
+        }
+    } catch (error) {
+        backroomPatrolLog('精英特效', error)
+    }
+}
+
 function backroomPatrolApplyLoadout(entity, member) {
     backroomPatrolApplyEquipment(entity, member.equipment)
     backroomPatrolApplyAttributes(entity, member.attributes)
@@ -438,7 +449,10 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target, secti
                 global.backroomMobTeamJoin(level.getServer(), entity)
             }
             entity.spawn()
-            if (level.getEntity(UUID.fromString(String(entity.uuid))) != null) spawned++
+            if (level.getEntity(UUID.fromString(String(entity.uuid))) != null) {
+                backroomPatrolApplyDyeing(entity)
+                spawned++
+            }
             else entity.discard()
         } catch (error) {
             if (entity != null) entity.discard()
@@ -648,6 +662,8 @@ function backroomPatrolSpawnPortal(level, player, extractionPos, state) {
 function backroomPatrolRegisterPortals() {
     let portalConfig = BACKROOM_PATROL_CONFIG.portals
     if (portalConfig == null || portalConfig.profiles == null) return
+    let spawnRange = Math.max(1, backroomPatrolNumber(portalConfig.spawnRange, 8))
+    let leashRange = Math.max(spawnRange, backroomPatrolNumber(portalConfig.leashRange, 1024))
     for (let profile of portalConfig.profiles) {
         if (profile == null || profile.id == null) continue
         try {
@@ -659,8 +675,8 @@ function backroomPatrolRegisterPortals() {
                 .color(backroomPatrolNumber(profile.color, 9133302))
                 .bossEvent('name_plate', false)
                 .spawnAlgorithm('inward_spiral')
-                // 后室入口门不提供奖励、失败效果或怪物原生物品掉落。
-                .rules(8, 32, true, false, true, true, true, 2, 0, 0)
+                // 后室入口门不提供奖励、失败效果或怪物原生物品掉落；超大 leash 防止玩家拉扯导致门失败。
+                .rules(spawnRange, leashRange, true, false, true, true, true, 2, 0, 0)
             let waves = profile.waves
             if (waves == null || waves.length == 0) throw new Error('至少需要一波怪物')
             for (let waveConfig of waves) {
@@ -671,7 +687,7 @@ function backroomPatrolRegisterPortals() {
                         }
                     }
                     wave.setupTime(Math.max(0, Math.floor(backroomPatrolNumber(waveConfig.setupTime, 10))))
-                    wave.maxTime(Math.max(20, Math.floor(backroomPatrolNumber(waveConfig.maxTime, 300))))
+                    wave.maxTime(Math.max(20, Math.floor(backroomPatrolNumber(waveConfig.maxTime, 3600))))
                 })
             }
             builder.register()

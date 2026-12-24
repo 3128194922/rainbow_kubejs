@@ -162,8 +162,12 @@ function harness() {
     console: { log: value => h.logs.push(String(value)) },
     Date: { now: () => h.now },
     Math, Number, String, Array, Object, Boolean, JSON, Error,
-    global: { backroomMobTeamJoin: (serverValue, entity) => { h.teamJoined.push({ server: serverValue, entity }); return true; } },
+    global: {
+      backroomMobTeamJoin: (serverValue, entity) => { h.teamJoined.push({ server: serverValue, entity }); return true; },
+      applyMiniBossDyeing: entity => { h.dyeing.push(entity); return true; }
+    },
     teamJoined: h.teamJoined = [],
+    dyeing: h.dyeing = [],
     CompoundTag: Tag,
     BlockPos,
     Direction: { UP: 'up' },
@@ -287,11 +291,21 @@ test('配置注册两个无奖励无惩罚挑战门，默认掉落率为 0', () 
   for (const builder of h.customBuilders) {
     assert.ok(builder.id.startsWith('rainbow:backroom_portal_'));
     assert.equal(builder.ruleArgs[9], 0);
+    assert.equal(builder.ruleArgs[0], 8);
+    assert.equal(builder.ruleArgs[1], 1024);
     assert.ok(builder.waveCalls.length >= 1);
     assert.ok(builder.waveCalls[0].entities.length >= 1);
     assert.equal(builder.calls.some(call => call[0] === 'addReward'), false);
     assert.equal(builder.calls.some(call => call[0] === 'addMobEffectFailure'), false);
   }
+});
+
+test('MiniBoss 桥接导出与血月同款 Dyeing 滚动特效入口', () => {
+  const bridge = fs.readFileSync(path.join(root, 'server_scripts', 'mini_boss_system', 'bridge.js'), 'utf8');
+  const patrols = fs.readFileSync(scriptPath, 'utf8');
+  assert.match(bridge, /global\.applyMiniBossDyeing = function/);
+  assert.match(bridge, /\/dyeing uv add scroll mini_boss_creeper_armor/);
+  assert.match(patrols, /backroomPatrolApplyDyeing\(entity\)/);
 });
 
 test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤离 20 秒后开始', () => {
@@ -306,6 +320,10 @@ test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤
   }
   assert.equal(config.extractionPatrol.startDelayTicks, 400);
   assert.ok(config.extractionPatrol.phases.some(phase => phase.id === 'final_climax' && phase.climax === true));
+  assert.ok(config.portals.leashRange >= 1024);
+  for (const profile of config.portals.profiles) {
+    assert.ok(profile.waves.every(wave => wave.maxTime === 3600));
+  }
 });
 
 test('普通巡逻默认三只混编精英，路线中点为玩家快照位置且不调用 setTarget', () => {
@@ -330,6 +348,8 @@ test('普通巡逻默认三只混编精英，路线中点为玩家快照位置�
     assert.ok(Math.abs((routeX + endX) / 2 - player.x) < 0.001);
   }
   assert.equal(h.teamJoined.length, 3);
+  assert.equal(h.dyeing.length, 3);
+  assert.equal(h.dyeing.every(entity => entity.miniboss), true);
 });
 
 test('原生目标存在时不覆盖导航，丢失目标后才继续巡逻', () => {

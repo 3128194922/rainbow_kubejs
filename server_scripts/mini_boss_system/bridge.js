@@ -23,6 +23,10 @@ function applyMiniBossDyeing(entity) {
     }
 }
 
+global.applyMiniBossDyeing = function (entity) {
+    applyMiniBossDyeing(entity)
+}
+
 global.convertToMiniBoss = function (entity) {
     try {
         if (entity === null || entity === undefined) return false

@@ -23,6 +23,9 @@ function configureFire(id, callback) {
   callback(fire)
 }
 
+// 所有 MoreFire 火焰的第一人称燃烧动画统一下移 50%。
+MoreFire.setGlobalFirstPersonFireOffset(0, -0.5, 0)
+
 configureFire('minecraft:fire', fire => {
   fire.setUseVanillaEntityFireAnimation(true)
 })

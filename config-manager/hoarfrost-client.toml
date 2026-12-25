@@ -1,6 +1,6 @@
 #Quality preset: how many flakes, how far they and the snow on the ground are simulated and drawn. Lower it on weak computers.
 #Allowed Values: LOW, MEDIUM, HIGH, ULTRA
-quality = "MEDIUM"
+quality = "LOW"
 
 [snowfall]
 	#Replace the vanilla snowfall with simulated flakes. Off: vanilla snow is drawn.

@@ -13,7 +13,6 @@
     }
     const backroomStateOnly = backroomProbeRunId.indexOf('-state-') >= 0
     const backroomExtractionOnly = backroomProbeRunId.indexOf('-extract-') >= 0
-    const backroomLeashOnly = backroomProbeRunId.indexOf('-leash-') >= 0
     const backroomEngagedOnly = backroomProbeRunId.indexOf('-engaged-') >= 0
 
     let page = null
@@ -196,22 +195,6 @@
         }
     }
 
-    function assertPortalMobsInOuterChunks(snapshot, station, label) {
-        let centerChunkX = Math.floor(station.getX() / 16)
-        let centerChunkZ = Math.floor(station.getZ() / 16)
-        assertProbe(snapshot.portalMobs.length >= 2,
-            label + ' portal mob count=' + snapshot.portalMobs.length)
-        for (let entity of snapshot.portalMobs) {
-            let chunkX = Math.floor(entity.x / 16)
-            let chunkZ = Math.floor(entity.z / 16)
-            assertProbe(Math.abs(chunkX - centerChunkX) <= 1 && Math.abs(chunkZ - centerChunkZ) <= 1,
-                label + ' portal mob outside 3x3 range: ' + chunkX + ',' + chunkZ +
-                ' center=' + centerChunkX + ',' + centerChunkZ)
-            assertProbe(chunkX !== centerChunkX || chunkZ !== centerChunkZ,
-                label + ' portal mob spawned in center chunk: ' + chunkX + ',' + chunkZ)
-        }
-    }
-
     function startExtractionNearPlayer() {
         let server = integratedServer()
         let player = serverPlayer()
@@ -296,87 +279,12 @@
         })
     }
 
-    function waitForPortalWave(attempts) {
-        return page.waitForTimeout(1500).then(function () {
-            let snapshot = snapshotBackroom()
-            if (snapshot.portalMobs.length >= 2) return snapshot
-            if (attempts <= 0) return snapshot
-            return waitForPortalWave(attempts - 1)
-        })
-    }
-
     function waitForExtractionPatrol(attempts) {
         return page.waitForTimeout(750).then(function () {
             let snapshot = snapshotBackroom()
             if (snapshot.extractionPatrols.length >= 3) return snapshot
             if (attempts <= 0) return snapshot
             return waitForExtractionPatrol(attempts - 1)
-        })
-    }
-
-    function runLeashScenario() {
-        let station = null
-        return enterWorld(String(PlaywrightTest.worldName())).then(function () {
-            ensureTestUnpaused('after-world')
-            stage = 'prepare-test-game-mode'
-            return page.chat().command('gamemode creative @s')
-        }).then(function () {
-            stage = 'prepare-entry'
-            return page.chat().command('clear @s')
-        }).then(function () {
-            return page.chat().command('give @s backroomroguelike:backroom_entry 1')
-        }).then(function () {
-            return page.waitForTimeout(400)
-        }).then(function () {
-            stage = 'enter-backroom'
-            return useEntryUntilBackroom(2)
-        }).then(function (world) {
-            ensureTestUnpaused('after-backroom')
-            record('entered-backroom', String(world.get('dimension')))
-            return page.waitForTimeout(1000)
-        }).then(function () {
-            return page.chat().command('gamemode survival @s')
-        }).then(function () {
-            return page.chat().command('effect give @s minecraft:resistance 300 4')
-        }).then(function () {
-            return page.chat().command('effect give @s minecraft:regeneration 300 2')
-        }).then(function () {
-            stage = 'start-extraction'
-            station = startExtractionNearPlayer()
-            return page.waitForTimeout(21000)
-        }).then(function () {
-            return waitForPortalWave(14)
-        }).then(function (snapshot) {
-            record('leash-initial', JSON.stringify({
-                portals: snapshot.portals.length,
-                portalMobs: snapshot.portalMobs.length
-            }))
-            assertProbe(snapshot.portals.length === 1, 'portal count=' + snapshot.portals.length)
-            assertProbe(snapshot.portalMobs.length >= 2, 'portal mob count=' + snapshot.portalMobs.length)
-            assertPortalMobsInOuterChunks(snapshot, station, 'leash')
-            let mob = snapshot.portalMobs[0]
-            let portal = snapshot.portals[0]
-            let targetX = portal.x + 80.5
-            let targetY = portal.y
-            let targetZ = portal.z + 0.5
-            record('leash-teleport-mob', 'from=' + mob.x + ',' + mob.y + ',' + mob.z +
-                ',to=' + targetX + ',' + targetY + ',' + targetZ)
-            let selector = '@e[type=minecraft:skeleton,x=' + mob.x + ',y=' + mob.y + ',z=' + mob.z +
-                ',distance=..3,limit=1]'
-            return page.chat().command('tp ' + selector + ' ' + targetX + ' ' + targetY + ' ' + targetZ)
-        }).then(function () {
-            return page.waitForTimeout(3500)
-        }).then(function () {
-            let after = snapshotBackroom()
-            record('leash-after-pull', JSON.stringify({
-                portals: after.portals,
-                portalMobs: after.portalMobs.length
-            }))
-            assertProbe(after.portals.length === 1, 'portal closed after pulling mob 80 blocks')
-            assertProbe(after.portals[0].gatewayActive, 'portal wave became inactive after pulling mob 80 blocks')
-            return screenshot('backroom-leash-guard')
-        }).then(function () {
-            PlaywrightTest.finish('PASS', 'Live extraction gate leash guard verified: mob pulled 80 blocks, portal remained active')
         })
     }
 
@@ -429,11 +337,15 @@
             return waitForEngagedExtractionPatrol(20)
         }).then(function (result) {
             assertProbe(result.engaged.length > 0, 'no extraction patrol acquired a target')
+            assertProbe(result.snapshot.portals.length === 0, 'removed portal still spawned')
+            assertProbe(result.snapshot.portalMobs.length === 0, 'removed portal mobs still spawned')
             engagedUuid = String(result.engaged[0].uuid)
             record('engaged-patrol-found', JSON.stringify({
                 uuid: engagedUuid,
                 target: result.engaged[0].target,
-                extractionPatrols: result.snapshot.extractionPatrols.length
+                extractionPatrols: result.snapshot.extractionPatrols.length,
+                portals: result.snapshot.portals.length,
+                portalMobs: result.snapshot.portalMobs.length
             }))
             return page.waitForTimeout(12000)
         }).then(function () {
@@ -441,21 +353,20 @@
             let stillAlive = after.extractionPatrols.some(function (entity) {
                 return String(entity.uuid) === engagedUuid
             })
-            record('engaged-patrol-after-lifetime', JSON.stringify({
+            record('engaged-patrol-after-12s', JSON.stringify({
                 uuid: engagedUuid,
                 stillAlive: stillAlive,
                 extractionPatrols: after.extractionPatrols.length
             }))
-            assertProbe(stillAlive, 'engaged extraction patrol disappeared after lifetime')
+            assertProbe(stillAlive, 'engaged extraction patrol disappeared within 12s')
             return screenshot('backroom-engaged-patrol-persisted')
         }).then(function () {
-            PlaywrightTest.finish('PASS', 'Live extraction patrol engaged in combat persisted beyond 10s lifetime')
+            PlaywrightTest.finish('PASS', 'Live extraction patrol engaged in combat persisted for 12s')
         })
     }
 
     function runScenario() {
         if (backroomEngagedOnly) return runEngagedScenario()
-        if (backroomLeashOnly) return runLeashScenario()
         let station = null
         let initialAttempt = 0
         let resetAttempt = 0
@@ -533,13 +444,11 @@
                 portals: delayed.portals.length,
                 extractionPatrols: delayed.extractionPatrols.length
             }))
-            assertProbe(delayed.portals.length === 0, 'portal spawned before 20s delay')
+            assertProbe(delayed.portals.length === 0, 'removed portal appeared during extraction delay')
             assertProbe(delayed.extractionPatrols.length === 0, 'extraction patrol spawned before 20s delay')
             return page.waitForTimeout(19000)
         }).then(function () {
             return waitForExtractionPatrol(12)
-        }).then(function () {
-            return waitForPortalWave(14)
         }).then(function () {
             return snapshotBackroom()
         }).then(function (snapshot) {
@@ -551,8 +460,10 @@
                 snapshot: extractionSnapshot
             }))
             assertProbe(status.extracting, 'extraction is not active')
-            assertProbe(extractionSnapshot.portals.length === 1,
-                'portal count=' + extractionSnapshot.portals.length)
+            assertProbe(extractionSnapshot.portals.length === 0,
+                'removed portal was spawned: count=' + extractionSnapshot.portals.length)
+            assertProbe(extractionSnapshot.portalMobs.length === 0,
+                'removed portal wave mob count=' + extractionSnapshot.portalMobs.length)
             assertProbe(extractionSnapshot.extractionPatrols.length === 3,
                 'extraction patrol count=' + extractionSnapshot.extractionPatrols.length)
             for (let entity of extractionSnapshot.extractionPatrols) {
@@ -562,12 +473,6 @@
             assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:skeleton'), 'extraction patrol missing skeleton')
             assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:zombie' && !entity.baby), 'extraction patrol missing adult zombie')
             assertProbe(extractionSnapshot.extractionPatrols.some(entity => entity.type === 'minecraft:zombie' && entity.baby), 'extraction patrol missing baby zombie')
-            assertProbe(extractionSnapshot.portalMobs.length >= 2,
-                'portal wave mob count=' + extractionSnapshot.portalMobs.length)
-            for (let entity of extractionSnapshot.portalMobs) {
-                assertProbe(entity.team === 'backroom_mobs', 'portal mob team=' + entity.team)
-            }
-            assertPortalMobsInOuterChunks(extractionSnapshot, station, 'initial')
             return screenshot('backroom-extraction-started')
         }).then(function () {
             return page.waitForTimeout(1100)
@@ -599,21 +504,10 @@
                 return page.chat().command('effect give @s minecraft:resistance 300 4')
             })
         }).then(function () {
-            stage = 'capture-portal'
-            let portal = extractionSnapshot.portals[0]
-            return page.chat().command('tp @s ' + (portal.x + 2.0) + ' ' + portal.y + ' ' + (portal.z + 2.0) +
-                ' facing ' + portal.x + ' ' + (portal.y + 1.0) + ' ' + portal.z)
-        }).then(function () {
-            return page.waitForTimeout(350)
-        }).then(function () {
-            return screenshot('backroom-challenge-gate')
-        }).then(function () {
-            return page.chat().command('tp @s ' + (station.getX() + 0.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
-        }).then(function () {
-            return page.waitForTimeout(500)
+            return screenshot('backroom-extraction-no-portal')
         }).then(function () {
             let status = extractionStatus()
-            assertProbe(status.attempt === initialAttempt, 'short portal trip reset extraction')
+            assertProbe(status.attempt === initialAttempt, 'extraction changed unexpectedly after portal removal')
         }).then(function () {
             stage = 'test-short-away-and-return'
             return page.chat().command('tp @s ' + (station.getX() + 64.5) + ' ' + station.getY() + ' ' + (station.getZ() + 0.5))
@@ -647,7 +541,8 @@
             return page.waitForTimeout(1200)
         }).then(function () {
             let cancelled = snapshotBackroom()
-            assertProbe(cancelled.portals.length === 0, 'portal was not removed after away cancel')
+            assertProbe(cancelled.portals.length === 0, 'removed portal still exists after away cancel')
+            assertProbe(cancelled.portalMobs.length === 0, 'removed portal mobs still exist after away cancel')
             assertProbe(cancelled.extractionPatrols.length === 0, 'extraction patrol was not removed after away cancel')
             return null
         }).then(function () {
@@ -656,8 +551,6 @@
             return page.waitForTimeout(21000)
         }).then(function () {
             return waitForExtractionPatrol(10)
-        }).then(function () {
-            return waitForPortalWave(14)
         }).then(function (snapshot) {
             extractionSnapshot = snapshot
             let restarted = extractionStatus()
@@ -671,11 +564,11 @@
             }))
             assertProbe(restarted.extracting, 'extraction did not restart')
             assertProbe(restarted.attempt !== initialAttempt, 'restart reused the cancelled attempt id')
-            assertProbe(extractionSnapshot.portals.length === 1, 'restarted portal count=' + extractionSnapshot.portals.length)
+            assertProbe(extractionSnapshot.portals.length === 0,
+                'removed portal respawned on restart: count=' + extractionSnapshot.portals.length)
+            assertProbe(extractionSnapshot.portalMobs.length === 0,
+                'removed portal mobs respawned on restart: count=' + extractionSnapshot.portalMobs.length)
             assertProbe(firstResetSquad.length === 3, 'restarted squad count=' + firstResetSquad.length)
-            assertProbe(extractionSnapshot.portalMobs.length >= 2,
-                'restarted portal wave mob count=' + extractionSnapshot.portalMobs.length)
-            assertPortalMobsInOuterChunks(extractionSnapshot, station, 'restarted')
             stage = 'wait-extraction-patrol-refresh'
             return page.waitForTimeout(10500)
         }).then(function () {
@@ -686,7 +579,9 @@
                 second: secondSquad,
                 portals: snapshot.portals.length
             }))
-            assertProbe(secondSquad.length === 3, 'refreshed squad count=' + secondSquad.length)
+            assertProbe(secondSquad.length >= 6, 'refreshed squad count=' + secondSquad.length)
+            assertProbe(firstResetSquad.every(function (uuid) { return secondSquad.indexOf(uuid) >= 0 }),
+                'old extraction patrol vanished before its 5 minute lifetime')
             assertProbe(secondSquad.some(function (uuid) { return firstResetSquad.indexOf(uuid) < 0 }),
                 'extraction patrol was not refreshed after cooldown')
             stage = 'hold-until-complete'
@@ -700,7 +595,7 @@
             return screenshot('backroom-after-extraction')
         }).then(function () {
             PlaywrightTest.finish('PASS',
-                'Live Backroom patrol, elite/team, outer-chunk gate spawns, 3x3 range, 10s grace/restart and full extraction verified')
+                'Live Backroom patrol, elite/team, no challenge portal, 3x3 range, 10s grace/restart and full extraction verified')
         })
     }
 

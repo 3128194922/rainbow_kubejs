@@ -2,12 +2,12 @@
   "schemaVersion": 2,
   "normalPatrol": {
     "firstSpawnDelayTicks": 1200,
-    "cooldownTicks": 6000,
+    "cooldownTicks": 1200,
     "retryTicks": 200,
     "squadSize": 3,
     "spawnMinDistance": 20,
     "spawnMaxDistance": 32,
-    "maxLifetimeTicks": 2400,
+    "maxLifetimeTicks": 6000,
     "profileWeights": {
       "mixed_standard": 2,
       "mixed_veteran": 1
@@ -21,7 +21,7 @@
     "maxActiveEntities": 24,
     "spawnMinDistance": 20,
     "spawnMaxDistance": 32,
-    "maxLifetimeTicks": 200,
+    "maxLifetimeTicks": 6000,
     "profileWeights": {
       "mixed_standard": 2,
       "mixed_veteran": 1
@@ -34,7 +34,6 @@
         "endTicks": 1150,
         "cooldownTicks": 120,
         "squadSize": 4,
-        "maxLifetimeTicks": 160,
         "profileWeights": {
           "mixed_standard": 1,
           "mixed_veteran": 1
@@ -47,7 +46,6 @@
         "endTicks": 2550,
         "cooldownTicks": 80,
         "squadSize": 6,
-        "maxLifetimeTicks": 160,
         "profileWeights": {
           "mixed_veteran": 2,
           "mixed_standard": 1
@@ -262,54 +260,5 @@
         }
       ]
     }
-  ],
-  "portals": {
-    "spawnMinDistance": 2.5,
-    "spawnMaxDistance": 8.0,
-    "spawnRange": 8,
-    "leashSafetyMargin": 16,
-    "leashRange": 1024,
-    "profiles": [
-      {
-        "id": "skeleton",
-        "weight": 1,
-        "name": "苍白挑战门",
-        "tooltip": "后室挑战门 · 仅生成怪物",
-        "size": "small",
-        "color": 9133302,
-        "waves": [
-          {
-            "setupTime": 10,
-            "maxTime": 3600,
-            "mobs": [
-              {
-                "entity": "minecraft:skeleton",
-                "count": 2
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "zombie",
-        "weight": 1,
-        "name": "血腥挑战门",
-        "tooltip": "后室挑战门 · 仅生成怪物",
-        "size": "small",
-        "color": 14427686,
-        "waves": [
-          {
-            "setupTime": 10,
-            "maxTime": 3600,
-            "mobs": [
-              {
-                "entity": "minecraft:zombie",
-                "count": 2
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

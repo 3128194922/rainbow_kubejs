@@ -1,21 +1,20 @@
 // priority: 0
-// 后室巡逻队、撤离增援与 GatewaysJS 挑战门。
+// 后室巡逻队与撤离增援；挑战门已移除，所有增援由巡逻队直接生成。
 // 脚本只读取原生 AI 的目标；不调用 setTarget，不把玩家设为寻路目标。
 
 const BACKROOM_PATROL_CONFIG_PATH = 'kubejs/config/backroom/patrols.json'
 const BACKROOM_PATROL_STATE_KEY = 'rainbow_backroom_patrols'
-const BACKROOM_PATROL_PORTAL_PREFIX = 'rainbow:backroom_portal_'
 const BACKROOM_PATROL_TEAM_ID = 'backroom_mobs'
 const BACKROOM_PATROL_TAU = 6.283185307179586
 const BACKROOM_PATROL_FALLBACK = {
   normalPatrol: {
     firstSpawnDelayTicks: 1200,
-    cooldownTicks: 6000,
+    cooldownTicks: 1200,
     retryTicks: 200,
     squadSize: 3,
     spawnMinDistance: 20,
     spawnMaxDistance: 32,
-    maxLifetimeTicks: 2400,
+    maxLifetimeTicks: 6000,
     profileWeights: { mixed_standard: 1 }
   },
   extractionPatrol: {
@@ -26,12 +25,11 @@ const BACKROOM_PATROL_FALLBACK = {
     maxActiveEntities: 24,
     spawnMinDistance: 20,
     spawnMaxDistance: 32,
-    maxLifetimeTicks: 200,
+    maxLifetimeTicks: 6000,
     profileWeights: { mixed_standard: 1 },
     phases: []
   },
-  profiles: [],
-  portals: { spawnMinDistance: 2.5, spawnMaxDistance: 8.0, leashSafetyMargin: 16, leashRange: 1024, profiles: [] }
+  profiles: []
 }
 
 let backroomPatrolConfigErrors = {}
@@ -80,25 +78,6 @@ function backroomPatrolRun(player, now) {
     let deadlineAt = Number(run.deadlineAt())
     if (!Number.isFinite(enteredAt) || enteredAt <= 0 || !Number.isFinite(deadlineAt) || now >= deadlineAt) return null
     return { id: String(enteredAt), elapsedTicks: Math.max(0, Math.floor((now - enteredAt) / 50)) }
-}
-
-function backroomPatrolIsExtractionGateway(gatewayId) {
-    return typeof gatewayId === 'string' && gatewayId.indexOf(BACKROOM_PATROL_PORTAL_PREFIX) === 0
-}
-
-// GatewaysJS 动态门在 waveEntitySpawned 中可能返回 gatewayId=unknown；按门实体 UUID 与本次撤离状态对账。
-global.backroomGatewayIsBackroomPortal = function (gatewayEntity) {
-    try {
-        if (gatewayEntity == null) return false
-        let portalUuid = String(gatewayEntity.uuid)
-        let owner = String(gatewayEntity.getSummonerUuid())
-        if (portalUuid == '' || owner == '' || owner == 'null') return false
-        let state = backroomPatrolState(gatewayEntity.serverLevel).getCompound(owner)
-        return state.getBoolean('PortalSpawned') && state.getString('PortalUuid') == portalUuid
-    } catch (error) {
-        backroomPatrolLog('识别动态挑战门', error)
-        return false
-    }
 }
 
 function backroomPatrolWeightedChoice(entries, weights, fallbackId) {
@@ -396,7 +375,8 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target, secti
     let squadSize = Math.max(1, Math.floor(backroomPatrolNumber(section.squadSize, 3)))
     let squadMembers = backroomPatrolBuildSquad(profile, squadSize)
     if (squadMembers.length == 0) return false
-    let expiresAt = Number(level.getTime()) + backroomPatrolNumber(section.maxLifetimeTicks, 2400)
+    let lifetimeTicks = Math.max(1, Math.floor(backroomPatrolNumber(section.maxLifetimeTicks, 6000)))
+    let expiresAt = Number(level.getTime()) + lifetimeTicks
     let spawned = 0
     for (let index = 0; index < squadSize; index++) {
         let member = squadMembers[index]
@@ -435,6 +415,7 @@ function backroomPatrolSpawnSquad(level, player, run, kind, state, target, secti
             data.putString('backroomPatrolAttempt', String(state.getLong('Attempt')))
             data.putBoolean('backroomPatrolBaby', member.baby === true)
             data.putLong('backroomPatrolExpiresAt', expiresAt)
+            data.putLong('backroomPatrolLifetimeTicks', lifetimeTicks)
             data.putDouble('backroomPatrolDirX', group.route.dirX)
             data.putDouble('backroomPatrolDirZ', group.route.dirZ)
             data.putDouble('backroomPatrolEndX', group.route.endX)
@@ -586,185 +567,6 @@ function backroomPatrolCleanupAttempt(level, owner, attempt) {
     for (let entity of removed) backroomPatrolDiscardEntity(entity)
 }
 
-function backroomPatrolPortalClearance(level, x, y, z, width, height) {
-    let half = Math.max(0, Math.ceil(width / 2.0))
-    for (let dx = -half; dx <= half; dx++) {
-        for (let dz = -half; dz <= half; dz++) {
-            let support = new BlockPos(x + dx, y - 1, z + dz)
-            if (!level.hasChunkAt(support)) return false
-            let supportState = level.getBlockState(support)
-            if (supportState.getFluidState() != null && !supportState.getFluidState().isEmpty()) return false
-            if (!supportState.isFaceSturdy(level, support, Direction.UP)) return false
-            for (let dy = 0; dy < Math.max(2, Math.ceil(height)); dy++) {
-                if (!level.getBlockState(new BlockPos(x + dx, y + dy, z + dz)).isAir()) return false
-            }
-        }
-    }
-    return true
-}
-
-function backroomPatrolTryPortalMobAt(level, entity, x, baseY, z) {
-    for (let dy = -5; dy <= 5; dy++) {
-        let pos = new BlockPos(x, baseY + dy, z)
-        if (!backroomPatrolStandable(level, pos)) continue
-        entity.setPos(x + 0.5, pos.y, z + 0.5)
-        if (backroomPatrolEntitySafe(level, entity)) return pos
-    }
-    return null
-}
-
-// 挑战门波次怪只能落在撤离点 3×3 区块的外围 8 个区块，严禁回到电台所在中心区块。
-function backroomPatrolFindPortalMobPos(level, entity, extractionPos) {
-    let centerChunkX = Math.floor(Number(extractionPos.getX()) / 16.0)
-    let centerChunkZ = Math.floor(Number(extractionPos.getZ()) / 16.0)
-    let baseY = Math.floor(Number(extractionPos.getY()))
-    for (let attempt = 0; attempt < 192; attempt++) {
-        let offsetX = Math.floor(Math.random() * 3) - 1
-        let offsetZ = Math.floor(Math.random() * 3) - 1
-        if (offsetX == 0 && offsetZ == 0) continue
-        let chunkX = centerChunkX + offsetX
-        let chunkZ = centerChunkZ + offsetZ
-        let x = chunkX * 16 + 1 + Math.floor(Math.random() * 14)
-        let z = chunkZ * 16 + 1 + Math.floor(Math.random() * 14)
-        if (!BackroomRunManager.isInExtractionOuterZone(extractionPos, x, z)) continue
-        let pos = backroomPatrolTryPortalMobAt(level, entity, x, baseY, z)
-        if (pos != null) return pos
-    }
-    // 极端情况下做一次确定性兜底扫描；所有候选仍必须属于外围 8 区块。
-    for (let offsetX = -1; offsetX <= 1; offsetX++) {
-        for (let offsetZ = -1; offsetZ <= 1; offsetZ++) {
-            if (offsetX == 0 && offsetZ == 0) continue
-            let chunkX = centerChunkX + offsetX
-            let chunkZ = centerChunkZ + offsetZ
-            for (let localX = 1; localX <= 14; localX += 2) {
-                for (let localZ = 1; localZ <= 14; localZ += 2) {
-                    let x = chunkX * 16 + localX
-                    let z = chunkZ * 16 + localZ
-                    if (!BackroomRunManager.isInExtractionOuterZone(extractionPos, x, z)) continue
-                    let pos = backroomPatrolTryPortalMobAt(level, entity, x, baseY, z)
-                    if (pos != null) return pos
-                }
-            }
-        }
-    }
-    return null
-}
-
-function backroomPatrolFindPortalPos(level, player, extractionPos, profile) {
-    let config = BACKROOM_PATROL_CONFIG.portals
-    let minDistance = backroomPatrolNumber(config.spawnMinDistance, 2.5)
-    let maxDistance = backroomPatrolNumber(config.spawnMaxDistance, 8.0)
-    let size = String(profile.size == null ? 'small' : profile.size)
-    let width = size == 'large' ? 2.5 : (size == 'medium' ? 2.0 : 1.0)
-    let height = size == 'large' ? 5.5 : (size == 'medium' ? 4.0 : 2.0)
-    let centerX = Number(extractionPos.getX()) + 0.5
-    let centerZ = Number(extractionPos.getZ()) + 0.5
-    for (let attempt = 0; attempt < 160; attempt++) {
-        let angle = Math.random() * BACKROOM_PATROL_TAU
-        let radius = minDistance + Math.random() * Math.max(0.01, maxDistance - minDistance)
-        let x = Math.floor(centerX + Math.cos(angle) * radius)
-        let z = Math.floor(centerZ + Math.sin(angle) * radius)
-        let px = Math.floor(Number(player.x))
-        let pz = Math.floor(Number(player.z))
-        if (Math.abs(x - px) <= 1 && Math.abs(z - pz) <= 1) continue
-        for (let dy = -3; dy <= 4; dy++) {
-            let y = Math.floor(Number(player.y)) + dy
-            if (!backroomPatrolPortalClearance(level, x, y, z, width, height)) continue
-            return new BlockPos(x, y, z)
-        }
-    }
-    return null
-}
-
-function backroomPatrolSpawnPortal(level, player, extractionPos, state) {
-    let portalConfig = BACKROOM_PATROL_CONFIG.portals
-    let profile = backroomPatrolWeightedChoice(portalConfig.profiles, null, null)
-    if (profile == null) return null
-    let gatewayId = BACKROOM_PATROL_PORTAL_PREFIX + String(profile.id)
-    if (!Gateway.exists(gatewayId)) {
-        backroomPatrolLog('挑战门未注册', gatewayId)
-        return null
-    }
-    let pos = backroomPatrolFindPortalPos(level, player, extractionPos, profile)
-    if (pos == null) return null
-    let portal = null
-    try {
-        portal = Gateway.builder(gatewayId)
-            .pos(Number(pos.getX()) + 0.5, Number(pos.getY()), Number(pos.getZ()) + 0.5)
-            .summoner(player)
-            .spawn(level)
-    } catch (error) {
-        backroomPatrolLog('生成挑战门', error)
-        return null
-    }
-    if (portal == null) return null
-    portal.persistentData.putString('backroomPortalOwner', String(player.uuid))
-    portal.persistentData.putLong('backroomPortalAttempt', state.getLong('Attempt'))
-    state.putString('PortalUuid', String(portal.uuid))
-    state.putDouble('PortalX', Number(portal.x))
-    state.putDouble('PortalY', Number(portal.y))
-    state.putDouble('PortalZ', Number(portal.z))
-    return portal
-}
-
-// 3×3 区块从电台所在中心区块任一角到最远外角最多 32√2 格；再加传送门偏移与移动余量，避免拉脱关门。
-function backroomPatrolPortalMinimumLeashRange(portalConfig) {
-    let portalOffset = Math.max(
-        Math.abs(backroomPatrolNumber(portalConfig.spawnMinDistance, 2.5)),
-        Math.abs(backroomPatrolNumber(portalConfig.spawnMaxDistance, 8.0))
-    )
-    let safetyMargin = Math.max(0, backroomPatrolNumber(portalConfig.leashSafetyMargin, 16))
-    return Math.ceil(32.0 * 1.4142135623730951 + portalOffset + safetyMargin)
-}
-
-function backroomPatrolPortalLeashRange(portalConfig, spawnRange) {
-    let configured = Math.max(spawnRange, backroomPatrolNumber(portalConfig.leashRange, 1024))
-    let required = backroomPatrolPortalMinimumLeashRange(portalConfig)
-    if (configured < required) {
-        backroomPatrolLog('提升挑战门防脱战范围', '配置=' + configured + '，按外围刷怪距离提升到=' + required)
-        return required
-    }
-    return configured
-}
-
-function backroomPatrolRegisterPortals() {
-    let portalConfig = BACKROOM_PATROL_CONFIG.portals
-    if (portalConfig == null || portalConfig.profiles == null) return
-    let spawnRange = Math.max(1, backroomPatrolNumber(portalConfig.spawnRange, 8))
-    let leashRange = backroomPatrolPortalLeashRange(portalConfig, spawnRange)
-    for (let profile of portalConfig.profiles) {
-        if (profile == null || profile.id == null) continue
-        try {
-            let gatewayId = BACKROOM_PATROL_PORTAL_PREFIX + String(profile.id)
-            let builder = Gateway.customBuilder(gatewayId)
-                .name(String(profile.name == null ? profile.id : profile.name))
-                .tooltipText(String(profile.tooltip == null ? '后室挑战门' : profile.tooltip))
-                .size(String(profile.size == null ? 'small' : profile.size))
-                .color(backroomPatrolNumber(profile.color, 9133302))
-                .bossEvent('name_plate', false)
-                .spawnAlgorithm('inward_spiral')
-                // 后室入口门不提供奖励、失败效果或怪物原生物品掉落；超大 leash 防止玩家拉扯导致门失败。
-                .rules(spawnRange, leashRange, true, false, true, true, true, 2, 0, 0)
-            let waves = profile.waves
-            if (waves == null || waves.length == 0) throw new Error('至少需要一波怪物')
-            for (let waveConfig of waves) {
-                builder.addWave(wave => {
-                    if (waveConfig.mobs != null) {
-                        for (let mob of waveConfig.mobs) {
-                            if (mob != null) wave.addEntity(String(mob.entity), Math.max(1, Math.floor(backroomPatrolNumber(mob.count, 1))))
-                        }
-                    }
-                    wave.setupTime(Math.max(0, Math.floor(backroomPatrolNumber(waveConfig.setupTime, 10))))
-                    wave.maxTime(Math.max(20, Math.floor(backroomPatrolNumber(waveConfig.maxTime, 3600))))
-                })
-            }
-            builder.register()
-        } catch (error) {
-            backroomPatrolLog('注册挑战门 ' + profile.id, error)
-        }
-    }
-}
-
 // 按音乐波段配置切换撤离阶段：普通段、第一次副歌(42-57.5s)、终章高潮(100.5-127.5s)。
 function backroomPatrolExtractionPhase(elapsedTicks) {
     let base = BACKROOM_PATROL_CONFIG.extractionPatrol
@@ -818,8 +620,6 @@ function backroomPatrolTick(level) {
                 state.putLong('NextExtraction', 0)
                 state.putString('ExtractionPhase', '')
                 state.putBoolean('ExtractionClimax', false)
-                state.putBoolean('PortalSpawned', false)
-                state.putString('PortalUuid', '')
                 root.put(owner, state)
             }
             online[owner] = { player: player, run: run, state: state }
@@ -827,7 +627,6 @@ function backroomPatrolTick(level) {
             backroomPatrolLog('读取玩家状态', error)
         }
     }
-    let normalCounts = {}
     let extractionCounts = {}
     let expired = []
     for (let entity of level.entities) {
@@ -842,9 +641,12 @@ function backroomPatrolTick(level) {
                 }
                 let kind = data.getString('backroomPatrolKind')
                 if (data.getLong('backroomPatrolExpiresAt') <= tick) {
-                    // 撤离巡逻正在交战时不按寿命清理，避免玩家打到一半怪物突然消失。
-                    let engagedExtraction = kind == 'extraction' && entity.getTarget() != null
-                    if (!engagedExtraction) {
+                    // 普通/撤离巡逻在交战时把本次寿命再延长一个完整寿命周期，不直接消失。
+                    if (entity.getTarget() != null) {
+                        let lifetime = Math.max(1, Math.floor(backroomPatrolNumber(
+                            data.getLong('backroomPatrolLifetimeTicks'), 6000)))
+                        data.putLong('backroomPatrolExpiresAt', data.getLong('backroomPatrolExpiresAt') + lifetime)
+                    } else {
                         expired.push(entity)
                         continue
                     }
@@ -859,19 +661,17 @@ function backroomPatrolTick(level) {
                     continue
                 }
                 if (kind == 'extraction') extractionCounts[owner] = (extractionCounts[owner] || 0) + 1
-                else normalCounts[owner] = (normalCounts[owner] || 0) + 1
                 continue
             }
             let portalOwner = data.getString('backroomPortalOwner')
             if (portalOwner != '') {
-                let info = online[portalOwner]
-                if (info == null || data.getLong('backroomPortalAttempt') != info.state.getLong('Attempt')) expired.push(entity)
+                // 挑战门已移除，清理旧版本遗留的动态门实体。
+                expired.push(entity)
                 continue
             }
             let portalMobOwner = data.getString('backroomPortalMobOwner')
             if (portalMobOwner != '') {
-                let info = online[portalMobOwner]
-                if (info == null || data.getLong('backroomPortalMobAttempt') != info.state.getLong('Attempt')) expired.push(entity)
+                expired.push(entity)
             }
         } catch (error) {
             backroomPatrolLog('实体状态扫描', error)
@@ -901,9 +701,9 @@ function backroomPatrolTick(level) {
             let info = online[owner]
             let state = info.state
             let normal = BACKROOM_PATROL_CONFIG.normalPatrol
-            if ((normalCounts[owner] || 0) == 0 && info.run.elapsedTicks >= Number(state.getLong('NextNormal'))) {
+            if (info.run.elapsedTicks >= Number(state.getLong('NextNormal'))) {
                 if (backroomPatrolSpawnSquad(level, info.player, info.run, 'normal', state, null)) {
-                    state.putLong('NextNormal', info.run.elapsedTicks + backroomPatrolNumber(normal.cooldownTicks, 6000))
+                    state.putLong('NextNormal', info.run.elapsedTicks + backroomPatrolNumber(normal.cooldownTicks, 1200))
                 } else {
                     state.putLong('NextNormal', info.run.elapsedTicks + backroomPatrolNumber(normal.retryTicks, 200))
                 }
@@ -914,8 +714,6 @@ function backroomPatrolTick(level) {
                 state.putLong('Attempt', attempt)
                 state.putString('ExtractionPhase', '')
                 state.putBoolean('ExtractionClimax', false)
-                state.putBoolean('PortalSpawned', false)
-                state.putString('PortalUuid', '')
                 if (attempt > 0) {
                     let delay = Math.max(0, Math.floor(backroomPatrolNumber(BACKROOM_PATROL_CONFIG.extractionPatrol.startDelayTicks, 400)))
                     state.putLong('ExtractionStartTick', tick)
@@ -950,10 +748,6 @@ function backroomPatrolTick(level) {
                 // 进入新阶段时立即排下一波，高潮段首波不等待上一阶段冷却。
                 state.putLong('NextExtraction', tick)
             }
-            if (!state.getBoolean('PortalSpawned')) {
-                let portal = backroomPatrolSpawnPortal(level, info.player, extractionPos, state)
-                if (portal != null) state.putBoolean('PortalSpawned', true)
-            }
 
             let extraction = phaseInfo.section
             let extractionSquadSize = Math.max(1, Math.floor(backroomPatrolNumber(extraction.squadSize, 3)))
@@ -961,7 +755,7 @@ function backroomPatrolTick(level) {
                 Math.floor(backroomPatrolNumber(extraction.maxActiveEntities, 24)))
             if (tick >= Number(state.getLong('NextExtraction')) &&
                 (extractionCounts[owner] || 0) + extractionSquadSize <= maxActiveExtraction) {
-                // 巡逻队直接前往玩家正在使用的撤离电台；挑战门只负责额外刷怪。
+                // 巡逻队直接前往玩家正在使用的撤离电台。
                 let target = extractionPos
                 if (backroomPatrolSpawnSquad(level, info.player, info.run, 'extraction', state, target, extraction)) {
                     state.putLong('NextExtraction', tick + backroomPatrolNumber(extraction.cooldownTicks, 200))
@@ -984,10 +778,6 @@ function backroomPatrolTick(level) {
         }
     }
 }
-
-ServerEvents.recipes(event => {
-    backroomPatrolRegisterPortals()
-})
 
 let backroomPatrolLastPlayerTickWorld = -1
 let backroomPatrolPlayerTickCounters = {}
@@ -1017,40 +807,6 @@ PlayerEvents.tick(event => {
 
 PlayerEvents.loggedOut(event => {
     if (event.player != null) delete backroomPatrolPlayerTickCounters[String(event.player.uuid)]
-})
-
-GatewaysEvents.waveEntitySpawned(event => {
-    try {
-        let dynamicBackroomPortal = typeof global !== 'undefined' &&
-            typeof global.backroomGatewayIsBackroomPortal === 'function' &&
-            global.backroomGatewayIsBackroomPortal(event.entity)
-        if (!backroomPatrolIsExtractionGateway(event.gatewayId) && !dynamicBackroomPortal) return
-        let owner = String(event.entity.getSummonerUuid())
-        if (owner == '' || owner == 'null') return
-        let player = event.entity.serverLevel.getServer().getPlayerList().getPlayer(UUID.fromString(owner))
-        if (player == null) return
-        let state = backroomPatrolState(event.entity.serverLevel).getCompound(owner)
-        let attempt = Number(state.getLong('Attempt'))
-        if (attempt <= 0) return
-        let extractionPos = BackroomRunManager.getExtractionPosition(player)
-        if (extractionPos != null) {
-            let portalLevel = event.entity.serverLevel
-            let spawnPos = backroomPatrolFindPortalMobPos(portalLevel, event.waveEntity, extractionPos)
-            if (spawnPos == null) {
-                // 无法在外围 8 区块找到安全点时宁可丢弃本次刷怪，也不允许落回中心区块。
-                event.waveEntity.discard()
-                backroomPatrolLog('限制挑战门刷怪', '外围8区块无可用安全点')
-                return
-            }
-        }
-        event.waveEntity.persistentData.putString('backroomPortalMobOwner', owner)
-        event.waveEntity.persistentData.putLong('backroomPortalMobAttempt', attempt)
-        if (typeof global !== 'undefined' && typeof global.backroomMobTeamJoin === 'function') {
-            global.backroomMobTeamJoin(event.entity.serverLevel.getServer(), event.waveEntity)
-        }
-    } catch (error) {
-        backroomPatrolLog('标记挑战门怪物', error)
-    }
 })
 
 function backroomPatrolRejoinSavedEntity(event) {

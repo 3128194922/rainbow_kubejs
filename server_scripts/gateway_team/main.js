@@ -9,7 +9,6 @@
 const GATEWAY_TEAM_ID = 'gateway'
 const GATEWAY_TEAM_COLOR = '#8B5CF6'
 const GATEWAY_TEAM_NAME = '传送门军团'
-const BACKROOM_GATEWAY_PREFIX = 'rainbow:backroom_portal_'
 const BACKROOM_MOB_TEAM_ID = 'backroom_mobs'
 const BACKROOM_MOB_TEAM_COLOR = '#B91C1C'
 const BACKROOM_MOB_TEAM_NAME = '后室怪物'
@@ -19,16 +18,6 @@ let gatewayTeamReady = false
 let backroomMobTeamReady = false
 // 缺少 MineTeam 时只提示一次，避免每个波次刷屏。
 let gatewayTeamDisabled = false
-
-function gatewayTeamIsBackroom(gatewayId) {
-    return typeof gatewayId === 'string' && gatewayId.indexOf(BACKROOM_GATEWAY_PREFIX) === 0
-}
-
-function gatewayEntityIsBackroom(gatewayEntity) {
-    return typeof global !== 'undefined' &&
-        typeof global.backroomGatewayIsBackroomPortal === 'function' &&
-        global.backroomGatewayIsBackroomPortal(gatewayEntity)
-}
 
 // 创建隐藏队伍（幂等）。返回是否可用，失败只记日志，不阻断传送门生成。
 function gatewayTeamEnsure(server) {
@@ -63,7 +52,7 @@ function gatewayTeamJoin(server, entity) {
     return false
 }
 
-// 后室挑战门生成的怪物使用独立隐藏队伍，供后室追猎者与巡逻队共用，防止跨系统内讧。
+// 后室追猎者与巡逻队共用独立隐藏队伍，防止跨系统内讧。
 global.backroomMobTeamEnsure = function (server) {
     if (backroomMobTeamReady) return true
     if (gatewayTeamDisabled || server == null) return false
@@ -99,10 +88,7 @@ GatewaysEvents.waveEntitySpawned(event => {
     try {
         let server = null
         if (event.entity != null) server = event.entity.serverLevel
-        if (gatewayTeamIsBackroom(event.gatewayId) || gatewayEntityIsBackroom(event.entity)) {
-            global.backroomMobTeamJoin(server, event.waveEntity)
-        }
-        else gatewayTeamJoin(server, event.waveEntity)
+        gatewayTeamJoin(server, event.waveEntity)
     } catch (error) {
         console.log('[传送门编队] 处理传送门生成事件失败: ' + error)
     }

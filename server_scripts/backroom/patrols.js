@@ -1,5 +1,5 @@
 // priority: 0
-// 后室巡逻队与撤离增援；挑战门已移除，所有增援由巡逻队直接生成。
+// 后室巡逻队与撤离增援；撤离增援由巡逻队直接生成。
 // 脚本只读取原生 AI 的目标；不调用 setTarget，不把玩家设为寻路目标。
 
 const BACKROOM_PATROL_CONFIG_PATH = 'kubejs/config/backroom/patrols.json'
@@ -535,11 +535,7 @@ function backroomPatrolCleanupOwner(level, owner) {
     for (let entity of level.entities) {
         try {
             let data = entity.persistentData
-            if (data.getString('backroomPatrolOwner') == owner ||
-                data.getString('backroomPortalOwner') == owner ||
-                data.getString('backroomPortalMobOwner') == owner) {
-                removed.push(entity)
-            }
+            if (data.getString('backroomPatrolOwner') == owner) removed.push(entity)
         } catch (error) {
             backroomPatrolLog('扫描清理', error)
         }
@@ -556,10 +552,6 @@ function backroomPatrolCleanupAttempt(level, owner, attempt) {
             if (data.getString('backroomPatrolOwner') == owner &&
                 data.getString('backroomPatrolKind') == 'extraction' &&
                 entityAttempt != String(attempt)) removed.push(entity)
-            if (data.getString('backroomPortalOwner') == owner &&
-                String(data.getLong('backroomPortalAttempt')) != String(attempt)) removed.push(entity)
-            if (data.getString('backroomPortalMobOwner') == owner &&
-                String(data.getLong('backroomPortalMobAttempt')) != String(attempt)) removed.push(entity)
         } catch (error) {
             backroomPatrolLog('按尝试清理', error)
         }
@@ -662,16 +654,6 @@ function backroomPatrolTick(level) {
                 }
                 if (kind == 'extraction') extractionCounts[owner] = (extractionCounts[owner] || 0) + 1
                 continue
-            }
-            let portalOwner = data.getString('backroomPortalOwner')
-            if (portalOwner != '') {
-                // 挑战门已移除，清理旧版本遗留的动态门实体。
-                expired.push(entity)
-                continue
-            }
-            let portalMobOwner = data.getString('backroomPortalMobOwner')
-            if (portalMobOwner != '') {
-                expired.push(entity)
             }
         } catch (error) {
             backroomPatrolLog('实体状态扫描', error)
@@ -813,7 +795,7 @@ function backroomPatrolRejoinSavedEntity(event) {
     try {
         if (event.level.isClientSide()) return
         let data = event.entity.persistentData
-        if (data.getBoolean('backroomPatrolEntity') || data.getString('backroomPortalMobOwner') != '') {
+        if (data.getBoolean('backroomPatrolEntity')) {
             if (typeof global !== 'undefined' && typeof global.backroomMobTeamJoin === 'function') {
                 global.backroomMobTeamJoin(event.level.getServer(), event.entity)
             }

@@ -1,4 +1,4 @@
-// 运行实际巡逻脚本；Minecraft 侧使用最小替身，验证调度、路线、编队和 GatewaysJS 调用。
+// 运行实际巡逻脚本；Minecraft 侧使用最小替身，验证调度、路线、编队和精英强化。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -45,8 +45,6 @@ function harness() {
     elapsedTicks: 0,
     extractionPos: null,
     callbacks: {},
-    lastRecipeRegister: null,
-    customBuilders: [],
     logs: []
   };
   const groundY = -62;
@@ -108,57 +106,6 @@ function harness() {
     return player;
   };
 
-  class GatewayBuilderMock {
-    constructor(id, h, custom) {
-      this.id = id;
-      this.h = h;
-      this.custom = custom;
-      this.calls = [];
-      this.waveCalls = [];
-      this.ruleArgs = null;
-    }
-    name(value) { this.calls.push(['name', value]); return this; }
-    tooltipText(value) { this.calls.push(['tooltipText', value]); return this; }
-    size(value) { this.calls.push(['size', value]); return this; }
-    color(value) { this.calls.push(['color', value]); return this; }
-    bossEvent(...args) { this.calls.push(['bossEvent', ...args]); return this; }
-    spawnAlgorithm(value) { this.calls.push(['spawnAlgorithm', value]); return this; }
-    rules(...args) { this.ruleArgs = args; return this; }
-    addWave(callback) {
-      const wave = {
-        entities: [],
-        addEntity: (id, count) => { wave.entities.push([id, count]); return wave; },
-        setupTime: value => { wave.setupTime = value; return wave; },
-        maxTime: value => { wave.maxTime = value; return wave; }
-      };
-      callback(wave);
-      this.waveCalls.push(wave);
-      return this;
-    }
-    addReward() { this.calls.push(['addReward']); return this; }
-    addMobEffectFailure() { this.calls.push(['addMobEffectFailure']); return this; }
-    pos(x, y, z) { this.position = [x, y, z]; return this; }
-    summoner(player) { this.summonerPlayer = player; return this; }
-    register() { this.h.lastRecipeRegister = this; return this; }
-    exists() { return true; }
-    spawn(world) {
-      const portal = new Portal(this.id, this.position[0], this.position[1], this.position[2], this.h);
-      portal.summonerUuid = this.summonerPlayer ? String(this.summonerPlayer.uuid) : '';
-      this.h.entities.push(portal);
-      return portal;
-    }
-  }
-
-  h.Gateway = {
-    customBuilder: id => {
-      const builder = new GatewayBuilderMock(id, h, true);
-      h.customBuilders.push(builder);
-      return builder;
-    },
-    builder: id => new GatewayBuilderMock(id, h, false),
-    exists: () => true
-  };
-
   const context = {
     console: { log: value => h.logs.push(String(value)) },
     Date: { now: () => h.now },
@@ -216,15 +163,10 @@ function harness() {
     },
     ForgeEventFactory: { onFinalizeSpawn: entity => { entity.initialized = true; } },
     MobSpawnType: { EVENT: 'event' },
-    Gateway: h.Gateway,
-    ServerEvents: {
-      recipes: callback => { h.callbacks.recipes = callback; }
-    },
     PlayerEvents: {
       tick: callback => { h.callbacks.tick = callback; },
       loggedOut: callback => { h.callbacks.logout = callback; }
     },
-    GatewaysEvents: { waveEntitySpawned: callback => { h.callbacks.waveSpawned = callback; } },
     EntityEvents: { spawned: (entityId, callback) => { h.callbacks['spawned:' + entityId] = callback; } }
   };
   context.global.convertToMiniBoss = entity => { entity.converted = true; return true; };
@@ -290,31 +232,6 @@ class Mob {
   }
 }
 
-class Portal {
-  constructor(gatewayId, x, y, z, h) {
-    this.gatewayId = gatewayId;
-    this.uuid = 'portal-' + h.entities.length + '-' + Math.random();
-    this.persistentData = new Tag();
-    this.x = x; this.y = y; this.z = z;
-    this.serverLevel = h.level;
-    this.summonerUuid = '';
-    this.removed = false;
-    this.isAlive = () => !this.removed;
-    this.discard = () => { this.removed = true; };
-    this.getSummonerUuid = () => this.summonerUuid;
-  }
-}
-
-test('撤离挑战门已删除：配置不含 portals，脚本不再注册或接管 Gateways 动态门', () => {
-  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  assert.equal(config.portals, undefined);
-  const patrols = fs.readFileSync(scriptPath, 'utf8');
-  assert.doesNotMatch(patrols, /Gateway\.customBuilder/);
-  assert.doesNotMatch(patrols, /backroomPatrolRegisterPortals/);
-  assert.doesNotMatch(patrols, /GatewaysEvents\.waveEntitySpawned/);
-  assert.doesNotMatch(patrols, /backroomPatrolSpawnPortal/);
-});
-
 test('MiniBoss 桥接导出与血月同款 Dyeing 滚动特效入口', () => {
   const bridge = fs.readFileSync(path.join(root, 'server_scripts', 'mini_boss_system', 'bridge.js'), 'utf8');
   const patrols = fs.readFileSync(scriptPath, 'utf8');
@@ -339,7 +256,6 @@ test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤
   assert.equal(config.extractionPatrol.startDelayTicks, 400);
   assert.equal(config.extractionPatrol.maxLifetimeTicks, 6000);
   assert.ok(config.extractionPatrol.phases.some(phase => phase.id === 'final_climax' && phase.climax === true));
-  assert.equal(config.portals, undefined);
 });
 
 test('普通巡逻默认三只混编精英，路线中点为玩家快照位置且不调用 setTarget', () => {
@@ -453,7 +369,7 @@ test('玩家 tick 门卫不依赖世界时间与玩家 tickCount 对齐', () => 
   assert.notEqual(state.getString('Run'), '');
 });
 
-test('撤离开启 20 秒后只生成混编撤离巡逻，不再生成挑战门', () => {
+test('撤离开启 20 秒后生成混编撤离巡逻', () => {
   const h = harness();
   const player = h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
@@ -461,7 +377,6 @@ test('撤离开启 20 秒后只生成混编撤离巡逻，不再生成挑战门'
   h.elapsedTicks = 0;
   h.step(0, 20);
   h.step(0, 380);
-  assert.equal(h.entities.some(entity => entity.gatewayId || entity.persistentData.getString('backroomPortalOwner') !== ''), false);
   assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
   h.step(0, 20);
   const extractionMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
@@ -477,7 +392,6 @@ test('撤离开启 20 秒后只生成混编撤离巡逻，不再生成挑战门'
     assert.equal(mob.persistentData.getDouble('backroomPatrolTargetZ'), 100.5);
     assert.equal(mob.setTargetCalls, 0);
   }
-  assert.equal(h.entities.some(entity => entity.gatewayId), false);
   assert.equal(player.x, 100.5);
 });
 
@@ -494,12 +408,10 @@ test('撤离取消后清理撤离增援，重新开启时按新尝试重建', ()
   h.attempt = 0;
   h.step(20, 20);
   assert.ok(firstMobs.every(mob => mob.removed));
-  assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
   assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
   h.attempt = 2;
   h.elapsedTicks = 0;
   h.step(20, 20);
-  assert.equal(h.entities.some(entity => entity.gatewayId && !entity.removed), false);
   h.step(0, 400);
   const secondMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(secondMobs.length, 3);

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "backroomroguelike:extraction_point"
+    "backroomroguelike:extraction_point",
+    "rainbow:backroom_shell_block"
   ]
 }

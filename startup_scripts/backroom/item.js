@@ -16,6 +16,14 @@ StartupEvents.registry("block", event => {
     .hardness(-1)
     .noDrops()
     .model("minecraft:block/yellow_concrete")
+
+    //后室顶层与地基：同材质同显示名，列入 mutantmore:unbreakable 抵御追猎者破坏
+    event.create("rainbow:backroom_shell_block", "basic")
+    .displayName("后室")
+    .unbreakable()
+    .hardness(-1)
+    .noDrops()
+    .model("minecraft:block/yellow_concrete")
     
 
     //基岩海晶灯

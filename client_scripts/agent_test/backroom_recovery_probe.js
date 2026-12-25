@@ -120,7 +120,10 @@
     }
 
     function enterBackroom() {
-        return page.chat().command('execute in minecraft:overworld run tp @s 0 100 0').then(function () {
+        // DevWorld 的登录保护会把未登录玩家锁成观察者；先切创造再用通行证，进入后恢复生存。
+        return page.chat().command('gamemode creative @s').then(function () {
+            return page.chat().command('execute in minecraft:overworld run tp @s 0 100 0')
+        }).then(function () {
             return page.waitForTimeout(1200)
         }).then(function () {
             let player = serverPlayer()
@@ -170,11 +173,59 @@
         })
     }
 
+    function runUnauthorizedExitCase(label, keepInventory, itemCommands, expected) {
+        return page.chat().command('gamerule keepInventory ' + (keepInventory ? 'true' : 'false')).then(function () {
+            return giveItems(itemCommands)
+        }).then(function () {
+            return enterBackroom()
+        }).then(function () {
+            stage = label + '-unauthorized-exit'
+            return page.chat().command('execute in minecraft:overworld run tp @s 0 100 0')
+        }).then(function () {
+            return waitForDimension('minecraft:overworld', 40)
+        }).then(function () {
+            return page.waitForTimeout(1500)
+        }).then(function () {
+            let stored = recoveryItems()
+            record(label + '-snapshot', JSON.stringify(stored))
+            assertProbe(JSON.stringify(stored) === JSON.stringify(expected),
+                label + ' snapshot=' + JSON.stringify(stored))
+            let inventory = inventoryItems()
+            for (let item of expected) {
+                assertProbe(inventory.indexOf(item) < 0, label + ' item was not cleared: ' + item)
+            }
+        }).then(function () {
+            stage = label + '-memory-photo-use'
+            return page.chat().command('gamemode survival @s')
+        }).then(function () {
+            return page.chat().command('clear @s')
+        }).then(function () {
+            return page.chat().command('give @s backroomroguelike:memory_photo 1')
+        }).then(function () {
+            return page.waitForTimeout(300)
+        }).then(function () {
+            return page.inventory().selectHotbar(0)
+        }).then(function () {
+            return page.inventory().use()
+        }).then(function () {
+            return page.waitForTimeout(700)
+        }).then(function () {
+            let inventory = inventoryItems()
+            record(label + '-recovered-inventory', JSON.stringify(inventory))
+            for (let item of expected) {
+                assertProbe(inventory.indexOf(item) >= 0, label + ' missing recovered item=' + item)
+            }
+            assertProbe(recoveryItems().length === 0, label + ' snapshot was not consumed')
+        })
+    }
+
     function runScenario() {
         let firstExpected = ['minecraft:breadx7', 'minecraft:diamond_swordx1', 'minecraft:diamondx5']
         let secondExpected = ['minecraft:applex4', 'minecraft:emeraldx3', 'minecraft:iron_swordx1']
 
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
+            return page.chat().command('gamemode creative @s')
+        }).then(function () {
             return page.chat().command('gamerule keepInventory false')
         }).then(function () {
             stage = 'first-death'
@@ -266,8 +317,22 @@
                 'older snapshot leaked into recovery: ' + JSON.stringify(inventory))
             assertProbe(recoveryItems().length === 0, 'recovery snapshot was not consumed')
         }).then(function () {
+            return runUnauthorizedExitCase('unauthorized-exit-keep-inventory-off', false, [
+                'give @s minecraft:golden_apple 2',
+                'give @s minecraft:lapis_lazuli 6',
+                'give @s minecraft:bow 1'
+            ], ['minecraft:bowx1', 'minecraft:golden_applex2', 'minecraft:lapis_lazulix6'])
+        }).then(function () {
+            return runUnauthorizedExitCase('unauthorized-exit-keep-inventory-on', true, [
+                'give @s minecraft:golden_sword 1',
+                'give @s minecraft:ender_pearl 3',
+                'give @s minecraft:cooked_beef 5'
+            ], ['minecraft:cooked_beefx5', 'minecraft:ender_pearlx3', 'minecraft:golden_swordx1'])
+        }).then(function () {
+            return page.chat().command('gamerule keepInventory false')
+        }).then(function () {
             PlaywrightTest.finish('PASS',
-                'keepInventory plus normal death snapshot overwrite and outside-death isolation verified')
+                'Death/keepInventory/outside-death isolation and unauthorized-exit memory-photo recovery verified')
         })
     }
 

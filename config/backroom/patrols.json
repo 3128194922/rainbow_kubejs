@@ -14,7 +14,7 @@
     }
   },
   "extractionPatrol": {
-    "startDelayTicks": 400,
+    "startDelayTicks": 360,
     "cooldownTicks": 200,
     "retryTicks": 40,
     "squadSize": 3,
@@ -30,8 +30,8 @@
       {
         "id": "chorus_1",
         "climax": true,
-        "startTicks": 830,
-        "endTicks": 1150,
+        "startTicks": 790,
+        "endTicks": 1110,
         "cooldownTicks": 120,
         "squadSize": 4,
         "profileWeights": {
@@ -42,8 +42,8 @@
       {
         "id": "final_climax",
         "climax": true,
-        "startTicks": 2010,
-        "endTicks": 2550,
+        "startTicks": 1970,
+        "endTicks": 2510,
         "cooldownTicks": 80,
         "squadSize": 6,
         "profileWeights": {

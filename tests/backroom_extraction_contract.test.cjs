@@ -35,14 +35,18 @@ function readVorbisDuration(filePath) {
   return { sampleRate, lastGranule, pages, seconds: lastGranule / sampleRate };
 }
 
-test('撤离音乐重命名为纯 Vorbis backroom_extraction.ogg，时长与 132 秒撤离读条对齐', () => {
+test('撤离音乐为纯 Vorbis backroom_extraction.ogg，时长与撤离读条对齐', () => {
   const rules = readMod('src', 'main', 'java', 'com', 'servermod', 'backroomroguelike', 'session', 'BackroomRules.java');
-  assert.match(rules, /EXTRACTION_TICKS = 2640L/);
+  const ticksMatch = rules.match(/EXTRACTION_TICKS\s*=\s*(\d+)L/);
+  assert.ok(ticksMatch, '缺少 EXTRACTION_TICKS');
   const audioPath = path.join(modRoot, 'src', 'main', 'resources', 'assets', 'backroomroguelike',
     'sounds', 'music', 'backroom_extraction.ogg');
   const audio = readVorbisDuration(audioPath);
-  assert.ok(audio.seconds > 131.9 && audio.seconds < 132.1, '音乐时长=' + audio.seconds);
-  assert.ok(Math.abs(Math.round(audio.seconds * 20) - 2640) <= 1, '音乐 tick 数未对齐 2640');
+  assert.ok(audio.seconds > 127.4 && audio.seconds < 127.5, '音乐时长=' + audio.seconds);
+  const extractionTicks = Number(ticksMatch[1]);
+  const requiredTicks = Math.ceil(audio.seconds * 20);
+  assert.equal(extractionTicks, requiredTicks, '撤离读条未向上对齐音频时长');
+  assert.equal(extractionTicks, 2549);
 });
 
 test('电台方块注册并播放/停止撤离音乐，取消后重新开启会从头播放', () => {
@@ -87,8 +91,9 @@ test('撤离电台加入 MutantMore unbreakable 标签，防止追猎者破坏�
   assert.ok(tag.values.includes('backroomroguelike:extraction_point'));
 });
 
-test('撤离配置包含音乐副歌与终章高潮阶段', () => {
+test('撤离配置包含新音频时间轴上的副歌与终章高潮阶段', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'config', 'backroom', 'patrols.json'), 'utf8'));
+  assert.equal(config.extractionPatrol.startDelayTicks, 360);
   const phases = config.extractionPatrol.phases;
   assert.ok(Array.isArray(phases) && phases.length >= 2);
   const chorus = phases.find(phase => phase.id === 'chorus_1');
@@ -96,8 +101,9 @@ test('撤离配置包含音乐副歌与终章高潮阶段', () => {
   assert.ok(chorus && climax);
   assert.equal(chorus.climax, true);
   assert.equal(climax.climax, true);
-  assert.ok(chorus.startTicks >= 830 && chorus.endTicks <= 1150);
-  assert.ok(climax.startTicks >= 2010 && climax.endTicks <= 2550);
+  assert.ok(chorus.startTicks >= 790 && chorus.endTicks <= 1110);
+  assert.ok(climax.startTicks >= 1970 && climax.endTicks <= 2510);
+  assert.ok(climax.endTicks <= 2549);
   assert.ok(climax.squadSize > config.extractionPatrol.squadSize);
   assert.ok(climax.cooldownTicks < config.extractionPatrol.cooldownTicks);
 });

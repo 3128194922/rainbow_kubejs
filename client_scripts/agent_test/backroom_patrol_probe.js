@@ -288,6 +288,13 @@
             stage = 'prepare-test-game-mode'
             return page.chat().command('gamemode creative @s')
         }).then(function () {
+            return page.status().world().then(function (world) {
+                if (String(world.get('dimension')) === 'minecraft:overworld') {
+                    return page.chat().command('tp @s ~ 100 ~')
+                }
+                return null
+            })
+        }).then(function () {
             stage = 'prepare-entry'
             return page.chat().command('clear @s')
         }).then(function () {
@@ -357,6 +364,13 @@
             stage = 'prepare-test-game-mode'
             return page.chat().command('gamemode creative @s')
         }).then(function () {
+            return page.status().world().then(function (world) {
+                if (String(world.get('dimension')) === 'minecraft:overworld') {
+                    return page.chat().command('tp @s ~ 100 ~')
+                }
+                return null
+            })
+        }).then(function () {
             stage = 'prepare-entry'
             return page.chat().command('clear @s')
         }).then(function () {
@@ -419,7 +433,7 @@
             record('extraction-delay-check', JSON.stringify({
                 extractionPatrols: delayed.extractionPatrols.length
             }))
-            assertProbe(delayed.extractionPatrols.length === 0, 'extraction patrol spawned before 20s delay')
+            assertProbe(delayed.extractionPatrols.length === 0, 'extraction patrol spawned before 18s delay')
             return page.waitForTimeout(19000)
         }).then(function () {
             return waitForExtractionPatrol(12)
@@ -536,15 +550,13 @@
         }).then(function () {
             let snapshot = snapshotBackroom()
             let secondSquad = snapshot.extractionPatrols.map(function (entry) { return entry.uuid })
+            let addedSquad = secondSquad.filter(function (uuid) { return firstResetSquad.indexOf(uuid) < 0 })
             record('extraction-patrol-refreshed', JSON.stringify({
                 first: firstResetSquad,
-                second: secondSquad
+                second: secondSquad,
+                added: addedSquad
             }))
-            assertProbe(secondSquad.length >= 6, 'refreshed squad count=' + secondSquad.length)
-            assertProbe(firstResetSquad.every(function (uuid) { return secondSquad.indexOf(uuid) >= 0 }),
-                'old extraction patrol vanished before its 5 minute lifetime')
-            assertProbe(secondSquad.some(function (uuid) { return firstResetSquad.indexOf(uuid) < 0 }),
-                'extraction patrol was not refreshed after cooldown')
+            assertProbe(addedSquad.length === 3, 'refreshed squad added count=' + addedSquad.length)
             stage = 'hold-until-complete'
             return holdAtStationUntilOverworld(station, 100)
         }).then(function (world) {

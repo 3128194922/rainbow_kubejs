@@ -240,7 +240,7 @@ test('MiniBoss 桥接导出与血月同款 Dyeing 滚动特效入口', () => {
   assert.match(patrols, /backroomPatrolApplyDyeing\(entity\)/);
 });
 
-test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤离 20 秒后开始', () => {
+test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤离 18 秒后开始', () => {
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   assert.ok(config.profiles.length >= 1);
   for (const profile of config.profiles) {
@@ -253,7 +253,7 @@ test('巡逻配置全部为僵尸/骷髅/小僵尸混编且全员 MiniBoss，撤
   assert.equal(config.normalPatrol.firstSpawnDelayTicks, 1200);
   assert.equal(config.normalPatrol.cooldownTicks, 1200);
   assert.equal(config.normalPatrol.maxLifetimeTicks, 6000);
-  assert.equal(config.extractionPatrol.startDelayTicks, 400);
+  assert.equal(config.extractionPatrol.startDelayTicks, 360);
   assert.equal(config.extractionPatrol.maxLifetimeTicks, 6000);
   assert.ok(config.extractionPatrol.phases.some(phase => phase.id === 'final_climax' && phase.climax === true));
 });
@@ -369,14 +369,14 @@ test('玩家 tick 门卫不依赖世界时间与玩家 tickCount 对齐', () => 
   assert.notEqual(state.getString('Run'), '');
 });
 
-test('撤离开启 20 秒后生成混编撤离巡逻', () => {
+test('撤离开启 18 秒后生成混编撤离巡逻', () => {
   const h = harness();
   const player = h.player('p1');
   h.extractionPos = new BlockPos(100, -61, 100);
   h.attempt = 7;
   h.elapsedTicks = 0;
   h.step(0, 20);
-  h.step(0, 380);
+  h.step(0, 340);
   assert.equal(h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction').length, 0);
   h.step(0, 20);
   const extractionMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
@@ -402,7 +402,7 @@ test('撤离取消后清理撤离增援，重新开启时按新尝试重建', ()
   h.attempt = 1;
   h.elapsedTicks = 0;
   h.step(0, 20);
-  h.step(0, 400);
+  h.step(0, 360);
   const firstMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   const firstIds = firstMobs.map(mob => String(mob.uuid));
   h.attempt = 0;
@@ -412,7 +412,7 @@ test('撤离取消后清理撤离增援，重新开启时按新尝试重建', ()
   h.attempt = 2;
   h.elapsedTicks = 0;
   h.step(20, 20);
-  h.step(0, 400);
+  h.step(0, 360);
   const secondMobs = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(secondMobs.length, 3);
   assert.equal(secondMobs.some(mob => firstIds.includes(String(mob.uuid))), false);
@@ -425,7 +425,7 @@ test('撤离增援冷却到期时追加下一队，旧队保留至寿命结束',
   h.attempt = 1;
   h.elapsedTicks = 0;
   h.step(0, 20);
-  h.step(0, 400);
+  h.step(0, 360);
   const first = h.spawned()
     .filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction')
     .map(mob => String(mob.uuid));
@@ -447,7 +447,7 @@ test('撤离巡逻寿命5分钟，到期时交战中的怪物延长5分钟不消
   h.attempt = 1;
   h.elapsedTicks = 0;
   h.step(0, 20);
-  h.step(0, 400);
+  h.step(0, 360);
   const first = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(first.length, 3);
   const engaged = first[0];
@@ -473,14 +473,14 @@ test('撤离阶段随音乐副歌与终章高潮提高波次人数和刷新频�
   h.attempt = 1;
   h.elapsedTicks = 0;
   h.step(0, 20);
-  h.step(0, 400);
+  h.step(0, 360);
   let active = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(active.length, 3);
   const initialIds = active.map(mob => String(mob.uuid));
 
-  // 第一段副歌：42s-57.5s（830-1150 tick），每队 4 只。
-  h.tick = 1380;
-  h.elapsedTicks = 810;
+  // 第一段副歌：39.5s-55.5s（790-1110 tick），每队 4 只。
+  h.tick = 1340;
+  h.elapsedTicks = 770;
   h.step(0, 20);
   active = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(active.length, 7);
@@ -491,9 +491,9 @@ test('撤离阶段随音乐副歌与终章高潮提高波次人数和刷新频�
   assert.ok(added.every(mob => mob.miniboss));
   const beforeClimaxIds = active.map(mob => String(mob.uuid));
 
-  // 终章高潮：100.5s-127.5s（2010-2550 tick），每队 6 只。
-  h.tick = 2380;
-  h.elapsedTicks = 1990;
+  // 终章高潮：98.5s-125.5s（1970-2510 tick），每队 6 只。
+  h.tick = 2340;
+  h.elapsedTicks = 1950;
   h.step(0, 20);
   active = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(active.length, 13);
@@ -506,8 +506,8 @@ test('撤离阶段随音乐副歌与终章高潮提高波次人数和刷新频�
   const beforeRefreshIds = active.map(mob => String(mob.uuid));
 
   // 高潮段冷却 80 tick（4 秒）再次刷新，上一波仍可并存。
-  h.tick = 2460;
-  h.elapsedTicks = 2070;
+  h.tick = 2420;
+  h.elapsedTicks = 2030;
   h.step(0, 20);
   active = h.spawned().filter(mob => mob.persistentData.getString('backroomPatrolKind') === 'extraction');
   assert.equal(active.length, 19);

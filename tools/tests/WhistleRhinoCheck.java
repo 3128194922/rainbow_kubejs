@@ -28,6 +28,10 @@ public class WhistleRhinoCheck {
                 const errors = [];
                 const console = {log: function(message) { errors.push(String(message)); }};
                 const callbacks = {};
+                const global = {
+                    perfTime: function(name, fn) { return fn(); },
+                    curioStatus: function() {}
+                };
                 const ServerEvents = {tick: function(fn) { callbacks.tick = fn; }};
                 const PlayerEvents = {tick: function(fn) { callbacks.playerTick = fn; }};
                 function registerSkillSound() {}
@@ -71,13 +75,13 @@ public class WhistleRhinoCheck {
                     }
                 };
                 const world = {
-                    dimension: 'miniworld:player_owner',
+                    dimension: 'miniworld:personal',
                     getAllEntities: function() { return target.level === this ? [target] : []; }
                 };
                 target.level = world;
                 let now = 1199;
                 const server = {
-                    getTickCount: function() { return 20; },
+                    getTickCount: function() { return now; },
                     overworld: function() { return {getTime: function() { return now; }}; },
                     getAllLevels: function() { return [world, origin]; }
                 };

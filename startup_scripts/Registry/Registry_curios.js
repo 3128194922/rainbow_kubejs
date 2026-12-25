@@ -2000,7 +2000,7 @@ StartupEvents.registry('item', event => {
 //鸦羽骨哨
 // ==========================================
 // 🎺 主动技能增益机制
-// 个人维度主动技能已随 miniWorld 模组删除而停用；物品本体保留以兼容既有存档。
+// 技能开启时（Skillwheel.js）将使用者和附近实体送入 miniWorld 个人空间地块，10 秒后各自返回原位置
 // ==========================================
 StartupEvents.registry('item', event => {
     event.create("rainbow:whistle")

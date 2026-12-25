@@ -130,7 +130,7 @@ Assert-Value ([bool]$particleRain.compat.renderDefaultSnow) $false 'Particle Rai
 Assert-Value ([bool]$particleRain.compat.doDefaultSplashing) $false 'Particle Rain doDefaultSplashing'
 
 $hoarfrost = Get-Content -Raw -LiteralPath (Join-Path $root 'config-manager/hoarfrost-client.toml')
-Assert-TomlLine $hoarfrost 'quality' '"HIGH"' 'hoarfrost-client.toml'
+Assert-TomlLine $hoarfrost 'quality' '"MEDIUM"' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'density' '1.0' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'particleRain' 'true' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'livingWind' 'true' 'hoarfrost-client.toml'

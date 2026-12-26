@@ -409,7 +409,6 @@
 
     function appendFullCard(output, card) {
         output.push({ tone: 'label', text: '[' + card.kind + ']' })
-        output.push({ tone: 'blank', text: '' })
         for (let i = 0; i < card.descriptions.length; i++) {
             let line = card.descriptions[i]
             appendWrapped(output, line.role, descriptionText(line))

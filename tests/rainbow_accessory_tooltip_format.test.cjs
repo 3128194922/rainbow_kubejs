@@ -110,7 +110,7 @@ test('旧提示会转换成默认卡片和 SHIFT 完整卡片', () => {
   harness.handlers['rainbow:dice']({}, false, expanded)
   const expandedLines = expanded.lines.slice(1)
   const expandedText = expandedLines.map(line => line.getString()).join('\n')
-  assert.match(expandedText, /^\[触发\]\n\n/)
+  assert.match(expandedText, /^\[触发\]\n/)
   assert.match(expandedText, /\[限制\] 触发后冷却 5 秒/)
   assert.match(expandedText, /\[当前状态\] 当前连击：3 \/ 5/)
   assert.match(expandedText, /搏一搏，单车变宝马！/)
@@ -146,7 +146,7 @@ test('主动饰品使用中文栏位名并保留动态当前状态', () => {
   const output = target.lines.slice(1).map(line => line.getString()).join('\n')
   assert.equal(
     output,
-    '[主动]\n\n传送到重生点\n[限制] 冷却 60 秒\n\n[当前状态] 已就绪'
+    '[主动]\n传送到重生点\n[限制] 冷却 60 秒\n\n[当前状态] 已就绪'
   )
 })
 
@@ -163,7 +163,7 @@ test('三行介绍完整显示，超过三行才折叠', () => {
   const target = makeTarget()
   harness.handlers['rainbow:sisyphus_stone']({}, false, target)
   const output = target.lines.slice(1).map(line => line.getString()).join('\n')
-  assert.match(output, /^\[触发\]\n\n/)
+  assert.match(output, /^\[触发\]\n/)
   assert.match(output, /攻击实体时恢复 10 点生命值/)
   assert.match(output, /\[限制\] 触发后冷却 10 秒/)
   assert.match(output, /\[限制\] 冷却期间无法卸下/)
@@ -185,7 +185,7 @@ test('旧 ALT 详情会并入统一详情且不再显示旧按键提示', () => 
   const target = makeTarget()
   harness.handlers['rainbow:amber_bee']({}, false, target)
   const output = target.lines.slice(1).map(line => line.getString()).join('\n')
-  assert.match(output, /^\[被动\]\n\n/)
+  assert.match(output, /^\[被动\]\n/)
   assert.match(output, /\[当前状态\] 当前基因：AB/)
   assert.doesNotMatch(output, /\[ALT\]/)
   assert.doesNotMatch(output, /按\[SHIFT\]查看详细/)

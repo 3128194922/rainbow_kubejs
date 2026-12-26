@@ -145,12 +145,6 @@ ServerEvents.recipes(event => {
         ['', 'minecraft:amethyst_shard', ''],
         ['', 'minecraft:ender_pearl','']])
 
-    // 歼灭重锤
-    event.shaped("rainbow:annihilation_mace", [
-        ['', 'species:kinetic_core', ''],
-        ['', 'minecraft:blaze_rod', ''],
-        ['', '', '']])
-
     // 创造蛋糕配方
     event.shapeless('create:creative_blaze_cake',['rainbow:missingno', 'rainbow:plus', 'rainbow:plus'])
 

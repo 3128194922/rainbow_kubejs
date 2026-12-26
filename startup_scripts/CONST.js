@@ -12,13 +12,6 @@ const Vec3 = Java.loadClass('net.minecraft.world.phys.Vec3');
 const ForgeRegistries = Java.loadClass('net.minecraftforge.registries.ForgeRegistries')
 const InteractionHand = Java.loadClass('net.minecraft.world.InteractionHand')
 const InteractionResult = Java.loadClass('net.minecraft.world.InteractionResult')
-const InteractionResultHolder = Java.loadClass('net.minecraft.world.InteractionResultHolder')
-const UseAnim = Java.loadClass('net.minecraft.world.item.UseAnim')
-const ItemProperties = Java.loadClass('net.minecraft.world.item.Item$Properties')
-const Rarity = Java.loadClass('net.minecraft.world.item.Rarity')
-const MaceItem = Java.loadClass('com.mti.backport.mace.item.MaceItem')
-const ANNIHILATION_MACE_ID = "rainbow:annihilation_mace"
-const ANNIHILATION_MACE_MAX_CHARGE_TICKS = 72000
 // 原版跳劈冷却期间通过 Forge CriticalHitEvent 的 DENY 结果取消暴击倍率。
 const ForgeEventResult = Java.loadClass('net.minecraftforge.eventbus.api.Event$Result')
 const ClickAction = Java.loadClass('net.minecraft.world.inventory.ClickAction')

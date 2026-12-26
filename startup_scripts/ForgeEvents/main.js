@@ -276,18 +276,3 @@ ForgeEvents.onEvent('com.morecallback.event.VanillaCriticalHitEvent', event => {
         console.log('[恶魔羊皮纸] 原版暴击事件入口出错: ' + e);
     }
 });
-
-// 歼灭重锤：右键蓄力 tick 事件预留。当前为空，后续在此处理每 tick 蓄力效果。
-function handleAnnihilationMaceChargeEvent(event, elapsedTicks) {
-}
-
-ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingEntityUseItemEvent$Tick', event => {
-    try {
-        let usingItem = event.getItem();
-        if (usingItem == null || usingItem.id != ANNIHILATION_MACE_ID) return;
-        let elapsedTicks = ANNIHILATION_MACE_MAX_CHARGE_TICKS - event.getDuration();
-        handleAnnihilationMaceChargeEvent(event, elapsedTicks);
-    } catch (e) {
-        console.log('[歼灭重锤] 右键蓄力事件处理失败: ' + e);
-    }
-});

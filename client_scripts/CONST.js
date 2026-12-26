@@ -44,5 +44,3 @@ const BackroomRecoveryDataClient = Java.tryLoadClass('com.servermod.backroomrogu
 const BackroomMineTeamApiClient = Java.tryLoadClass('com.xiaohunao.mine_team.api.MineTeamAPI')
 const BackroomMiniBossApiClient = Java.tryLoadClass('com.rainbow.miniboss.api.MiniBossApi')
 const BackroomBlockPosClient = Java.loadClass('net.minecraft.core.BlockPos')
-// 歼灭重锤实机探针：确认注册物品实例继承自 MTI 的 MaceItem。
-const AnnihilationMaceItem = Java.tryLoadClass('com.mti.backport.mace.item.MaceItem')

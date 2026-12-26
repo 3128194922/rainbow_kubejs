@@ -90,10 +90,9 @@
 
     const STATE_PATTERN = /^(已储存|当前|下一次触发|下次触发)|(?:^|，)(?:宝箱进度|返饵进度|潮汐值|连击|收集进度)[:：]|已就绪$|未触发$/
     const CONTROL_PATTERN = /^(主动|使用方式[:：]|使用[:：]|技能轮盘|按住.+使用)/
-    const DANGER_PATTERN = /(代价|无法|不能|不会|禁止|射速降低|伤害降低|装填速度降低|移动速度降低|攻击速度降低)/
+    const DANGER_PATTERN = /(代价|射速降低|伤害降低|装填速度降低|移动速度降低|攻击速度降低)/
     const RULE_PATTERN = /^(冷却|触发后|内置冷却|持续|效果持续|仅|只能|需要|最多|至少|若|限制)/
-    const KEY_RULE_PATTERN = /(冷却|触发后|最多|持续|无法|不能|需要|仅)/
-    const TRIGGER_PATTERN = /(攻击时|受击时|命中时|击杀时|成功后|切到|切换到|低于|高于|进入|着火|受到.+时|命中|击杀生物|钓到.+时|使用后)/
+    const TRIGGER_PATTERN = /(攻击.{0,6}时|受击时|命中时|击杀时|成功后|切到|切换到|低于|高于|进入|着火|受到.+时|命中|击杀生物|钓到.+时|使用后)/
 
     const buckets = {}
 
@@ -340,80 +339,19 @@
         return '被动'
     }
 
-    function cleanSummary(text, kind) {
-        let result = text
-        if (kind === '主动') result = result.replace(/^主动(?:技能)?\s*[:：]?\s*/, '')
-        return result
-    }
-
-    function findSummary(lines, preferred) {
-        let pool = preferred.length > 0 ? preferred : lines
-        let roles = ['effect', 'control', 'rule', 'danger', 'state']
-        for (let r = 0; r < roles.length; r++) {
-            for (let i = 0; i < pool.length; i++) {
-                if (pool[i].role === roles[r]) return pool[i]
-            }
-        }
-        return lines.length > 0 ? lines[0] : null
-    }
-
-    function buildCard(lines, preferred) {
-        let kind = inferKind(lines)
-        let summary = findSummary(lines, preferred)
-        if (summary == null) return null
-        summary.summaryText = cleanSummary(summary.text, kind)
-
-        let selected = [summary]
-        let selectedIndexes = {}
-        selectedIndexes[summary.text] = true
-
-        function addLine(line, limit) {
-            if (line == null || selectedIndexes[line.text] === true) return
-            if (selected.length >= limit) return
-            selectedIndexes[line.text] = true
-            selected.push(line)
-        }
-
+    function buildCard(lines) {
+        let descriptions = []
+        let states = []
         for (let i = 0; i < lines.length; i++) {
-            if (lines[i].role === 'control') addLine(lines[i], 3)
+            if (lines[i].role === 'state') states.push(lines[i])
+            else descriptions.push(lines[i])
         }
-        for (let i = 0; i < lines.length; i++) {
-            if (lines[i].role === 'rule' && KEY_RULE_PATTERN.test(lines[i].text)) addLine(lines[i], 3)
-        }
-        for (let i = 0; i < lines.length; i++) {
-            if (lines[i].role === 'effect') addLine(lines[i], 3)
-        }
-        for (let i = 0; i < lines.length; i++) {
-            if (lines[i].role === 'rule' || lines[i].role === 'danger') addLine(lines[i], 3)
-        }
-        for (let i = 0; i < lines.length; i++) {
-            if (lines[i].role === 'state') addLine(lines[i], 4)
-        }
-
-        let hidden = false
-        for (let i = 0; i < lines.length; i++) {
-            if (selectedIndexes[lines[i].text] !== true) {
-                if (lines[i].role !== 'flavor') {
-                    hidden = true
-                    break
-                }
-            }
-        }
-
-        let ordered = [summary]
-        let remaining = []
-        for (let i = 1; i < selected.length; i++) remaining.push(selected[i])
-        remaining.sort(function (left, right) {
-            return left.order - right.order
-        })
-        for (let i = 0; i < remaining.length; i++) ordered.push(remaining[i])
-
+        if (descriptions.length === 0 && states.length === 0) return null
         return {
-            kind: kind,
-            summary: summary,
-            lines: lines,
-            selected: ordered,
-            hidden: hidden
+            kind: inferKind(lines),
+            descriptions: descriptions,
+            states: states,
+            collapsed: descriptions.length > 3
         }
     }
 
@@ -448,7 +386,7 @@
     }
 
     function textForTone(tone, value) {
-        if (tone === 'control') return Text.gold(value)
+        if (tone === 'label' || tone === 'control') return Text.gold(value)
         if (tone === 'danger') return Text.red(value)
         if (tone === 'rule') return Text.gray(value)
         if (tone === 'state') return Text.aqua(value)
@@ -462,59 +400,47 @@
         for (let i = 0; i < wrapped.length; i++) output.push({ tone: tone, text: wrapped[i] })
     }
 
+    function descriptionText(line) {
+        let text = line.text
+        if (line.role === 'rule' && text.indexOf('[限制]') !== 0) text = '[限制] ' + text
+        if (line.role === 'danger' && text.indexOf('[代价]') !== 0) text = '[代价] ' + text
+        return text
+    }
+
+    function appendFullCard(output, card) {
+        output.push({ tone: 'label', text: '[' + card.kind + ']' })
+        output.push({ tone: 'blank', text: '' })
+        for (let i = 0; i < card.descriptions.length; i++) {
+            let line = card.descriptions[i]
+            appendWrapped(output, line.role, descriptionText(line))
+        }
+        if (card.states.length > 0) {
+            output.push({ tone: 'blank', text: '' })
+            for (let i = 0; i < card.states.length; i++) {
+                let state = card.states[i].text.replace(/^当前状态\s*[:：]\s*/, '')
+                appendWrapped(output, 'state', '[当前状态] ' + state)
+            }
+        }
+    }
+
     function buildDefaultOutput(card) {
         let output = []
-        output.push({
-            tone: 'summary',
-            kind: card.kind,
-            text: card.summary.summaryText
-        })
-        for (let i = 1; i < card.selected.length; i++) {
-            let line = card.selected[i]
-            appendWrapped(output, line.role, line.text)
+        if (card.collapsed) {
+            output.push({ tone: 'rule', text: '按[SHIFT]查看详细' })
+            return output
         }
-        if (card.hidden) output.push({ tone: 'rule', text: '[SHIFT] 查看完整效果与限制' })
+        appendFullCard(output, card)
         return output
     }
 
     function buildExpandedOutput(card) {
         let output = []
-        output.push({ tone: 'summary', kind: card.kind, text: card.summary.summaryText })
-
-        let effects = []
-        let controls = []
-        let rules = []
-        let states = []
-        let flavors = []
-        for (let i = 0; i < card.lines.length; i++) {
-            let line = card.lines[i]
-            if (line.text === card.summary.text) continue
-            if (line.role === 'effect') effects.push(line)
-            else if (line.role === 'control') controls.push(line)
-            else if (line.role === 'rule' || line.role === 'danger') rules.push(line)
-            else if (line.role === 'state') states.push(line)
-            else if (line.role === 'flavor') flavors.push(line)
-        }
-
-        function addSection(title, lines) {
-            if (lines.length === 0) return
-            output.push({ tone: 'header', text: title })
-            for (let i = 0; i < lines.length; i++) appendWrapped(output, lines[i].role, lines[i].text)
-        }
-
-        addSection('【效果】', effects)
-        addSection('【使用】', controls)
-        addSection('【限制】', rules)
-        addSection('【当前状态】', states)
-        addSection('【说明】', flavors)
+        appendFullCard(output, card)
         return output
     }
 
     function toComponent(line) {
-        if (line.tone === 'summary') {
-            return Text.gold('[' + line.kind + '] ').append(Text.of(line.text).white())
-        }
-        if (line.tone === 'header') return Text.gold(line.text)
+        if (line.tone === 'blank') return Text.of('')
         return textForTone(line.tone, line.text)
     }
 
@@ -544,7 +470,7 @@
             return
         }
 
-        let card = buildCard(merged, baseCapture.lines)
+        let card = buildCard(merged)
         if (card == null) return
         let output = rawEvent.shift
             ? buildExpandedOutput(card)

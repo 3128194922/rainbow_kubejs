@@ -95,25 +95,37 @@ test('旧提示会转换成默认卡片和 SHIFT 完整卡片', () => {
     text.remove(1)
     text.add(1, context.Text.aqua('击杀生物时，有概率缩短其他物品的剩余冷却 0%~25%'))
     text.add(2, context.Text.aqua('触发后冷却 5 秒'))
-    text.add(3, context.Text.aqua('当前连击：3 / 5'))
-    text.add(4, context.Text.darkGray('搏一搏，单车变宝马！'))
+    text.add(3, context.Text.aqua('暴击时，缩短比例翻倍'))
+    text.add(4, context.Text.aqua('当前连击：3 / 5'))
+    text.add(5, context.Text.darkGray('搏一搏，单车变宝马！'))
   })
 
   const normal = makeTarget()
   harness.handlers['rainbow:dice']({}, false, normal)
-  const normalText = normal.lines.map(line => line.getString()).join('\n')
-  assert.match(normalText, /\[触发\]/)
-  assert.match(normalText, /当前连击：3 \/ 5/)
-  assert.doesNotMatch(normalText, /搏一搏/)
+  const normalLines = normal.lines.slice(1).map(line => line.getString())
+  assert.deepEqual(normalLines, ['按[SHIFT]查看详细'])
 
   harness.rawEvent.shift = true
   const expanded = makeTarget()
   harness.handlers['rainbow:dice']({}, false, expanded)
-  const expandedText = expanded.lines.map(line => line.getString()).join('\n')
-  assert.match(expandedText, /【限制】/)
-  assert.match(expandedText, /【当前状态】/)
-  assert.match(expandedText, /【说明】/)
+  const expandedLines = expanded.lines.slice(1)
+  const expandedText = expandedLines.map(line => line.getString()).join('\n')
+  assert.match(expandedText, /^\[触发\]\n\n/)
+  assert.match(expandedText, /\[限制\] 触发后冷却 5 秒/)
+  assert.match(expandedText, /\[当前状态\] 当前连击：3 \/ 5/)
+  assert.match(expandedText, /搏一搏，单车变宝马！/)
+  assert.doesNotMatch(expandedText, /【/)
   assert.doesNotMatch(expandedText, /按\[SHIFT\]查看详细/)
+  assert.equal(expandedLines.find(line => line.getString() === '[触发]').color, 0xffaa00)
+  assert.equal(
+    expandedLines.find(line => line.getString() === '[限制] 触发后冷却 5 秒').color,
+    0xaaaaaa
+  )
+  assert.equal(
+    expandedLines.find(line => line.getString() === '[当前状态] 当前连击：3 / 5').color,
+    0x55ffff
+  )
+  assert.equal(expandedLines.find(line => line.getString() === '搏一搏，单车变宝马！').color, 0x555555)
 })
 
 test('主动饰品使用中文栏位名并保留动态当前状态', () => {
@@ -131,10 +143,31 @@ test('主动饰品使用中文栏位名并保留动态当前状态', () => {
 
   const target = makeTarget()
   harness.handlers['rainbow:homeward_compass']({}, false, target)
-  const output = target.lines.map(line => line.getString()).join('\n')
-  assert.match(output, /\[主动\] 传送到重生点/)
-  assert.match(output, /冷却 60 秒/)
-  assert.match(output, /当前状态：已就绪/)
+  const output = target.lines.slice(1).map(line => line.getString()).join('\n')
+  assert.equal(
+    output,
+    '[主动]\n\n传送到重生点\n[限制] 冷却 60 秒\n\n[当前状态] 已就绪'
+  )
+})
+
+test('三行介绍完整显示，超过三行才折叠', () => {
+  const context = loadHelper()
+  const harness = makeLegacyEvent()
+  harness.wrapper = context.RainbowAccessoryTooltip.wrapLegacyEvent(harness.rawEvent)
+  harness.wrapper.addAdvanced('rainbow:sisyphus_stone', (item, advanced, text) => {
+    text.add(1, context.Text.aqua('攻击实体时恢复 10 点生命值'))
+    text.add(2, context.Text.gray('触发后冷却 10 秒'))
+    text.add(3, context.Text.gray('冷却期间无法卸下'))
+  })
+
+  const target = makeTarget()
+  harness.handlers['rainbow:sisyphus_stone']({}, false, target)
+  const output = target.lines.slice(1).map(line => line.getString()).join('\n')
+  assert.match(output, /^\[触发\]\n\n/)
+  assert.match(output, /攻击实体时恢复 10 点生命值/)
+  assert.match(output, /\[限制\] 触发后冷却 10 秒/)
+  assert.match(output, /\[限制\] 冷却期间无法卸下/)
+  assert.doesNotMatch(output, /按\[SHIFT\]查看详细/)
 })
 
 test('旧 ALT 详情会并入统一详情且不再显示旧按键提示', () => {
@@ -151,9 +184,11 @@ test('旧 ALT 详情会并入统一详情且不再显示旧按键提示', () => 
 
   const target = makeTarget()
   harness.handlers['rainbow:amber_bee']({}, false, target)
-  const output = target.lines.map(line => line.getString()).join('\n')
-  assert.match(output, /当前基因：AB/)
+  const output = target.lines.slice(1).map(line => line.getString()).join('\n')
+  assert.match(output, /^\[被动\]\n\n/)
+  assert.match(output, /\[当前状态\] 当前基因：AB/)
   assert.doesNotMatch(output, /\[ALT\]/)
+  assert.doesNotMatch(output, /按\[SHIFT\]查看详细/)
 })
 
 test('非饰品提示保持原样并支持同一饰品的多段旧提示合并', () => {
@@ -183,6 +218,7 @@ test('非饰品提示保持原样并支持同一饰品的多段旧提示合并',
   harness.handlers['rainbow:automatic_bullet_box']({}, false, merged)
   const mergedText = merged.lines.map(line => line.getString()).join('\n')
   assert.match(mergedText, /自动装弹/)
-  assert.match(mergedText, /已储存弹药：128 \/ 256/)
+  assert.match(mergedText, /\[当前状态\] 已储存弹药：128 \/ 256/)
   assert.equal((mergedText.match(/\[被动\]/g) || []).length, 1)
+  assert.doesNotMatch(mergedText, /按\[SHIFT\]查看详细/)
 })

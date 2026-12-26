@@ -158,6 +158,10 @@ StartupEvents.registry("item", event => {
         .tooltip("左键：脱下实体装备")
         .tag("curios:charm")
 
+    // 歼灭重锤：使用带独立青色发光层的 Blockbench 模型，下落与动能属性提高近战伤害。
+    event.create("rainbow:heavy_axe", "axe").unstackable().attackDamageBonus(3.0).attackDamageBaseline(0.0).maxDamage(501)
+        .tooltip("§6下落速度与动能伤害属性会提高本次近战伤害")
+
     // 饕餮之锅已迁移至 MysticArtifacts（mysticartifacts:eldritch_pan）；旧注册保留供对照。
     /*
     event.create("rainbow:eldritch_pan", "sword")

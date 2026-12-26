@@ -13,6 +13,23 @@
 function handleWeaponEffects(event, attacker, victim, source, range_damage, thrown_damage, soure_magic, boom_damage, context) {
     if (!attacker || !attacker.isLiving()) return;
     let mainHand = attacker.getItemInHand("main_hand");
+    let damageType = context != null ? context.damageType : String(source.getType());
+    let isRangeDamage = context != null ? context.isRangeDamage : range_damage[damageType] === true;
+
+    // 歼灭重锤：下落距离与动能伤害属性转化为额外近战伤害，命中后清零下落距离。
+    if (mainHand.id == "rainbow:heavy_axe" && !isRangeDamage) {
+        try {
+            let kineticAttr = attacker.getAttribute("oreganized:kinetic_damage");
+            let kineticValue = kineticAttr != null ? kineticAttr.getValue() : 0;
+            let bonus = (attacker.fallDistance * 0.5) + (kineticValue * 2);
+            event.setAmount(event.getAmount() + bonus);
+            attacker.fallDistance = 0;
+        }
+        catch (e) {
+            console.log("歼灭重锤动能增伤处理出错：");
+            console.log(e);
+        }
+    }
 
     // 万能钥匙斧：气罐触发额外伤害
     /*if (mainHand.id == "gimmethat:master_key" && range_damage.indexOf(source.getType()) == -1) {

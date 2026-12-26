@@ -2,6 +2,7 @@
 // 补充饰品 tooltip：只做文字说明，不引用贴图。
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     const defs = {
         'rainbow:beastmaster_collar': {
             slot: '饰品 · necklace',

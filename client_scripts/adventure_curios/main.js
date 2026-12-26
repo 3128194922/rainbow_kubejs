@@ -2,6 +2,7 @@
 // 冒险饰品 tooltip
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     event.addAdvanced('rainbow:tidewalker', (item, advanced, text) => {
         text.add(1, Text.aqua('无需潜行即可在水面行走'))
         text.add(2, Text.gray('潜行可正常下沉；离开后效果很快消退'))

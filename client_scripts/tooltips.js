@@ -6,6 +6,7 @@
 // MobEffectUtil 统一由 client_scripts/CONST.js 提供。
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     // 使用标签过滤器匹配目标物品
     event.addAdvanced('#rainbow:food_tooltip', (item, advanced, text) => {
         
@@ -65,6 +66,7 @@ ItemEvents.tooltip(event => {
 
 //手套
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     // 使用标签过滤器匹配目标物品
     event.addAdvanced('#rainbow:glove', (item, advanced, text) => {
         text.add(1, Text.gold("[手套]"))
@@ -89,6 +91,7 @@ ItemEvents.tooltip(event => {
 
 //物品介绍实例
 ItemEvents.tooltip((event) => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     //添加一个最普通的文本，这个文本是在最下面进行显示的
     //event.add('rainbow:super_mechanism', "这玩意好像用奇怪的东西合成...")
     //用数组添加文本，在游戏内数组的每个文本都独占一行
@@ -100,6 +103,7 @@ ItemEvents.tooltip((event) => {
 })
 
 ItemEvents.tooltip((event) => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     // 饕餮之锅已迁移至 MysticArtifacts（mysticartifacts:eldritch_pan）；tooltip 由 mod 提供。
     /*
     event.addAdvanced("rainbow:eldritch_pan", (item, advanced, text) => {
@@ -1772,6 +1776,7 @@ function addInlayTooltip(item, text, cfg) {
 }
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     // 圣遗物提示保留镶嵌状态；木剑不再接入本系统
     event.addAdvanced('rainbow:relic', (item, advanced, text) => {
         try {
@@ -1785,6 +1790,7 @@ ItemEvents.tooltip(event => {
 })
 // 巨龙讨伐委托书：从傻子村民处接取，显示本次 Boss 名称，右键定位并在 16 格内触发 GatewaysJS 传送门。
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     event.addAdvanced('rainbow:bounty_contract', (item, advanced, text) => {
         try {
             let nbt = item.nbt;
@@ -1804,6 +1810,7 @@ ItemEvents.tooltip(event => {
 
 // ☢ 纳垢之剑：说明纳垢赐福叠层、时长继承与动态上限。
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     event.addAdvanced('rainbow:uranium_sword', (item, advanced, text) => {
         text.add(Text.darkGreen('命中附着纳垢赐福：单次 10 秒，层数 +1'))
         text.add(Text.green('已有纳垢赐福：继承 30% 剩余时间'))
@@ -2071,6 +2078,7 @@ function fishingCuriosAddTooltip(event, itemId, definition) {
 }
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     for (let itemId in FISHING_CURIOS_TOOLTIPS) {
         fishingCuriosAddTooltip(event, itemId, FISHING_CURIOS_TOOLTIPS[itemId])
     }
@@ -2146,6 +2154,7 @@ const IRONS_ARTIFICE_CURIO_TOOLTIPS = {
 }
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     for (let itemId in IRONS_ARTIFICE_CURIO_TOOLTIPS) {
         let lines = IRONS_ARTIFICE_CURIO_TOOLTIPS[itemId]
         event.addAdvanced(itemId, (item, advanced, text) => {
@@ -2166,6 +2175,7 @@ ItemEvents.tooltip(event => {
 
 // 自动装弹盒：动态显示原生弹药盒格式中的当前储量。
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     event.addAdvanced('rainbow:automatic_bullet_box', (item, advanced, text) => {
         let stored = 0
         try {
@@ -2229,6 +2239,7 @@ const SLOT_SWAP_CURIO_TOOLTIPS = {
 }
 
 ItemEvents.tooltip(event => {
+    if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     for (let itemId in SLOT_SWAP_CURIO_TOOLTIPS) {
         let lines = SLOT_SWAP_CURIO_TOOLTIPS[itemId]
         event.addAdvanced(itemId, (item, advanced, text) => {

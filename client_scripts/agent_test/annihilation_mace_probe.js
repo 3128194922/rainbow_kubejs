@@ -1,6 +1,6 @@
 /*
- * Annihilation hammer item model and emissive-layer probe.
- * Runs only in the isolated Playwright TestClient with run id pwsp-heavyhammer-*.
+ * Annihilation mace item model, emissive-layer and charge-use probe.
+ * Runs only in the isolated Playwright TestClient with run id pwsp-annihilation-mace-*.
  */
 (function () {
     if (typeof PlaywrightTest === 'undefined') {
@@ -8,7 +8,7 @@
     }
 
     const probeRunId = String(PlaywrightTest.runId())
-    if (probeRunId.indexOf('pwsp-heavyhammer-') !== 0) {
+    if (probeRunId.indexOf('pwsp-annihilation-mace-') !== 0) {
         return
     }
 
@@ -39,7 +39,7 @@
             PlaywrightTest.finish('FAIL', detail)
             return
         }
-        page.screenshot().capture('test-results/annihilation-hammer-failure-' + probeRunId + '.png').then(function () {
+        page.screenshot().capture('test-results/annihilation-mace-failure-' + probeRunId + '.png').then(function () {
             PlaywrightTest.finish('FAIL', detail)
         }).catchError(function (captureError) {
             PlaywrightTest.finish('FAIL', detail + '; screenshot=' + String(captureError))
@@ -99,13 +99,17 @@
         let player = mc.player
         if (player == null) throw new Error('client player is null')
         let stack = player.getMainHandItem()
-        assertProbe(String(stack.getId()) === 'rainbow:heavy_axe', 'main hand item is ' + String(stack.getId()))
+        assertProbe(String(stack.getId()) === 'rainbow:annihilation_mace', 'main hand item is ' + String(stack.getId()))
         let itemName = String(stack.getHoverName().getString())
         assertProbe(itemName === '歼灭重锤', 'display name is ' + itemName)
-        record('hammer-in-hand', JSON.stringify({
+        assertProbe(stack.getItem() instanceof AnnihilationMaceItem, 'item class is not MTI MaceItem: ' + String(stack.getItem().getClass().getName()))
+        assertProbe(Number(stack.getItem().getUseDuration(stack)) === 72000, 'use duration is not 72000 ticks')
+        record('mace-in-hand', JSON.stringify({
             itemId: String(stack.getId()),
             displayName: itemName,
-            selectedSlot: Number(player.getInventory().selected)
+            selectedSlot: Number(player.getInventory().selected),
+            itemClass: String(stack.getItem().getClass().getName()),
+            useDurationTicks: Number(stack.getItem().getUseDuration(stack))
         }))
     }
 
@@ -114,6 +118,30 @@
         page.input().press('E')
         return page.gui().waitFor('InventoryScreen', 15000).then(function () {
             return page.waitForTimeout(600)
+        })
+    }
+
+    function verifyRightClickCharge() {
+        stage = 'right-click-charge'
+        return page.input().down('right_click').then(function () {
+            return page.waitForTimeout(700)
+        }).then(function () {
+            let player = Minecraft.getInstance().player
+            if (player == null) throw new Error('client player is null during charge check')
+            let usingItem = player.getUseItem()
+            let remainingTicks = Number(player.getUseItemRemainingTicks())
+            assertProbe(player.isUsingItem(), 'player did not enter item use state after right click')
+            assertProbe(String(usingItem.getId()) === 'rainbow:annihilation_mace', 'charging item is ' + String(usingItem.getId()))
+            assertProbe(remainingTicks > 0 && remainingTicks <= 72000, 'remaining charge ticks out of range: ' + remainingTicks)
+            record('right-click-charge', JSON.stringify({
+                itemId: String(usingItem.getId()),
+                isUsingItem: Boolean(player.isUsingItem()),
+                remainingTicks: remainingTicks,
+                maxChargeTicks: 72000
+            }))
+            return page.input().up('right_click')
+        }).then(function () {
+            return page.waitForTimeout(250)
         })
     }
 
@@ -135,8 +163,8 @@
                 'execute at @s run fill ~-4 ~-1 ~-4 ~4 ~6 ~4 minecraft:black_concrete',
                 'execute at @s run fill ~-3 ~ ~-3 ~3 ~5 ~3 minecraft:air',
                 'clear @s',
-                'item replace entity @s hotbar.0 with rainbow:heavy_axe',
-                'item replace entity @s weapon.mainhand with rainbow:heavy_axe',
+                'item replace entity @s hotbar.0 with rainbow:annihilation_mace',
+                'item replace entity @s weapon.mainhand with rainbow:annihilation_mace',
                 'gamemode survival @s'
             ])
         }).then(function () {
@@ -144,16 +172,18 @@
             return page.waitForTimeout(1200)
         }).then(function () {
             verifyHammerInHand()
-            return screenshot('annihilation-hammer-dark-hand')
+            return screenshot('annihilation-mace-dark-hand')
+        }).then(function () {
+            return verifyRightClickCharge()
         }).then(function () {
             return openInventoryForIcon()
         }).then(function () {
-            return screenshot('annihilation-hammer-inventory-icon')
+            return screenshot('annihilation-mace-inventory-icon')
         }).then(function () {
             return closeInventory()
         }).then(function () {
             record('finished', 'dark-room hand view and inventory icon captured')
-            PlaywrightTest.finish('PASS', 'Annihilation hammer model rendered in TestClient')
+            PlaywrightTest.finish('PASS', 'Annihilation mace model and 72000-tick charge duration verified in TestClient')
         }).catchError(fail)
     } catch (error) {
         fail(error)

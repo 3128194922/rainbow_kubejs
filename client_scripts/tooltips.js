@@ -809,10 +809,11 @@ ItemEvents.tooltip((event) => {
         text.add(4, Text.aqua("▸ 触发极限闪避：获得力量 I，持续 3 秒"));
         text.add(5, Text.gray("▸ 更换目标后重新记录目标 UUID"));
     })
-    event.addAdvanced('rainbow:heavy_axe', (item, advanced, text) => {
+    event.addAdvanced('rainbow:annihilation_mace', (item, advanced, text) => {
         text.add(1, Text.aqua("▸ 下落攻击附加伤害：下落距离 × 0.5"));
         text.add(2, Text.aqua("▸ 动能伤害属性额外提供 × 2 增伤"));
         text.add(3, Text.gray("▸ 命中后清零下落距离"));
+        text.add(4, Text.gold("▸ 右键蓄力：最高 72000 tick"));
     })
     event.addAdvanced('rainbow:amber_bee', (item, advanced, text) => {
         text.add(1, Text.gray("按 [ALT] 查看详细"));

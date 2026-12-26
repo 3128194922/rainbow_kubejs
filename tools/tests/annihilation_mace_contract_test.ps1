@@ -5,37 +5,51 @@ $registry = Get-Content -Raw (Join-Path $root 'startup_scripts/Registry/Registry
 $weaponEffects = Get-Content -Raw (Join-Path $root 'startup_scripts/ForgeEvents/handleWeaponEffects.js')
 $recipes = Get-Content -Raw (Join-Path $root 'server_scripts/Recipes.js')
 $tooltips = Get-Content -Raw (Join-Path $root 'client_scripts/tooltips.js')
+$startupConst = Get-Content -Raw (Join-Path $root 'startup_scripts/CONST.js')
+$startupForgeEvents = Get-Content -Raw (Join-Path $root 'startup_scripts/ForgeEvents/main.js')
 $lang = Get-Content -Raw (Join-Path $root 'assets/rainbow/lang/zh_cn.json')
-$modelPath = Join-Path $root 'assets/rainbow/models/item/heavy_axe.json'
-$baseTexturePath = Join-Path $root 'assets/rainbow/textures/item/heavy_axe.png'
-$glowTexturePath = Join-Path $root 'assets/rainbow/textures/item/heavy_axe_glow.png'
+$modelPath = Join-Path $root 'assets/rainbow/models/item/annihilation_mace.json'
+$baseTexturePath = Join-Path $root 'assets/rainbow/textures/item/annihilation_mace.png'
+$glowTexturePath = Join-Path $root 'assets/rainbow/textures/item/annihilation_mace_glow.png'
 
-if ($registry -notmatch 'event\.create\("rainbow:heavy_axe",\s*"axe"\)[\s\S]*?\.maxDamage\(501\)') {
-    throw 'annihilation hammer registration is missing'
+if ($startupConst -notmatch 'const ANNIHILATION_MACE_MAX_CHARGE_TICKS = 72000') {
+    throw 'annihilation mace max charge duration is missing'
 }
-if ($lang -notmatch '"item\.rainbow\.heavy_axe":\s*"歼灭重锤"') {
-    throw 'annihilation hammer lang entry is missing'
+if ($registry -notmatch 'createAnnihilationMaceItem\(\)[\s\S]*?new JavaAdapter\(MaceItem,[\s\S]*?m_8105_[\s\S]*?m_7203_[\s\S]*?startUsingItem[\s\S]*?m_5551_') {
+    throw 'annihilation mace MTI MaceItem adapter or right-click charge hooks are missing'
 }
-if ($weaponEffects -notmatch 'mainHand\.id == "rainbow:heavy_axe"[\s\S]*?attacker\.fallDistance \* 0\.5[\s\S]*?kineticValue \* 2[\s\S]*?attacker\.fallDistance = 0') {
-    throw 'annihilation hammer kinetic damage effect is missing'
+if ($registry -notmatch 'event\.createCustom\("rainbow:annihilation_mace",\s*\(\)\s*=>\s*createAnnihilationMaceItem\(\)\)') {
+    throw 'annihilation mace custom registration is missing'
 }
-if ($recipes -notmatch 'event\.shaped\("rainbow:heavy_axe",\s*\[\s*\[''[^'']*'',\s*''species:kinetic_core''[\s\S]*?''minecraft:blaze_rod''') {
-    throw 'annihilation hammer recipe is missing'
+if ($lang -notmatch '"item\.rainbow\.annihilation_mace":\s*"歼灭重锤"') {
+    throw 'annihilation mace lang entry is missing'
 }
-if ($tooltips -notmatch 'event\.addAdvanced\(''rainbow:heavy_axe''[\s\S]*?下落距离[\s\S]*?动能伤害属性') {
-    throw 'annihilation hammer tooltip is missing'
+if ($weaponEffects -notmatch 'mainHand\.id == "rainbow:annihilation_mace"[\s\S]*?attacker\.fallDistance \* 0\.5[\s\S]*?kineticValue \* 2[\s\S]*?attacker\.fallDistance = 0') {
+    throw 'annihilation mace kinetic damage effect is missing'
+}
+if ($recipes -notmatch 'event\.shaped\("rainbow:annihilation_mace",\s*\[\s*\[''[^'']*'',\s*''species:kinetic_core''[\s\S]*?''minecraft:blaze_rod''') {
+    throw 'annihilation mace recipe is missing'
+}
+if ($tooltips -notmatch 'event\.addAdvanced\(''rainbow:annihilation_mace''[\s\S]*?下落距离[\s\S]*?动能伤害属性[\s\S]*?72000') {
+    throw 'annihilation mace tooltip is missing'
+}
+if ($startupConst -notmatch 'const ANNIHILATION_MACE_ID = "rainbow:annihilation_mace"') {
+    throw 'startup annihilation mace id is missing'
+}
+if ($startupForgeEvents -notmatch 'function handleAnnihilationMaceChargeEvent\(event, elapsedTicks\)[\s\S]*?LivingEntityUseItemEvent\$Tick') {
+    throw 'empty annihilation mace charge tick event hook is missing'
 }
 
 foreach ($path in @($modelPath, $baseTexturePath, $glowTexturePath)) {
-    if (-not (Test-Path -LiteralPath $path)) { throw "missing annihilation hammer asset: $path" }
+    if (-not (Test-Path -LiteralPath $path)) { throw "missing annihilation mace asset: $path" }
 }
 
 $model = Get-Content -Raw -LiteralPath $modelPath | ConvertFrom-Json
-if ($model.textures.'0' -ne 'rainbow:item/heavy_axe') {
-    throw 'base texture reference is not rainbow:item/heavy_axe'
+if ($model.textures.'0' -ne 'rainbow:item/annihilation_mace') {
+    throw 'base texture reference is not rainbow:item/annihilation_mace'
 }
-if ($model.textures.glow -ne 'rainbow:item/heavy_axe_glow') {
-    throw 'glow texture reference is not rainbow:item/heavy_axe_glow'
+if ($model.textures.glow -ne 'rainbow:item/annihilation_mace_glow') {
+    throw 'glow texture reference is not rainbow:item/annihilation_mace_glow'
 }
 
 $expectedGlowParts = @('core', 'core_part', 'core_part0')
@@ -113,4 +127,4 @@ finally {
     $glowBitmap.Dispose()
 }
 
-Write-Output 'annihilation hammer contract: PASS'
+Write-Output 'annihilation mace contract: PASS'

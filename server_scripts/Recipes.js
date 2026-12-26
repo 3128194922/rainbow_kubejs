@@ -146,7 +146,7 @@ ServerEvents.recipes(event => {
         ['', 'minecraft:ender_pearl','']])
 
     // 歼灭重锤
-    event.shaped("rainbow:heavy_axe", [
+    event.shaped("rainbow:annihilation_mace", [
         ['', 'species:kinetic_core', ''],
         ['', 'minecraft:blaze_rod', ''],
         ['', '', '']])

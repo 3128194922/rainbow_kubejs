@@ -51,7 +51,8 @@ ServerEvents.tags("item", event => {
         'cataclysm:the_immolator',
         'mysticartifacts:eldritch_pan',
         'mysticartifacts:death_scythe',
-        'mysticartifacts:flag_spear'
+        'mysticartifacts:flag_spear',
+        'rainbow:annihilation_mace'
     );
     event.add('rainbow:weapons', weaponValues);
 

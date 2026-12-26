@@ -17,7 +17,7 @@ function handleWeaponEffects(event, attacker, victim, source, range_damage, thro
     let isRangeDamage = context != null ? context.isRangeDamage : range_damage[damageType] === true;
 
     // 歼灭重锤：下落距离与动能伤害属性转化为额外近战伤害，命中后清零下落距离。
-    if (mainHand.id == "rainbow:heavy_axe" && !isRangeDamage) {
+    if (mainHand.id == "rainbow:annihilation_mace" && !isRangeDamage) {
         try {
             let kineticAttr = attacker.getAttribute("oreganized:kinetic_damage");
             let kineticValue = kineticAttr != null ? kineticAttr.getValue() : 0;

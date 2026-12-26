@@ -2,6 +2,30 @@
 // ==========================================
 // 🍎 注册物品
 // ==========================================
+/**
+ * 创建基于 MTI MaceItem 的歼灭重锤。
+ * 右键使用时进入蓄力状态，持续时间与最大蓄力值均为 72000 tick。
+ */
+function createAnnihilationMaceItem() {
+    let properties = new ItemProperties()
+    properties.rarity(Rarity.EPIC).durability(501)
+    return new JavaAdapter(MaceItem, {
+        // getUseDuration(ItemStack)
+        m_8105_: function (itemStack) {
+            return ANNIHILATION_MACE_MAX_CHARGE_TICKS
+        },
+        // use(Level, Player, InteractionHand)
+        m_7203_: function (level, player, hand) {
+            let itemStack = player.getItemInHand(hand)
+            player.startUsingItem(hand)
+            return InteractionResultHolder.consume(itemStack)
+        },
+        // releaseUsing(ItemStack, Level, LivingEntity, int)：右键蓄力释放事件暂为空。
+        m_5551_: function (itemStack, level, entity, remainingTicks) {
+        }
+    }, properties)
+}
+
 StartupEvents.registry("item", event => {
 
     // 副本通行证
@@ -158,9 +182,8 @@ StartupEvents.registry("item", event => {
         .tooltip("左键：脱下实体装备")
         .tag("curios:charm")
 
-    // 歼灭重锤：使用带独立青色发光层的 Blockbench 模型，下落与动能属性提高近战伤害。
-    event.create("rainbow:heavy_axe", "axe").unstackable().attackDamageBonus(3.0).attackDamageBaseline(0.0).maxDamage(501)
-        .tooltip("§6下落速度与动能伤害属性会提高本次近战伤害")
+    // 歼灭重锤：使用 MTI 的 MaceItem，获得原版重锤下落砸击、击退与风爆等基础功能。
+    event.createCustom("rainbow:annihilation_mace", () => createAnnihilationMaceItem())
 
     // 饕餮之锅已迁移至 MysticArtifacts（mysticartifacts:eldritch_pan）；旧注册保留供对照。
     /*

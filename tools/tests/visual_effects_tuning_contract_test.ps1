@@ -34,6 +34,8 @@ foreach ($line in Get-Content -LiteralPath $propertiesPath) {
 }
 
 $expectedProperties = @{
+    'fx.groundMist' = 'false'
+    'fx.swampMist' = 'false'
     'fx.groundLitter' = 'true'
     'fx.groundLitterAmount' = '0.0'
     'fx.fallingLeaves' = 'false'

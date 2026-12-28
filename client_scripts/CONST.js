@@ -44,3 +44,5 @@ const BackroomRecoveryDataClient = Java.tryLoadClass('com.servermod.backroomrogu
 const BackroomMineTeamApiClient = Java.tryLoadClass('com.xiaohunao.mine_team.api.MineTeamAPI')
 const BackroomMiniBossApiClient = Java.tryLoadClass('com.rainbow.miniboss.api.MiniBossApi')
 const BackroomBlockPosClient = Java.loadClass('net.minecraft.core.BlockPos')
+// 后室黑暗机制探针：读取客户端方块光照等级。
+const BackroomLightLayerClient = Java.loadClass('net.minecraft.world.level.LightLayer')

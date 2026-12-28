@@ -51,6 +51,8 @@ const DEFAULT_IGNORE_TAG = TagKey.create(Registries.ENTITY_TYPE, new ResourceLoc
 
 const Spectre = Java.loadClass('com.ninni.species.server.entity.mob.update_3.Spectre');
 const BlockPos = Java.loadClass('net.minecraft.core.BlockPos');
+// 后室黑暗机制：读取玩家所在方块的光照层级（LightLayer.BLOCK）。
+const LightLayer = Java.loadClass('net.minecraft.world.level.LightLayer');
 // 悬赏安全坐标：读取不把树叶当落脚地面的高度图类型。
 const HeightmapTypes = Java.loadClass('net.minecraft.world.level.levelgen.Heightmap$Types')
 const DoubleArgumentType = Java.loadClass('com.mojang.brigadier.arguments.DoubleArgumentType')

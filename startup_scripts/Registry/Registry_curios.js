@@ -3244,13 +3244,15 @@ StartupEvents.registry('item', event => {
 })
 
 //护额
-// 功能：每 1% 移速加成增加 1% 被动闪避；玩家初始移速 0.1 = 100%，低于 100% 时同比例减少闪避
-// 例：移速 120% → 闪避 +20%；移速 90% → 闪避 -10%（dodge_chance 属性最小值为 0，纯负值会被钳到 0，仅抵消其它闪避加成）
+// 功能：每 1% 移速加成增加 1% 被动闪避，最多 +50%；玩家初始移速 0.1 = 100%，低于 100% 时同比例减少闪避
+// 例：移速 120% → 闪避 +20%；移速 180% → 闪避 +50%（封顶）；移速 90% → 闪避 -10%
+// （dodge_chance 属性最小值为 0，纯负值会被钳到 0，仅抵消其它闪避加成）
 // 移速会随装备/药水效果实时变化，因此 curioTick 每 tick 刷新 attributeslib:dodge_chance 临时修饰符；
 // 临时修饰符不写入玩家存档，卸下时由 onUnequip 立即移除。
 const FOREHEAD_GUARD_DODGE_UUID = UUID.fromString('5e9c1b7a-2d4f-4a8b-b3c6-7f0d9e1a2b4c');
 const FOREHEAD_GUARD_DODGE_NAME = 'forehead_guard_dodge';
 const FOREHEAD_GUARD_DODGE_PER_SPEED_RATIO = 1;
+const FOREHEAD_GUARD_MAX_DODGE_BONUS = 0.5;
 const PLAYER_BASE_MOVEMENT_SPEED = 0.1;
 
 function removeForeheadGuardDodge(player) {
@@ -3276,8 +3278,11 @@ function updateForeheadGuardDodge(player) {
         if (!(baseSpeed > 0)) baseSpeed = PLAYER_BASE_MOVEMENT_SPEED;
         // 当前移速比例：1.0 = 100%
         let speedRatio = speedAttr.getValue() / baseSpeed;
-        // 每 1% 移速（0.01 比例）对应 1% 闪避（0.01），即 (移速比例 - 1) × 1；保留 4 位小数避免浮点抖动反复写入
-        let bonus = Math.round((speedRatio - 1) * FOREHEAD_GUARD_DODGE_PER_SPEED_RATIO * 10000) / 10000;
+        // 每 1% 移速（0.01 比例）对应 1% 闪避（0.01），即 (移速比例 - 1) × 1，正向加成封顶 50%
+        let bonus = (speedRatio - 1) * FOREHEAD_GUARD_DODGE_PER_SPEED_RATIO;
+        if (bonus > FOREHEAD_GUARD_MAX_DODGE_BONUS) bonus = FOREHEAD_GUARD_MAX_DODGE_BONUS;
+        // 保留 4 位小数避免浮点抖动反复写入
+        bonus = Math.round(bonus * 10000) / 10000;
         let existing = dodgeAttr.getModifier(FOREHEAD_GUARD_DODGE_UUID);
         if (existing != null && Math.abs(existing.getAmount() - bonus) < 0.0001) return;
 

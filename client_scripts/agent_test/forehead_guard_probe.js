@@ -1,8 +1,9 @@
 /*
  * 护额（rainbow:forehead_guard）被动闪避转化比例 live probe.
  * 仅当 Playwright run id 以 pwsp-forehead-guard- 开头时运行。
- * 验证：每 1% 移速加成 → 1% 被动闪避。
+ * 验证：每 1% 移速加成 → 1% 被动闪避，正向最多 +50%。
  *   - 移速 0.13（130%）→ 闪避 +0.3（30%）
+ *   - 移速 0.18（180%）→ 闪避 +0.5（50% 封顶）
  *   - 移速 0.08（80%）→ 闪避 -0.2（-20%）
  *   - 卸下护额后闪避修饰符移除
  */
@@ -169,6 +170,27 @@
                 '移速加成未生效: ' + JSON.stringify(fgSummary))
             assertProbe(Math.abs(fgDodge - fgExpected) < 0.011,
                 '1% 移速应 +1% 闪避，期望 ' + fgExpected + ' 实际 ' + fgDodge + ': ' + JSON.stringify(fgSummary))
+            return null
+        }).then(function () {
+            fgStage = 'capped-speed'
+            return command('attribute @s ' + FG_SPEED_ATTR + ' modifier remove ' + FG_SPEED_UUID_PLUS)
+        }).then(function () {
+            return command('attribute @s ' + FG_SPEED_ATTR + ' modifier add ' + FG_SPEED_UUID_PLUS +
+                ' forehead_guard_probe_cap 0.08 add', 600)
+        }).then(function () {
+            return fgPage.waitForTimeout(800)
+        }).then(function () {
+            return queryAttributeFloat(FG_SPEED_ATTR, 4)
+        }).then(function (fgSpeed) {
+            fgSummary.cappedSpeed = fgSpeed
+            return queryAttributeFloat(FG_DODGE_ATTR, 4)
+        }).then(function (fgDodge) {
+            fgSummary.cappedDodge = fgDodge
+            record('capped-speed', JSON.stringify(fgSummary))
+            assertProbe(Math.abs(fgSummary.cappedSpeed - 0.18) < 0.005,
+                '封顶测试移速加成未生效: ' + JSON.stringify(fgSummary))
+            assertProbe(Math.abs(fgDodge - 0.5) < 0.011,
+                '移速 180% 时闪避应封顶 +50%，实际 ' + fgDodge + ': ' + JSON.stringify(fgSummary))
             return null
         }).then(function () {
             fgStage = 'negative-speed'

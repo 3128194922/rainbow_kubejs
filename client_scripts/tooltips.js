@@ -1628,9 +1628,9 @@ ItemEvents.tooltip((event) => {
         text.add(2, Text.gray('▸ 最低 0%；攻速 4 时 +10%，攻速 2.4 时 +26%'));
     })
     // 护额
-    // 机制：每 1% 移速加成增加 5% 被动闪避，移速低于 100% 时同比例降低闪避；动态修饰符见 Registry_curios.js 的 updateForeheadGuardDodge
+    // 机制：每 1% 移速加成增加 1% 被动闪避，移速低于 100% 时同比例降低闪避；动态修饰符见 Registry_curios.js 的 updateForeheadGuardDodge
     event.addAdvanced('rainbow:forehead_guard', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 每 1% 移速加成增加 5% 被动闪避"));
+        text.add(1, Text.aqua("▸ 每 1% 移速加成增加 1% 被动闪避"));
         text.add(2, Text.gray("  移速低于 100% 时同比例降低闪避"));
         let speedRatio = 1;
         try {
@@ -1644,7 +1644,7 @@ ItemEvents.tooltip((event) => {
         } catch (e) {
             console.log("[护额提示] 读取移速出错: " + e);
         }
-        let dodgeBonus = (speedRatio - 1) * 5;
+        let dodgeBonus = (speedRatio - 1);
         if (dodgeBonus > 1) dodgeBonus = 1;
         let sign = dodgeBonus >= 0 ? "+" : "";
         text.add(3, Text.of(`▸ 当前移速 §e${(speedRatio * 100).toFixed(1)}%§r → 闪避 §b${sign}${(dodgeBonus * 100).toFixed(1)}%`));

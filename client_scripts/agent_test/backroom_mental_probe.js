@@ -145,6 +145,7 @@
                 info.jitterU = Number(noise.jitterU())
                 info.alphaMin = Number(noise.alphaMin())
                 info.alphaMax = Number(noise.alphaMax())
+                info.periodFrames = Number(noise.periodFrames())
             } catch (error) { info.noiseError = String(error) }
             return info
         } catch (error) {
@@ -236,8 +237,9 @@
             assertProbe(info != null, '事件生效后客户端未出现噪点覆盖层')
             assertProbe(info.texture === MENTAL_TEXTURE, '覆盖层贴图异常: ' + info.texture)
             assertProbe(info.noiseEnabled === true, '覆盖层未启用噪点: ' + JSON.stringify(info))
-            assertProbe(info.jitterU === 1.0 && info.alphaMin === 0.25 && info.alphaMax === 1.0,
+            assertProbe(info.jitterU === 1.0 && info.alphaMin === 0.75 && info.alphaMax === 1.0,
                 '噪点参数异常: ' + JSON.stringify(info))
+            assertProbe(info.periodFrames === 12, '噪点重掷间隔异常（应为 12 帧，避免高频闪烁）: ' + JSON.stringify(info))
             return page.waitForTimeout(600)
         }).then(function () {
             return page.screenshot().capture(screenshotPath('backroom-mental-noise'))

@@ -121,11 +121,12 @@ test('事件开始给后室玩家挂噪点覆盖层，到期后移除', () => {
   assert.equal(call.args.type, 'noise');
   assert.equal(call.args.jitter_u, 1.0);
   assert.equal(call.args.jitter_v, 1.0);
-  assert.equal(call.args.alpha_min, 0.25);
+  assert.equal(call.args.alpha, 0.9);
+  assert.equal(call.args.alpha_min, 0.75);
   assert.equal(call.args.alpha_max, 1.0);
-  assert.equal(call.args.period_frames, 1);
-  assert.equal(call.args.uv_scale_u, 24);
-  assert.equal(call.args.uv_scale_v, 14);
+  assert.equal(call.args.period_frames, 12, 'period_frames 必须大于 1，避免逐帧高频闪烁');
+  assert.equal(call.args.uv_scale_u, 12);
+  assert.equal(call.args.uv_scale_v, 8);
   assert.equal(call.args.duration_ticks, 600, '开始阶段应使用配置时长写入 Dyeing 计时器');
   assert.ok(h.tells.some(text => text.includes('精神污染')));
   // 事件持续期间不重复挂载。

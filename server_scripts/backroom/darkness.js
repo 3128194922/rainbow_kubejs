@@ -1,14 +1,17 @@
 // priority: 0
-// 后室黑暗机制：玩家所在方块亮度 ≤ 5 时，每秒（20 tick）在玩家附近播放 rainbow:voice.man，
-// 并扣除最大生命值的 10%。只对后室维度中处于有效本局的生存/冒险玩家生效，创造与旁观不受影响。
+// 后室黑暗机制：只在「熄灯」随机事件（power_outage）生效期间判定——玩家所在方块亮度 ≤ 2 时，
+// 每秒（20 tick）在玩家附近播放 rainbow:voice.man，并扣除最大生命值的 10%。
+// 判定顺序固定为：先确认熄灯事件是否生效，再读取亮度是否达标；平时供电正常（房间最暗约 3）不会触发。
+// 只对后室维度中处于有效本局的生存/冒险玩家生效，创造与旁观不受影响。
 
 const BACKROOM_DARKNESS_CONFIG = {
     dimension: 'backroomroguelike:backroom',
+    outageEventId: 'power_outage',
     sound: 'rainbow:voice.man',
     soundSource: 'players',
     soundVolume: 1.0,
     soundPitch: 1.0,
-    maxLight: 5,
+    maxLight: 2,
     damageRatio: 0.1,
     intervalTicks: 20
 }
@@ -30,6 +33,16 @@ function backroomDarknessHasRun(level, player) {
     if (run == null) return false
     let runState = String(run.state())
     return runState == 'ACTIVE' || runState == 'ENTERING'
+}
+
+// 熄灯随机事件是否正在生效：读事件框架写在维度 persistentData 里的 ActiveId。
+function backroomDarknessOutageActive(level) {
+    try {
+        return String(backroomEventState(level).getString('ActiveId')) == BACKROOM_DARKNESS_CONFIG.outageEventId
+    } catch (error) {
+        backroomDarknessLog('读取事件状态', error)
+        return false
+    }
 }
 
 // 玩家脚底所在方块的方块光照等级；后室没有天光（has_skylight=false），方块光就是玩家所处亮度。
@@ -75,6 +88,8 @@ PlayerEvents.tick(event => {
         if (level.isClientSide()) return
         if (String(level.dimension) != BACKROOM_DARKNESS_CONFIG.dimension) return
         if (!backroomDarknessHasRun(level, player)) return
+        // 先判定随机事件：只有熄灯事件生效期间才继续判亮度。
+        if (!backroomDarknessOutageActive(level)) return
         let light = backroomDarknessLight(level, player)
         if (!Number.isFinite(light) || light > BACKROOM_DARKNESS_CONFIG.maxLight) return
         backroomDarknessTrigger(level, player)

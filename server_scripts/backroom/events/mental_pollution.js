@@ -1,7 +1,8 @@
 // priority: 0
 // 后室随机事件：精神污染。
-// 效果期间，后室内玩家屏幕叠加 Dyeing 的逐帧随机噪点屏幕覆盖层（screen type=noise）：
-// 每帧随机重掷 UV 抖动与透明度，配合 16×16 平铺噪点贴图形成动态雪花。
+// 效果期间，后室内玩家屏幕叠加 Dyeing 的噪点屏幕覆盖层（screen type=noise）：
+// 贴图为 16×16 纯黑块随机平铺，按 period_frames 分频重掷 UV 抖动与透明度，让黑块在屏幕上低频随机跳动；
+// period_frames=12（约 0.2 秒一换）且 alpha 只在 0.75~1.0 间波动，避免逐帧高频闪烁刺激眼睛。
 // 覆盖层绑定玩家实体 UUID；事件结束、玩家离开后室或本局结束时必须移除，避免噪点残留到其他维度。
 // 覆盖层挂载 Dyeing 计时器（剩余事件时长）作为兜底，即使事件状态丢失也会自动过期。
 
@@ -14,14 +15,14 @@ const BACKROOM_MENTAL_OVERLAY = {
     id: BACKROOM_MENTAL_OVERLAY_ID,
     texture: BACKROOM_MENTAL_TEXTURE,
     type: 'noise',
-    alpha: 0.55,
+    alpha: 0.9,
     jitter_u: 1.0,
     jitter_v: 1.0,
-    alpha_min: 0.25,
+    alpha_min: 0.75,
     alpha_max: 1.0,
-    period_frames: 1,
-    uv_scale_u: 24,
-    uv_scale_v: 14
+    period_frames: 12,
+    uv_scale_u: 12,
+    uv_scale_v: 8
 }
 
 let backroomMentalErrors = {}

@@ -294,7 +294,7 @@
   "attribute.name.combat_roll.count.desc": "可储存的最大翻滚次数。",
   "attribute.name.combat_roll.distance": "翻滚距离",
   "attribute.name.combat_roll.distance.desc": "翻滚的位移距离（默认 3 格）。",
-  "attribute.name.combat_roll.recharge": "翻滚冷却",
+  "attribute.name.combat_roll.recharge": "翻滚回复速率",
   "attribute.name.combat_roll.recharge.desc": "翻滚次数的恢复速度，数值越高冷却越短。",
   "eeeabsmobs.crit_chance": "受击暴击率",
   "eeeabsmobs.crit_chance.desc": "受到直接实体伤害时触发 1.5 倍暴击的概率（默认值 1 表示 0% 额外概率）。",

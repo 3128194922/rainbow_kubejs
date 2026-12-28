@@ -19,6 +19,14 @@
         "restoreChunksPerTick": 48,
         "reapplyTicks": 40
       }
+    },
+    {
+      "id": "password_failure",
+      "enabled": true,
+      "weight": 1,
+      "durationTicks": 1200,
+      "cooldownTicks": 2400,
+      "params": {}
     }
   ]
 }

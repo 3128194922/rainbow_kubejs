@@ -46,3 +46,6 @@ const BackroomMiniBossApiClient = Java.tryLoadClass('com.rainbow.miniboss.api.Mi
 const BackroomBlockPosClient = Java.loadClass('net.minecraft.core.BlockPos')
 // 后室黑暗机制探针：读取客户端方块光照等级。
 const BackroomLightLayerClient = Java.loadClass('net.minecraft.world.level.LightLayer')
+// 后室密码失效探针：读取铁门 open 属性、写入事件框架的维度持久状态。
+const BackroomBlockStatePropertiesClient = Java.loadClass('net.minecraft.world.level.block.state.properties.BlockStateProperties')
+const BackroomCompoundTagClient = Java.loadClass('net.minecraft.nbt.CompoundTag')

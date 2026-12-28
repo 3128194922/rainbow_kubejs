@@ -178,6 +178,7 @@
             if (runId.indexOf('pwsp-shadowperf-') === 0) return
             if (runId.indexOf('pwsp-swayperf-') === 0) return
             if (runId.indexOf('pwsp-dismas-scarf-') === 0) return
+            if (runId.indexOf('pwsp-blood-demon-heart-') === 0) return
             if (runId.indexOf('pwsp-forehead-guard-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)

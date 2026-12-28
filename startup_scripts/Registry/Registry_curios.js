@@ -3565,3 +3565,22 @@ StartupEvents.registry('item', event => {
                 })
         )
 })
+
+//血魔心脏
+// 功能：佩戴在 charm 栏位时，玩家受到的所有实际治疗会转化为等量 AOE 伤害（周围 5 格内的敌人）
+// 逻辑位于 startup_scripts/rainbow/blood_demon_heart/main.js
+StartupEvents.registry('item', event => {
+    event.create('rainbow:blood_demon_heart')
+        .rarity("epic")
+        .maxStackSize(1)
+        .tag("curios:charm")
+        .attachCuriosCapability(
+            CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
+                .canEquip((slotContext, stack) => {
+                    let entity = slotContext.entity();
+                    if (entity == null) return;
+                    if (hasCurios(entity, 'rainbow:blood_demon_heart')) return false;
+                    return true;
+                })
+        )
+})

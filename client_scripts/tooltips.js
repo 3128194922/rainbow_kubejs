@@ -1551,6 +1551,13 @@ ItemEvents.tooltip((event) => {
         text.add(4, Text.gold("反击").append(Text.aqua("：对攻击者造成 6点")).append(Text.white("真实伤害")));
         text.add(5, Text.red("素材版权警告，需要验证版权问题"));
     })
+    // 血魔心脏
+    // 机制：佩戴于 charm 栏位时，玩家实际获得的治疗量会转化为等量范围伤害（startup_scripts/rainbow/blood_demon_heart/main.js）
+    event.addAdvanced('rainbow:blood_demon_heart', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 佩戴于 charm 栏位"));
+        text.add(2, Text.aqua("▸ 受到治疗时，对周围 5 格内的敌人造成等量伤害"));
+        text.add(3, Text.gray("  按实际恢复的生命值计算"));
+    })
     // 亵渎十字架
     // 机制：佩戴者造成伤害后额外造成一次 1 点真实伤害（startup_scripts/ForgeEvents/handleUnholyCross.js）
     event.addAdvanced('rainbow:unholy_cross', (item, advanced, text) => {

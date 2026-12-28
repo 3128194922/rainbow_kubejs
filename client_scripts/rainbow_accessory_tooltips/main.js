@@ -20,7 +20,7 @@
         'rainbow:assassination_dagger', 'rainbow:automatic_bullet_box', 'rainbow:bait_pouch', 'rainbow:beast_mask',
         'rainbow:beastmaster_collar', 'rainbow:berserk_emblem', 'rainbow:big_stomach', 'rainbow:blade_swap_pendant',
         'rainbow:bloodletting_fang',
-        'rainbow:blood_collection_bag', 'rainbow:borrowed_wind', 'rainbow:breach_core', 'rainbow:ccb',
+        'rainbow:blood_collection_bag', 'rainbow:blood_demon_heart', 'rainbow:borrowed_wind', 'rainbow:breach_core', 'rainbow:ccb',
         'rainbow:chaos_core', 'rainbow:chainsaw_tooth_pendant', 'rainbow:chest_magnet_charm', 'rainbow:chronos',
         'rainbow:clawofhorus', 'rainbow:cloud_boots', 'rainbow:combo_charm', 'rainbow:consumable_rotation_vial_pendant',
         'rainbow:copper_golem_key', 'rainbow:cork_charm', 'rainbow:cruncher_charm', 'rainbow:cursed_bones',

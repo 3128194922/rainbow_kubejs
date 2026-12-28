@@ -10,8 +10,8 @@ const BACKROOM_EVENT_DIMENSION = 'backroomroguelike:backroom'
 const BACKROOM_EVENT_TICK_THROTTLE = 20
 const BACKROOM_EVENT_FALLBACK_CONFIG = {
     enabled: true,
-    rollIntervalTicks: 3600,
-    firstRollDelayTicks: 3600,
+    rollIntervalTicks: 6000,
+    firstRollDelayTicks: 6000,
     rollChance: 1.0,
     blockDuringExtraction: true,
     events: []
@@ -325,7 +325,7 @@ function backroomEventTick(level) {
     }
 
     // 周期判定：每 interval 一次，首次进入按 firstRollDelayTicks 延迟。
-    let interval = Math.max(20, Math.floor(backroomEventNumber(BACKROOM_EVENT_CONFIG.rollIntervalTicks, 3600)))
+    let interval = Math.max(20, Math.floor(backroomEventNumber(BACKROOM_EVENT_CONFIG.rollIntervalTicks, 6000)))
     let nextRoll = Number(state.getLong('NextRollTick'))
     if (!Number.isFinite(nextRoll) || nextRoll <= 0) {
         let firstDelay = Math.max(0, Math.floor(backroomEventNumber(BACKROOM_EVENT_CONFIG.firstRollDelayTicks, interval)))

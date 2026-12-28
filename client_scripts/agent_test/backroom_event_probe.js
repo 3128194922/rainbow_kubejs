@@ -217,7 +217,7 @@
             assertProbe(before.on > 0 && before.off === 0, '初始状态异常: ' + JSON.stringify(before))
         }).then(function () {
             stage = 'wait-outage'
-            return waitForOutage(115)
+            return waitForOutage(180)
         }).then(function (stats) {
             during = stats
             record('lamp-during', JSON.stringify(during))

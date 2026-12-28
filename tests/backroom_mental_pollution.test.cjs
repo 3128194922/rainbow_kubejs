@@ -111,7 +111,7 @@ test('配置与注册：精神污染已配置且持续 600 tick', () => {
 test('事件开始给后室玩家挂噪点覆盖层，到期后移除', () => {
   const h = harness();
   h.joinRun();
-  for (let index = 0; index < 4000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
+  for (let index = 0; index < 7000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
   assert.equal(h.state().getString('ActiveId'), 'mental_pollution');
   assert.equal(h.screens.length, 1, '开始时应只挂一次覆盖层');
   const call = h.screens[0];
@@ -175,7 +175,7 @@ test('离开后室维度或 Dyeing 缺失时行为正确', () => {
 
   const noDyeing = harness({ dyeing: false });
   noDyeing.joinRun();
-  noDyeing.step(4000);
+  noDyeing.step(6100);
   assert.equal(noDyeing.state().getString('ActiveId'), '', 'Dyeing 缺失时事件不应触发');
   assert.equal(noDyeing.screens.length, 0);
 });

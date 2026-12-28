@@ -161,7 +161,7 @@ test('配置与注册：密码失效持续 1200 tick（1 分钟）', () => {
 test('事件按框架调度开始并广播，到期后结束并广播', () => {
   const h = harness();
   h.joinRun();
-  for (let index = 0; index < 4000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
+  for (let index = 0; index < 7000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
   assert.equal(h.state().getString('ActiveId'), 'password_failure');
   assert.ok(h.tells.some(text => text.includes('密码失效')));
   h.step(1200);

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "enabled": true,
-  "rollIntervalTicks": 3600,
-  "firstRollDelayTicks": 3600,
+  "rollIntervalTicks": 6000,
+  "firstRollDelayTicks": 6000,
   "rollChance": 1.0,
   "blockDuringExtraction": true,
   "events": [

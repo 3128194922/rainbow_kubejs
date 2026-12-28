@@ -139,6 +139,8 @@ test('配置、实现与方块资源一致', () => {
   const startup = fs.readFileSync(startupPath, 'utf8');
   const tag = JSON.parse(fs.readFileSync(tagPath, 'utf8'));
   assert.ok(config.rollIntervalTicks >= 20);
+  assert.equal(config.rollIntervalTicks, 6000, '判定间隔应为 5 分钟（6000 tick）');
+  assert.equal(config.firstRollDelayTicks, 6000, '首次判定延迟应为 5 分钟（6000 tick）');
   const outage = config.events.find(entry => entry.id === 'power_outage');
   assert.ok(outage, '缺少 power_outage 配置');
   assert.equal(outage.durationTicks, 900);
@@ -155,8 +157,8 @@ test('没有有效本局时不推进判定，进入本局后按首次延迟起�
   assert.equal(Number(h.state().getLong('NextRollTick')), 0);
   h.joinRun();
   h.step(5);
-  assert.equal(Number(h.state().getLong('NextRollTick')), 51 + 3600);
-  for (let index = 0; index < 4000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
+  assert.equal(Number(h.state().getLong('NextRollTick')), 51 + 6000);
+  for (let index = 0; index < 7000 && h.state().getString('ActiveId') === ''; index++) h.step(1);
   assert.equal(h.state().getString('ActiveId'), 'power_outage');
 });
 
@@ -164,7 +166,7 @@ test('停电按削峰逐区块熄灯，并保留应急灯', () => {
   const h = harness();
   fillLamps(h);
   h.joinRun();
-  h.step(3700);
+  h.step(6100);
   assert.equal(h.state().getString('ActiveId'), 'power_outage');
   const perTick = new Map();
   for (const entry of h.sets) perTick.set(entry.tick, (perTick.get(entry.tick) || 0) + 1);
@@ -181,7 +183,7 @@ test('停电期间补扫是幂等的，新加载房间也会被熄灭', () => {
   const h = harness();
   fillLamps(h);
   h.joinRun();
-  h.step(3700);
+  h.step(6100);
   h.step(200);
   const before = h.sets.length;
   h.step(200);
@@ -196,7 +198,7 @@ test('到期后分帧收尾把所有灯恢复', () => {
   const h = harness();
   fillLamps(h, 6);
   h.joinRun();
-  h.step(3700);
+  h.step(6100);
   assert.equal(h.state().getString('ActiveId'), 'power_outage');
   h.step(900);
   assert.equal(h.state().getString('ActiveId'), '');
@@ -209,11 +211,11 @@ test('到期后分帧收尾把所有灯恢复', () => {
 test('撤离中不触发判定，熄灭灯方块未注册时事件被跳过', () => {
   const extracting = harness({ extracting: true });
   extracting.joinRun();
-  extracting.step(4000);
+  extracting.step(6100);
   assert.equal(extracting.state().getString('ActiveId'), '');
 
   const missing = harness({ blockRegistered: false });
   missing.joinRun();
-  missing.step(4000);
+  missing.step(6100);
   assert.equal(missing.state().getString('ActiveId'), '');
 });

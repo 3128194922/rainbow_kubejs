@@ -3,6 +3,7 @@
   "values": [
     "backroomroguelike:extraction_point",
     "rainbow:backroom_shell_block",
-    "rainbow:bedrock_sea_lantern"
+    "rainbow:bedrock_sea_lantern",
+    "rainbow:backroom_lamp_off"
   ]
 }

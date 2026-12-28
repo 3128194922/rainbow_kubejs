@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "rollIntervalTicks": 3600,
+  "firstRollDelayTicks": 3600,
+  "rollChance": 1.0,
+  "blockDuringExtraction": true,
+  "events": [
+    {
+      "id": "power_outage",
+      "enabled": true,
+      "weight": 1,
+      "durationTicks": 900,
+      "cooldownTicks": 2400,
+      "params": {
+        "radiusChunks": 12,
+        "keepPercent": 15,
+        "chunksPerTick": 24,
+        "restoreChunksPerTick": 48,
+        "reapplyTicks": 40
+      }
+    }
+  ]
+}

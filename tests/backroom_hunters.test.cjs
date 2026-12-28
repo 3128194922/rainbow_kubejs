@@ -126,6 +126,18 @@ test('正式维度：60 秒首刷一只，位置 32～40 格，持续到下个�
   h.step(100000); assert.equal(h.live().length, 1);
 });
 
+test('追猎者出现时警告音效使用降低后的音量 0.35', () => {
+  const h = harness(); const p = h.player('p');
+  h.step(); h.step(60000);
+  assert.equal(h.live().length, 1);
+  const warning = p.sounds.find(args => args[0] === 'warning');
+  assert.ok(warning, '未播放警告音效');
+  assert.equal(warning[1], 'players');
+  assert.equal(warning[2], 0.35, '警告音效音量应为 0.35');
+  assert.equal(warning[3], 1.0);
+  assert.ok(warning[2] < 1, '音量应低于原来的 1.0');
+});
+
 test('两个玩家错开开局，生成与寻路对象按本局独立绑定', () => {
   const h = harness(); const a = h.player('a'); h.step();
   h.step(60000); assert.equal(h.live().length, 1); assert.equal(h.live()[0].moves[0].p, a);

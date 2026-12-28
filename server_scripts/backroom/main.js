@@ -23,7 +23,10 @@ const BACKROOM_HUNTERS = {
   stateKey: 'rainbow_backroom_hunters',
   ownerKey: 'rainbow_backroom_hunter_owner',
   runKey: 'rainbow_backroom_hunter_run',
-  warningSound: 'rainbow:voice.warning'
+  warningSound: 'rainbow:voice.warning',
+  // 追猎者出现时的警告音效音量：由 1.0 降到 0.35，避免突然的高音量警报刺耳。
+  warningVolume: 0.35,
+  warningPitch: 1.0
 }
 
 // 只保存日志限流信息；实体名额与计时状态全部保存在维度 NBT 中，支持 /reload。
@@ -179,7 +182,8 @@ function backroomHunterSpawn(level, player, run, state) {
     try {
       let soundId = new ResourceLocation(BACKROOM_HUNTERS.warningSound)
       if (ForgeRegistries.SOUND_EVENTS.containsKey(soundId)) {
-        player.playNotifySound(ForgeRegistries.SOUND_EVENTS.getValue(soundId), SoundSource.PLAYERS, 1, 1)
+        player.playNotifySound(ForgeRegistries.SOUND_EVENTS.getValue(soundId), SoundSource.PLAYERS,
+          BACKROOM_HUNTERS.warningVolume, BACKROOM_HUNTERS.warningPitch)
       }
     } catch (soundError) { backroomHunterLog('警告音效', soundError) }
     return entity

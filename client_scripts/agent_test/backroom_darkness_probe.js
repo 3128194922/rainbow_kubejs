@@ -2,8 +2,8 @@
  * Backroom darkness mechanic live probe.
  * Runs only in the isolated Playwright TestClient with run id pwsp-backroom-darkness-*.
  * 该前缀同时被 agent_test/main.js 与 backroom_patrol_probe.js 排除，由本探针独占 GUI 操作。
- * 验证：进入后室并清掉残留效果后，站在方块光 > 4 的亮处不掉血；
- * 站在方块光 ≤ 4 的暗处每秒掉最大生命值 10%（20 血约 2 点/秒），并捕获 rainbow:voice.man 音效。
+ * 验证：进入后室并清掉残留效果后，站在方块光 > 5 的亮处不掉血；
+ * 站在方块光 ≤ 5 的暗处每秒掉最大生命值 10%（20 血约 2 点/秒），并捕获 rainbow:voice.man 音效。
  */
 (function () {
     if (typeof PlaywrightTest === 'undefined') {
@@ -227,8 +227,8 @@
             summary.spots = scanSpots()
             record('spots', JSON.stringify(summary.spots))
             assertProbe(summary.spots != null, '没有找到可站立的房间位置')
-            assertProbe(summary.spots.bright.light > 4, '没有找到亮度 > 4 的亮处: ' + JSON.stringify(summary.spots))
-            assertProbe(summary.spots.dark.light <= 4, '没有找到亮度 ≤ 4 的暗处: ' + JSON.stringify(summary.spots))
+            assertProbe(summary.spots.bright.light > 5, '没有找到亮度 > 5 的亮处: ' + JSON.stringify(summary.spots))
+            assertProbe(summary.spots.dark.light <= 5, '没有找到亮度 ≤ 5 的暗处: ' + JSON.stringify(summary.spots))
             return null
         }).then(function () {
             stage = 'bright-stage'
@@ -245,7 +245,7 @@
         }).then(function () {
             summary.brightAfter = readPlayerState()
             record('bright-stage', JSON.stringify({ before: summary.brightBefore, after: summary.brightAfter }))
-            assertProbe(summary.brightBefore.light > 4, '亮处站位亮度异常: ' + JSON.stringify(summary.brightBefore))
+            assertProbe(summary.brightBefore.light > 5, '亮处站位亮度异常: ' + JSON.stringify(summary.brightBefore))
             assertProbe(summary.brightAfter.health >= summary.brightBefore.health - 0.05,
                 '亮处不应掉血: ' + JSON.stringify({ before: summary.brightBefore, after: summary.brightAfter }))
             return null
@@ -265,7 +265,7 @@
             summary.soundListenerOk = darknessSoundListenerOk
             record('dark-stage', JSON.stringify({ start: summary.darkStart, end: summary.darkEnd,
                 samples: summary.darkSamples, soundListenerOk: summary.soundListenerOk, sounds: summary.sounds }))
-            assertProbe(summary.darkStart.light <= 4, '暗处站位亮度异常: ' + JSON.stringify(summary.darkStart))
+            assertProbe(summary.darkStart.light <= 5, '暗处站位亮度异常: ' + JSON.stringify(summary.darkStart))
             let lost = summary.darkStart.health - summary.darkEnd.health
             assertProbe(lost >= 3.0, '暗处 5 秒内掉血不足（应约 10 点）: ' +
                 JSON.stringify({ start: summary.darkStart, end: summary.darkEnd }))

@@ -1,5 +1,5 @@
 // priority: 0
-// 后室黑暗机制：玩家所在方块亮度 ≤ 4 时，每秒（20 tick）在玩家附近播放 rainbow:voice.man，
+// 后室黑暗机制：玩家所在方块亮度 ≤ 5 时，每秒（20 tick）在玩家附近播放 rainbow:voice.man，
 // 并扣除最大生命值的 10%。只对后室维度中处于有效本局的生存/冒险玩家生效，创造与旁观不受影响。
 
 const BACKROOM_DARKNESS_CONFIG = {
@@ -8,7 +8,7 @@ const BACKROOM_DARKNESS_CONFIG = {
     soundSource: 'players',
     soundVolume: 1.0,
     soundPitch: 1.0,
-    maxLight: 4,
+    maxLight: 5,
     damageRatio: 0.1,
     intervalTicks: 20
 }

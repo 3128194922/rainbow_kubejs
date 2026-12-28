@@ -51,8 +51,8 @@ function harness(options = {}) {
   return h;
 }
 
-test('亮度 ≤ 4 时每秒播放 voice.man 并造成最大生命值 10% 的伤害', () => {
-  const h = harness({ light: 4 });
+test('亮度 ≤ 5 时每秒播放 voice.man 并造成最大生命值 10% 的伤害', () => {
+  const h = harness({ light: 5 });
   h.joinRun();
   h.step(19);
   assert.equal(h.attacks.length, 0, '未满 20 tick 不应触发');
@@ -74,8 +74,8 @@ test('亮度 ≤ 4 时每秒播放 voice.man 并造成最大生命值 10% 的伤
   assert.equal(h.attacks.length, 2, '持续黑暗中每秒继续触发');
 });
 
-test('亮度 > 4 不触发', () => {
-  const h = harness({ light: 5 });
+test('亮度 > 5 不触发', () => {
+  const h = harness({ light: 6 });
   h.joinRun();
   h.step(100);
   assert.equal(h.attacks.length, 0);

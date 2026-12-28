@@ -19,7 +19,24 @@ function harness() {
         global: {},
         StartupEvents: { registry: () => {} },
         ForgeEvents: { onEvent: (id, callback) => hooks.set(id, callback) },
-        ParticleJS: { spawn: (level, id, options) => particles.push({ level, id, ...options }) }
+        ParticleJS: { spawn: (level, id, options) => particles.push({ level, id, ...options }) },
+        Registries: { DAMAGE_TYPE: 'damage_type' },
+        ResourceKey: { create: (registry, location) => ({ registry, location: String(location) }) },
+        ResourceLocation: class ResourceLocation {
+            constructor(namespace, location) {
+                if (location === undefined && String(namespace).indexOf(':') >= 0) {
+                    let parts = String(namespace).split(':');
+                    this.namespace = parts[0];
+                    this.location = parts[1];
+                } else {
+                    this.namespace = namespace;
+                    this.location = location;
+                }
+            }
+            toString() {
+                return this.namespace + ':' + this.location;
+            }
+        }
     });
     const file = path.join(__dirname, '..', 'startup_scripts', 'damage_indicators', 'main.js');
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
@@ -152,6 +169,21 @@ test('魔法和真实伤害普通命中与暴击均保留分类颜色', () => {
         assert.equal(h.particles[1].textColor, color);
         assert.equal(h.particles[1].textOutlineColor, color === 0xFFFFFF ? 0x333333 : 0x220033);
     }
+});
+
+test('自定义真实伤害类型按注册表 ID 显示白色伤害数字', () => {
+    const h = harness(), target = h.entity('victim');
+    const hit = {
+        getMsgId: () => 'player',
+        is(key) {
+            return key != null && String(key.location) === 'rainbow:dismas_scarf';
+        },
+        equals(other) { return this === other; }
+    };
+    h.damage(target, hit, 6);
+    assert.equal(h.particles.length, 1);
+    assert.equal(h.particles[0].textColor, 0xFFFFFF);
+    assert.equal(h.particles[0].textOutlineColor, 0x333333);
 });
 
 test('客户端事件不生成文本或暴击标记', () => {

@@ -34,7 +34,8 @@ const TRUE_DAMAGE_TYPES = {
 const TRUE_DAMAGE_TYPE_IDS = [
     'rainbow:holy_true',
     'rainbow:unholy_cross',
-    'rainbow:ancient_skull'
+    'rainbow:ancient_skull',
+    'rainbow:dismas_scarf'
 ];
 // 雷电伤害统一显示为浅蓝色，与 electric_compat 的电系判定保持一致。
 const LIGHTNING_DAMAGE_TYPES = {

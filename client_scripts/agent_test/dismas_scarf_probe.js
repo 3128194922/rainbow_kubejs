@@ -165,6 +165,18 @@
         let summary = {}
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
             stage = 'prepare'
+            // 上一次实机可能把玩家留在后室维度并死亡：先处理死亡界面，再立刻送回主世界，
+            // 避免探针准备阶段被后室黑暗机制杀死。
+            return settleInitialScreen(10)
+        }).then(function () {
+            // 传送到主世界地面附近（DevWorld 地面约 y=-60），避免高空坠落伤害。
+            return command('execute in minecraft:overworld run tp @s 0 -59 0', 500)
+        }).then(function () {
+            return command('effect clear @s')
+        }).then(function () {
+            // 先补满玩家生命，避免 DevWorld 上次实机残留的低血量影响判定。
+            return command('effect give @s minecraft:instant_health 1 9', 400)
+        }).then(function () {
             // 白天会让召唤的僵尸被阳光点燃，干扰血量对比；固定为午夜并停止昼夜循环。
             return command('gamerule sendCommandFeedback true')
         }).then(function () {
@@ -175,11 +187,6 @@
             return command('weather clear')
         }).then(function () {
             return command('gamemode survival @s')
-        }).then(function () {
-            return command('effect clear @s')
-        }).then(function () {
-            // 先补满玩家生命，避免 DevWorld 上次实机残留的低血量影响判定。
-            return command('effect give @s minecraft:instant_health 1 9', 400)
         }).then(function () {
             return command('kill @e[type=minecraft:zombie,tag=dismas_probe_a]')
         }).then(function () {
@@ -245,6 +252,9 @@
         }).then(function (playerBefore) {
             summary.playerBeforeScarf = playerBefore
             return triggerDodge(ZOMBIE_B)
+        }).then(function () {
+            // 反击伤害数字在触发后 35 tick 内可见，立即截图用于核对真实伤害白色飘字。
+            return page.screenshot().capture(screenshotPath('dismas-scarf-damage-number'))
         }).then(function () {
             return page.waitForTimeout(500)
         }).then(function () {

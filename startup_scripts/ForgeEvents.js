@@ -421,23 +421,8 @@ ForgeEvents.onEvent("cc.sighs.extremeevasion.event.ExtremeEvasionTriggeredEvent"
 
     if(evasionCurioIndex != null && evasionCurioIndex["rainbow:dismas_scarf"] != null)
     {
-        if (attacker && attacker.isAlive()) {
-            // 1.20.1 中 DamageSource 无 setBypassArmor/setBypassMagic，需使用自定义伤害类型（见 server_scripts/rainbow/dismas_scarf.js）
-            // DamageSource / Registries / ResourceKey / ResourceLocation 已在 CONST.js 定义为 const
-            let registry = player.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
-            let holder = registry.getHolderOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation('rainbow', 'dismas_scarf')));
-            let source = new DamageSource(holder, player, player);
-            attacker.attack(source, 12);
-
-            // 反击命中反馈：在攻击者（对方实体）位置生成横扫粒子 + 播放横扫音效
-            let ax = attacker.getX();
-            let ay = attacker.getY() + attacker.getBbHeight() * 0.5;
-            let az = attacker.getZ();
-            let server = player.server;
-            // sweep_attack 粒子第一个 delta 为横扫弧度（1.0≈57°），0 0 0 速度、0 数量
-            server.runCommandSilent(`/particle minecraft:sweep_attack ${ax} ${ay} ${az} 1.0 0.0 0.0 0.0 0`);
-            server.runCommandSilent(`/playsound minecraft:entity.player.attack.sweep player @a ${ax} ${ay} ${az} 0.8 1.0`);
-        }
+        // 强盗围巾极限闪避反击：12 点真实伤害（实现见 startup_scripts/rainbow/dismas_scarf/main.js）
+        dismasScarfCounterAttack(player, attacker, DISMAS_SCARF_EXTREME_DODGE_DAMAGE);
     }
     if(evasionCurioIndex != null && evasionCurioIndex["rainbow:beast_mask"] != null)
     {

@@ -1547,7 +1547,9 @@ ItemEvents.tooltip((event) => {
     event.addAdvanced('rainbow:dismas_scarf', (item, advanced, text) => {
         text.add(1, Text.aqua("触发极限闪避时进行").append(Text.gold("反击")));
         text.add(2, Text.gold("反击").append(Text.aqua("：对攻击者造成 12点")).append(Text.white("真实伤害")));
-        text.add(3, Text.red("素材版权警告，需要验证版权问题"));
+        text.add(3, Text.aqua("触发被动闪避时进行").append(Text.gold("反击")));
+        text.add(4, Text.gold("反击").append(Text.aqua("：对攻击者造成 6点")).append(Text.white("真实伤害")));
+        text.add(5, Text.red("素材版权警告，需要验证版权问题"));
     })
     // 亵渎十字架
     // 机制：佩戴者造成伤害后额外造成一次 1 点真实伤害（startup_scripts/ForgeEvents/handleUnholyCross.js）

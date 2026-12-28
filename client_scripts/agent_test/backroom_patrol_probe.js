@@ -23,6 +23,9 @@
     if (backroomProbeRunId.indexOf('pwsp-backroom-password-') === 0) {
         return
     }
+    if (backroomProbeRunId.indexOf('pwsp-backroom-mental-') === 0) {
+        return
+    }
     const backroomStateOnly = backroomProbeRunId.indexOf('-state-') >= 0
     const backroomExtractionOnly = backroomProbeRunId.indexOf('-extract-') >= 0
     const backroomEngagedOnly = backroomProbeRunId.indexOf('-engaged-') >= 0

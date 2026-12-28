@@ -49,3 +49,6 @@ const BackroomLightLayerClient = Java.loadClass('net.minecraft.world.level.Light
 // 后室密码失效探针：读取铁门 open 属性、写入事件框架的维度持久状态。
 const BackroomBlockStatePropertiesClient = Java.loadClass('net.minecraft.world.level.block.state.properties.BlockStateProperties')
 const BackroomCompoundTagClient = Java.loadClass('net.minecraft.nbt.CompoundTag')
+// 后室精神污染探针：读取 Dyeing 客户端屏幕覆盖层状态（需要把玩家 uuid 转成 java.util.UUID）。
+const BackroomDyeingScreenOverlayClient = Java.loadClass('com.dyeing.client.ClientScreenOverlayManager')
+const BackroomUUIDClient = Java.loadClass('java.util.UUID')

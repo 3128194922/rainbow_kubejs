@@ -27,6 +27,14 @@
       "durationTicks": 1200,
       "cooldownTicks": 2400,
       "params": {}
+    },
+    {
+      "id": "mental_pollution",
+      "enabled": true,
+      "weight": 1,
+      "durationTicks": 600,
+      "cooldownTicks": 2400,
+      "params": {}
     }
   ]
 }

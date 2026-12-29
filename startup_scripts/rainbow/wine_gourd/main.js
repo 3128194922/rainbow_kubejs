@@ -5,7 +5,7 @@
 const WINE_GOURD_ID = 'rainbow:wine_gourd'
 const WINE_GOURD_ALCOHOL_TAG = 'brewinandchewin:fermented_drinks'
 const WINE_GOURD_TIPSY_EFFECT = 'brewinandchewin:tipsy'
-const WINE_GOURD_STRENGTH_EFFECT = 'minecraft:strength'
+const WINE_GOURD_STRENGTH_EFFECT = 'rainbow:wine_gourd_strength'
 const WINE_GOURD_STRENGTH_DURATION = 100
 const WINE_GOURD_COOLDOWN_TICKS = 20
 

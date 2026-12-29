@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const scriptPath = path.join(root, 'startup_scripts', 'rainbow', 'wine_gourd', 'main.js');
 const ALCOHOL_TAG = 'brewinandchewin:fermented_drinks';
 const TIPSY = 'brewinandchewin:tipsy';
-const STRENGTH = 'minecraft:strength';
+const STRENGTH = 'rainbow:wine_gourd_strength';
 const ALCOHOL_ITEM_IDS = [
   'brewinandchewin:beer',
   'brewinandchewin:vodka',
@@ -235,4 +235,17 @@ test('酒葫芦注册了 charm 栏位、中文名、tooltip 与饰品提示条�
     'utf8'
   );
   assert.match(accessoryTooltips, /'rainbow:wine_gourd'/);
+});
+
+test('酒葫芦专属力量效果注册为增加攻击伤害的自定义效果，并使用饰品图标', () => {
+  const effect = fs.readFileSync(path.join(root, 'startup_scripts', 'rainbow', 'wine_gourd', 'effect.js'), 'utf8');
+  const iconPath = path.join(root, 'assets', 'rainbow', 'textures', 'mob_effect', 'wine_gourd_strength.png');
+  assert.match(effect, /rainbow:wine_gourd_strength/);
+  assert.match(effect, /minecraft:generic\.attack_damage/);
+  assert.match(effect, /3\.0/);
+  assert.equal(fs.existsSync(iconPath), true);
+  assert.deepEqual(
+    fs.readFileSync(iconPath),
+    fs.readFileSync(path.join(root, 'assets', 'rainbow', 'textures', 'item', 'wine_gourd.png'))
+  );
 });

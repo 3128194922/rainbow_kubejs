@@ -1558,6 +1558,14 @@ ItemEvents.tooltip((event) => {
         text.add(2, Text.aqua("▸ 受到治疗时，对周围 5 格内的敌人造成等量伤害"));
         text.add(3, Text.gray("  按实际恢复的生命值计算"));
     })
+    // 酒葫芦
+    // 机制：佩戴于 charm 栏位时，成功饮用酒类（#brewinandchewin:fermented_drinks）后，
+    // 按当前醉酒等级附加力量效果；触发后 1 秒内无法再饮用任何酒类（startup_scripts/rainbow/wine_gourd/main.js）
+    event.addAdvanced('rainbow:wine_gourd', (item, advanced, text) => {
+        text.add(1, Text.aqua("▸ 佩戴于 charm 栏位"));
+        text.add(2, Text.aqua("▸ 饮用酒类后，获得等同于当前醉酒等级的 力量 效果，持续 5 秒"));
+        text.add(3, Text.gray("  触发后 1 秒内无法再饮用任何酒类"));
+    })
     // 亵渎十字架
     // 机制：佩戴者造成伤害后额外造成一次 1 点真实伤害（startup_scripts/ForgeEvents/handleUnholyCross.js）
     event.addAdvanced('rainbow:unholy_cross', (item, advanced, text) => {

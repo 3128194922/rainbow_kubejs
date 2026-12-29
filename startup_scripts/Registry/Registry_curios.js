@@ -3589,3 +3589,24 @@ StartupEvents.registry('item', event => {
                 })
         )
 })
+
+//酒葫芦
+// 功能：佩戴在 charm 栏位时，成功饮用酒类（#brewinandchewin:fermented_drinks）后，
+// 按当前醉酒效果（brewinandchewin:tipsy）等级附加等间歇力量效果（5 秒），
+// 触发后 1 秒内无法再饮用任何酒类。
+// 逻辑位于 startup_scripts/rainbow/wine_gourd/main.js
+StartupEvents.registry('item', event => {
+    event.create('rainbow:wine_gourd')
+        .rarity("epic")
+        .maxStackSize(1)
+        .tag("curios:charm")
+        .attachCuriosCapability(
+            CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
+                .canEquip((slotContext, stack) => {
+                    let entity = slotContext.entity();
+                    if (entity == null) return;
+                    if (hasCurios(entity, 'rainbow:wine_gourd')) return false;
+                    return true;
+                })
+        )
+})

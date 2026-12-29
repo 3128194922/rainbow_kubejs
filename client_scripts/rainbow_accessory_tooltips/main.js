@@ -59,7 +59,7 @@
         'rainbow:tidal_gills', 'rainbow:tide_heart', 'rainbow:tidewalker', 'rainbow:tool_rotation_artisan_button',
         'rainbow:trap_charm', 'rainbow:treasure_charm', 'rainbow:treasure_necklace', 'rainbow:two_handed_oath',
         'rainbow:unholy_cross', 'rainbow:viper_fang', 'rainbow:void_anchor', 'rainbow:wandering_gummy_pack',
-        'rainbow:watchers_eye', 'rainbow:whistle', 'rainbow:wicked_package', 'rainbow:wind_erosion_charm',
+        'rainbow:watchers_eye', 'rainbow:whistle', 'rainbow:wicked_package', 'rainbow:wine_gourd', 'rainbow:wind_erosion_charm',
         'rainbow:wind_eye_compass', 'rainbow:wind_pressure_charm', 'rainbow:wooden_dummy',
         'rainbow:holy_blood', 'rainbow:holy_cross',
         'windswept:dream_catcher', 'windswept:ice_lantern', 'tide:fishing_journal',

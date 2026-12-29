@@ -1,5 +1,5 @@
 // priority: 950
-// 统一饰品提示：默认显示核心效果、使用方式、冷却和当前状态；按住 SHIFT 显示完整规则。
+// 统一饰品提示：自制饰品常显核心效果、代价和当前状态，按住 SHIFT 展开长说明。
 
 (function () {
     const SLOT_LABELS = {
@@ -19,7 +19,8 @@
         'rainbow:angler_medal', 'rainbow:arcane_codex', 'rainbow:arcane_prism', 'rainbow:armor_piercing_spike',
         'rainbow:assassination_dagger', 'rainbow:automatic_bullet_box', 'rainbow:bait_pouch', 'rainbow:beast_mask',
         'rainbow:beastmaster_collar', 'rainbow:berserk_emblem', 'rainbow:big_stomach', 'rainbow:blade_swap_pendant',
-        'rainbow:bloodletting_fang',
+        'rainbow:bloodletting_fang', 'rainbow:lyre', 'rainbow:fast_quiver', 'rainbow:slime_rod', 'rainbow:ice_tea',
+        'rainbow:frozen_heart', 'rainbow:gritty_heart', 'rainbow:gunk_heart',
         'rainbow:blood_collection_bag', 'rainbow:blood_demon_heart', 'rainbow:borrowed_wind', 'rainbow:breach_core', 'rainbow:ccb',
         'rainbow:chaos_core', 'rainbow:chainsaw_tooth_pendant', 'rainbow:chest_magnet_charm', 'rainbow:chronos',
         'rainbow:clawofhorus', 'rainbow:cloud_boots', 'rainbow:combo_charm', 'rainbow:consumable_rotation_vial_pendant',
@@ -309,12 +310,18 @@
             let record = readComponent(list.lines[i])
             if (record == null) continue
             let text = normalizeText(record.text)
+            if (bucket.modern) {
+                text = text.replace(/^佩戴于\s*(?:护符栏|背部)[，：]?/, '')
+                    .replace(/(\d)\s*(秒|格|点|层|次|级|分钟|颗心|个游戏日)/g, '$1 $2')
+                    .replace(/(\d)s\b/g, '$1 秒').replace(/:\s*/g, '：')
+            }
             if (text.length === 0 || shouldSkipLine(text)) continue
             record.text = text
             record.role = classifyRole(record)
+            if (bucket.modern && /^(下次音调|耐久|灵魂|能量|已暂存经验|已记录鱼种|任务进度|目标食物|状态|距下次换食|基因)：|^(即将换食|还未开启进食任务)$/.test(text)) record.role = 'state'
             result.push(record)
         }
-        result = mergeBrokenLines(result)
+        if (!bucket.modern) result = mergeBrokenLines(result)
         return { lines: result, failed: failed }
     }
 
@@ -378,6 +385,9 @@
             }
             if (split <= 0) split = 1
             if (lastBreak >= Math.floor(split * 0.6)) split = lastBreak
+            // 数值和紧随的单位一同移到下一行。
+            let unit = remaining.substring(0, split).match(/[+×-]?\d+(?:\.\d+)?\s*$/)
+            if (unit != null && unit.index > 0 && /^[%秒格点次层级发个件]/.test(remaining.substring(split))) split = unit.index
             result.push(remaining.substring(0, split).trim())
             remaining = remaining.substring(split).trim()
         }
@@ -438,7 +448,88 @@
         return output
     }
 
+    // Rainbow 自制饰品按文字标记排版。旧配色只用作兼容，灰色并不一定代表限制。
+    function rainbowKind(lines) {
+        // 旧文案回退只看效果，动态读数、背景和数值阈值不决定类型。
+        let text = ''
+        for (let i = 0; i < lines.length; i++) {
+            if (lines[i].role !== 'state' && lines[i].role !== 'flavor') text += lines[i].text + ' '
+        }
+        if (/主动|技能轮盘|右键|潜行使用/.test(text)) return '主动'
+        if (/攻击.{0,6}时|命中|击杀|闪避成功|盾反|受击|暴击时|翻滚后|受到.+时|切换|切到|切槽|着火|钓到/.test(text)) return '触发'
+        return '被动'
+    }
+
+    function rainbowCard(lines, expanded) {
+        let normal = []
+        let costs = []
+        let states = []
+        let flavor = []
+        let kind = null
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i]
+            let value = line.text
+            let first = value.match(/^\[(主动|被动|触发)\]\s*/)
+            if (first != null) {
+                kind = first[1]
+                value = value.substring(first[0].length)
+                if (!value) continue
+                normal.push({ tone: 'effect', text: value })
+            } else if (/^\[当前状态\]/.test(value) || line.role === 'state') {
+                states.push({ tone: 'state', text: value.replace(/^\[当前状态\]\s*|^当前状态：/, '') })
+            } else if (/^\[代价\]/.test(value) || line.role === 'danger' || /无法正常卸下/.test(value)) {
+                costs.push({ tone: 'danger', text: value.replace(/^\[代价\]\s*/, '') })
+            } else if (/^\[冷却\]|^(?:触发后|内置)?冷却\s*\d/.test(value)) {
+                normal.push({ tone: 'cooldown', text: value.replace(/^(?:\[冷却\]|(?:触发后|内置)?冷却)\s*/, '') })
+            } else if (/^\[限制\]|互斥$|^仅对|^只能/.test(value)) {
+                normal.push({ tone: 'limit', text: value.replace(/^\[限制\]\s*/, '') })
+            } else if (/^\[背景\]|^美术资源：/.test(value) || line.role === 'flavor') {
+                flavor.push({ tone: 'flavor', text: value.replace(/^\[背景\]\s*/, '') })
+            } else {
+                normal.push({ tone: 'effect', text: value.replace(/^主动(?:技能)?[：]?\s*/, '') })
+            }
+        }
+        // 折叠只隐藏补充说明。第一条完整效果、全部风险和实时读数始终可见。
+        let rows = normal.slice(0, 1).concat(costs)
+        let fold = !expanded && normal.length + costs.length + flavor.length > 3
+            && (normal.length > 1 || flavor.length > 0)
+        if (!fold) rows = rows.concat(normal.slice(1))
+        let output = []
+        let labels = { danger: '[代价] ', limit: '[限制] ', cooldown: '[冷却] ' }
+        for (let i = 0; i < rows.length; i++) {
+            let row = rows[i]
+            let label = labels[row.tone] || '• '
+            if (i === 0 && row.tone === 'effect') label = '[' + (kind || rainbowKind(lines)) + '] '
+            let parts = wrapText(row.text, 58 - displayWidth(label))
+            for (let j = 0; j < parts.length; j++) {
+                output.push({ tone: row.tone, prefix: j === 0 ? label : '  ', text: parts[j] })
+            }
+        }
+        if (states.length > 0) {
+            if (output.length > 0) output.push({ tone: 'blank', text: '' })
+            for (let i = 0; i < states.length; i++) {
+                appendWrapped(output, 'state', (i === 0 ? '[当前状态] ' : '• ') + states[i].text)
+            }
+        }
+        if (fold) output.push({ tone: 'rule', text: '按[SHIFT]查看详细' })
+        else for (let i = 0; i < flavor.length; i++) appendWrapped(output, 'flavor', flavor[i].text)
+        return output
+    }
+
+    // 白色主句内只强调带符号的加成、倍率和有单位的数值。代价整行保留红色。
+    function rainbowComponent(line) {
+        if (line.tone === 'danger') return Text.red(line.prefix + line.text)
+        if (line.tone === 'limit' || line.tone === 'cooldown') return Text.gray(line.prefix + line.text)
+        let result = line.prefix.charAt(0) === '[' ? Text.gold(line.prefix) : Text.gray(line.prefix)
+        let parts = line.text.split(/([+×-]\d+(?:\.\d+)?%?|\d+(?:\.\d+)?(?:%|°| (?:秒|分钟|格|点|层|级|次|发|倍|个|只|件)))/g)
+        for (let i = 0; i < parts.length; i++) {
+            if (parts[i]) result.append(i % 2 === 1 ? Text.aqua(parts[i]) : Text.of(parts[i]).white())
+        }
+        return result
+    }
+
     function toComponent(line) {
+        if (line.prefix != null) return rainbowComponent(line)
         if (line.tone === 'blank') return Text.of('')
         return textForTone(line.tone, line.text)
     }
@@ -469,11 +560,15 @@
             return
         }
 
-        let card = buildCard(merged)
-        if (card == null) return
-        let output = rawEvent.shift
-            ? buildExpandedOutput(card)
-            : buildDefaultOutput(card)
+        let output
+        if (bucket.modern) {
+            output = rainbowCard(merged, rawEvent.shift)
+        } else {
+            // 第三方附加说明沿用原有布局。
+            let card = buildCard(merged)
+            if (card == null) return
+            output = rawEvent.shift ? buildExpandedOutput(card) : buildDefaultOutput(card)
+        }
 
         for (let i = 0; i < output.length; i++) {
             target.add(1 + i, toComponent(output[i]))
@@ -496,6 +591,9 @@
                     bucket = {
                         key: resolved.key,
                         slot: resolved.slot,
+                        // 旧名单也包含兼容用道具，只有自制饰品采用新排版。
+                        modern: resolved.key.indexOf('rainbow:') === 0 &&
+                            !contains(['rainbow:amber_bee', 'rainbow:purified_cloth', 'rainbow:soul_diamond_ctroller_detention'], resolved.key),
                         entries: [],
                         registered: false
                     }

@@ -546,8 +546,7 @@ StartupEvents.registry('item', event => {
         .rarity("epic")
         .maxStackSize(1)
         .tag("curios:charm")
-        .tooltip("§7造成伤害可充能 (100点)")
-        .tooltip("§7能量满时右键使用，持续10秒极大提升手摇弩射速")
+        // 效果与操作统一由 client_scripts/tooltips.js 显示。
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {
@@ -2026,8 +2025,7 @@ StartupEvents.registry('item', event => {
             .rarity("epic")
             .maxStackSize(1)
             .tag("curios:charm")
-            .tooltip(Text.gold("[箭袋]"))
-            .tooltip(Text.gray("右键拉弓时抵消减速，恢复至 §b100% §7正常移速"))
+            // 效果与操作统一由 client_scripts/tooltips.js 显示。
             .tag("rainbow:quivers")
             .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
@@ -2909,8 +2907,7 @@ StartupEvents.registry('item', event => {
         .rarity("epic")
         .maxStackSize(1)
         .tag("curios:charm")
-        .tooltip("§7累计受到10点伤害后进入狂怒状态")
-        .tooltip("§7狂怒持续11秒，触发冷却5秒")
+        // 效果与操作统一由 client_scripts/tooltips.js 显示。
         .attachCuriosCapability(
             CuriosJSCapabilityBuilder.create().canUnequip(canUnequipNotOnCooldown)
                 .canEquip((slotContext, stack) => {

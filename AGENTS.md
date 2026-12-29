@@ -58,7 +58,7 @@
 
 12. 想要获取时间 level.gameTime 是错误写法，正确写法为 level.getTime() 。
 
-13. 涉及到物品功能的实现，如Curios饰品，需要统一在项目client_scripts\tooltips.js 书写符合其功能的描述。
+13. 涉及到物品功能的实现，如Curios饰品，需要统一在项目client_scripts\tooltips.js 书写符合其功能的描述。新增和修改饰品提示必须遵循 [README 饰品提示规范](README.md#饰品提示规范)，首句明确类型和效果，代价与实时状态常显，SHIFT 只展开细节。将物品 ID 接入统一渲染器，并运行 tests/rainbow_accessory_tooltip_format.test.cjs。
 
 14. 相关源码：
     Kubejs源码：[kube-mods/kubejs](https://github.com/kube-mods/kubejs)
@@ -174,3 +174,13 @@
    - 验证：`tests/tnt_throw.test.cjs` 11/11 通过；2026-12-22 TestClient 隔离桌面实机
      （runId `pwtnt-20261222-163135`）中 `minecraft:tnt`、`oreganized:shrapnel_bomb`、
      `savage_and_ravage:spore_bomb` 均成功点燃并飞出，证据 `Docs/Evidence/20261222-tnt-throw-live/`。
+
+# 饰品提示覆盖范围避坑记录
+
+1. **只扫注册脚本或旧渲染名单会漏掉冰红茶**
+   - 现象：首轮隔离端清单检查 192 件饰品时，只有 `rainbow:ice_tea` 没有统一提示。
+   - 原因：`server_scripts/Tag.js` 还会额外把冰红茶加入 `curios:charm`；只对照
+     `Registry_curios.js` 或旧渲染名单无法发现这种后置授予栏位的物品。
+   - 规避：新增/规范化饰品时同时对照服务端 Curios 标签、统一渲染器名单和客户端提示；
+     已补入冰红茶，并保留服务端标签覆盖检查。
+   - 验证状态：首轮隔离端已定位漏项并完成代码补齐；用户叫停后未完成补齐后的实机复验，明确未验证。

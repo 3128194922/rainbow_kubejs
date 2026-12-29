@@ -74,18 +74,18 @@ ItemEvents.tooltip(event => {
     // 末影之握：攻击时为目标附着末影火3秒
     event.addAdvanced('rainbow:ender_glove', (item, advanced, text) => {
         text.add(2, Text.aqua("▸ 攻击时为目标附着末影火 3秒"))
-        text.add(3, Text.aqua("▸ 攻速>2时 +1 攻击伤害，否则 +3 攻击伤害"))
+        text.add(3, Text.aqua("▸ 攻速高于 2 时攻击伤害 +1，否则 +3"))
     })
     // 生灵之触：攻击时为目标附着生灵火3秒
     event.addAdvanced('rainbow:living_gauntlet', (item, advanced, text) => {
         text.add(2, Text.aqua("▸ 攻击时为目标附着生灵火 3秒"))
-        text.add(3, Text.aqua("▸ 攻速>2时 +1 攻击伤害，否则 +3 攻击伤害"))
+        text.add(3, Text.aqua("▸ 攻速高于 2 时攻击伤害 +1，否则 +3"))
     })
     // 点金手套：攻击概率点金并冻结目标3秒
     event.addAdvanced('rainbow:gold_glove', (item, advanced, text) => {
-        text.add(2, Text.aqua("▸ 攻击时概率将目标点金并冻结 3秒"))
+        text.add(2, Text.aqua("▸ 攻击时有概率将目标点金并冻结 3秒"))
         text.add(3, Text.aqua("▸ 概率 = 幸运值/25（幸运值需≥0，25幸运=100%）"))
-        text.add(4, Text.aqua("▸ 攻速>2时 +1 攻击伤害，否则 +3 攻击伤害"))
+        text.add(4, Text.aqua("▸ 攻速高于 2 时攻击伤害 +1，否则 +3"))
     })
 })
 
@@ -121,15 +121,57 @@ ItemEvents.tooltip((event) => {
         let count = item.nbt ? (item.nbt.swordnumber || 0) : 0;
         text.add(1, Text.red("已吞噬剑数:").append(Text.yellow(`${count}`)));
     })*/
+    // 轮盘主动技能、箭袋和诅咒饰品共用客户端卡片，避免注册阶段重复追加说明。
+    event.addAdvanced('rainbow:ice_tea', (item, advanced, text) => {
+        text.add('[触发] 佩戴时，攻击按移速调整并追加动能伤害')
+        text.add('额外伤害为动能伤害的 30%')
+        text.add('饮用后获得 180 秒曼巴之力，也能按移速调整伤害')
+        text.add('[代价] 伤害倍率为移速 ×10，移速低于 0.1 时伤害降低')
+        text.add('[冷却] 肘击音效每秒最多播放一次')
+        text.add('[背景] 想你了，牢大')
+    })
+    event.addAdvanced('rainbow:lyre', (item, advanced, text) => {
+        text.add("[主动] 在技能轮盘选曲，影响周围 16 格内的生物")
+        text.add("鼓舞提供抗性提升，战曲提供次级力量，各持续 10 秒")
+        text.add("小奏立即治疗，前三曲每影响一个目标就累积 1 层")
+        text.add("终曲对自身以外的目标造成 10 点伤害，每层额外 +10")
+        text.add("[冷却] 四曲共用 1 秒冷却")
+    })
+    event.addAdvanced('rainbow:wicked_package', (item, advanced, text) => {
+        text.add("[主动] 摆脱追击，隐身 15 秒并获得迅捷 III 2 秒")
+        text.add("立即吃下 3 份怪物小食，不消耗背包物品")
+        text.add("[冷却] 30 秒")
+    })
+    event.addAdvanced('rainbow:cursed_bones', (item, advanced, text) => {
+        text.add("[被动] 幸运 -3")
+        text.add("[代价] 佩戴后无法正常卸下")
+        text.add("[限制] 佩戴生灵之触或手套时无法装备")
+    })
+    event.addAdvanced('rainbow:fast_quiver', (item, advanced, text) => {
+        text.add("[被动] 箭矢伤害和蓄力速度各 +10%")
+        text.add("使用物品时移速 +0.8")
+        text.add("[限制] 不能与其他箭袋同时佩戴")
+    })
+    event.addAdvanced('rainbow:slime_rod', (item, advanced, text) => {
+        text.add("[主动] 右键生成救生平台，潜行右键生成救生罩")
+        text.add("左键脱下目标的装备")
+    })
+    // 五种心脏共用召唤流程，腐烂之心另有队伍门槛和被动加成。
+    const mercenaries = {
+        'rainbow:drowned_heart': '溺尸', 'rainbow:frozen_heart': '冰冻僵尸',
+        'rainbow:gritty_heart': '尸壳', 'rainbow:gunk_heart': '腐烂僵尸'
+    }
+    for (let heart in mercenaries) {
+        let name = mercenaries[heart]
+        event.addAdvanced(heart, (item, advanced, text) => {
+            text.add('[主动] 召唤一名幼年' + name + '佣兵')
+            text.add('佣兵携带铁剑和皮革帽，继承你的队伍')
+            text.add('[冷却] 20 秒')
+        })
+    }
     event.addAdvanced('rainbow:berserk_emblem', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("消耗的心之容器越多，加成越高"));
-            text.add(2, Text.aqua("每个空容器(半颗心)："));
-            text.add(3, Text.aqua("+0.8 攻击伤害 / +1.5 护甲"));
-            text.add(4, Text.aqua("攻击半血以下的实体伤害翻倍"));
-        }
+        text.add("[被动] 每损失 1 点生命，攻击伤害 +0.8、护甲 +1.5")
+        text.add("攻击生命低于一半的目标时，伤害 ×2")
     })
     /*event.addAdvanced('rainbow:resilience_syringe', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -148,17 +190,13 @@ ItemEvents.tooltip((event) => {
         }
     })*/
     event.addAdvanced('rainbow:dice', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("击杀生物时，随机减少主副手与饰品栏中"));
-            text.add(2, Text.aqua("处于冷却物品当前剩余冷却的 0%~25%"));
-            text.add(3, Text.aqua("触发后有 5 秒冷却"));
-            text.add(4, Text.aqua("暴击率 = 幸运值/25（幸运25=100%暴击）"));
-            text.add(5, Text.aqua("暴击使减少的百分比×2"));
-            text.add(6, Text.gold("骰子的嘲弄：即使摇出 0%，依旧会暴击"));
-            text.add(7, Text.darkGray("搏一搏，单车变宝马！"));
-        }
+        text.add("[触发] 击杀时，双手与饰品的剩余冷却缩短 0%～25%")
+        text.add("掷骰暴击时，缩短比例翻倍")
+        text.add("每点幸运提供 4% 掷骰暴击率，最高 100%")
+        text.add("掷出 0% 也能暴击，但不会缩短冷却")
+        text.add("[限制] 没有物品在冷却时不触发")
+        text.add("[冷却] 5 秒")
+        text.add("[背景] 搏一搏，单车变宝马！")
     })
     event.addAdvanced('tide:fishing_journal', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -189,9 +227,9 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.aqua("每10s标记周围实体,被标记实体受到远程伤害翻倍"));
     })*/
     event.addAdvanced('rainbow:mining_charm', (item, advanced, text) => {
-        text.add(1, Text.aqua("+3时运"));
         // 世界坐标矩形油漆标记 Lootr 箱子，透墙常亮，停止探测后由 Dyeing 计时器清除。
-        text.add(2, Text.aqua("以透墙常亮矩形油漆标记附近的战利品箱子"));
+        text.add("[被动] 时运 +3")
+        text.add("透过方块也能看见附近战利品箱的轮廓")
     })
     event.addAdvanced('rainbow:wind', (item, advanced, text) => {
         text.add(1, Text.aqua("获取灵魂汲取buff"));
@@ -210,7 +248,7 @@ ItemEvents.tooltip((event) => {
             text.remove(1)
             text.add(1, Text.aqua("经验获取 +50%"));
             text.add(2, Text.aqua("经验等级上限提升至 100 级"));
-            text.add(3, Text.gray("佩戴时超出 100 级的经验会暂存在宝石中"));
+            text.add(3, Text.gray("超出 100 级的经验暂存在宝石中"));
             text.add(4, Text.gray("卸下宝石时原样返还"));
         }
 
@@ -283,7 +321,8 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸主动：冻结半径 6 格内除自己外的所有实体"));
-            text.add(2, Text.aqua("▸ 落脚点留下积雪，冷却 25 秒"));
+            text.add(2, Text.aqua("落脚点留下积雪"));
+            text.add('[冷却] 25 秒')
         }
     })
     event.addAdvanced('rainbow:frostheart_amulet', (item, advanced, text) => {
@@ -317,14 +356,9 @@ ItemEvents.tooltip((event) => {
     })
     // 风之翼：背部 Curios 饰品；背风翻滚不消耗翻滚充能（饥饿回补，客户端充能回补）
     event.addAdvanced('rainbow:wind_wing', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于背部，展开一对风翼"));
-            text.add(2, Text.aqua("▸ 翻滚方向与风向相反 45° 内时（背风）："));
-            text.add(3, Text.aqua("  本次翻滚不消耗充能"));
-            text.add(4, Text.darkGray("御风而行，背风者不倦"));
-        }
+        text.add("[触发] 逆着风向翻滚不消耗充能")
+        text.add("[限制] 翻滚方向与风向的反方向相差不超过 45°")
+        text.add("[背景] 御风而行，背风者不倦")
     })
     // 惯性核心：翻滚开窗，窗口内首次命中追加按翻滚距离换算的伤害。
     event.addAdvanced('rainbow:inertia_core', (item, advanced, text) => {
@@ -340,15 +374,11 @@ ItemEvents.tooltip((event) => {
     })
     // 借风符：主动技能用饥饿换一次翻滚充能。
     event.addAdvanced('rainbow:borrowed_wind', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
-            text.add(2, Text.aqua("▸ 主动：消耗 3 格饥饿，立刻获得 1 次翻滚充能"));
-            text.add(3, Text.gray("  兑换后需保留 7 点以上饥饿才能翻滚；充能已满时不生效"));
-            text.add(4, Text.gray("  冷却 30 秒"));
-            text.add(5, Text.darkGray("风不白借，粮不白吃"));
-        }
+        text.add("[主动] 立即恢复 1 次翻滚充能")
+        text.add("[代价] 消耗 3 格饥饿值")
+        text.add("[限制] 充能已满时无效，兑换后至少保留 7 点饥饿值")
+        text.add("[冷却] 30 秒")
+        text.add("[背景] 风不白借，粮不白吃")
     })
     // 逆鳞坠：极限闪避成功后削弱攻击者。
     event.addAdvanced('rainbow:retort_pendant', (item, advanced, text) => {
@@ -379,7 +409,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1);
             text.add(1, Text.aqua("▸ 佩戴于护符栏"));
-            text.add(2, Text.aqua("▸ 8 秒内连续翻滚逐层叠加：每层翻滚距离 +0.5"));
+            text.add(2, Text.aqua("[触发] 8 秒内连续翻滚，每层翻滚距离 +0.5 格"));
             text.add(3, Text.gray("  最多 3 层；4 秒不翻滚则整层清空"));
             text.add(4, Text.darkGray("影随步生，步止影散"));
         }
@@ -405,55 +435,33 @@ ItemEvents.tooltip((event) => {
         }
     })
     event.addAdvanced('rainbow:wind_erosion_charm', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于护符栏"));
-            text.add(2, Text.aqua("▸ 摔落伤害按风强减免："));
-            text.add(3, Text.aqua("  风强 ≥ 0.3：-30%"));
-            text.add(4, Text.aqua("  风强 ≥ 0.9：-60%"));
-            text.add(5, Text.aqua("  风强 ≥ 1.3：完全免疫"));
-            text.add(6, Text.darkGray("风蚀石穿，落地无声"));
-        }
+        text.add("[被动] 风越强，受到的摔落伤害越低")
+        text.add("风强达到 0.3 时减免 30%，达到 0.9 时减免 60%")
+        text.add("风强达到 1.3 时免疫摔落伤害")
+        text.add("[背景] 风蚀石穿，落地无声")
     })
     event.addAdvanced('rainbow:wind_eye_compass', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于护符栏，风强 ≥ 0.15 时留下风痕"));
-            text.add(2, Text.aqua("▸ 主动：把当前风向锁定为你的视角方向"));
-            text.add(3, Text.aqua("  持续 30 秒"));
-            text.add(4, Text.gray("  冷却 30 秒"));
-        }
+        text.add("[主动] 将风向锁定为视线方向，持续 30 秒")
+        text.add("风强达到 0.15 时，移动会留下风痕")
+        text.add("[冷却] 30 秒")
     })
     event.addAdvanced('rainbow:headwind_shield', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于背部"));
-            text.add(2, Text.aqua("▸ 受到弹射物伤害 -20%"));
-            text.add(3, Text.aqua("▸ 主动：展开 5 秒逆风领域，"));
-            text.add(4, Text.aqua("  反射 5 格内靠近的弹射物"));
-            text.add(5, Text.gray("  冷却 20 秒"));
-        }
+        text.add("[主动] 反射 5 格内飞来的弹射物，持续 5 秒")
+        text.add("常驻弹射物伤害减免 20%")
+        text.add("[冷却] 20 秒")
     })
     event.addAdvanced('rainbow:windwhisper_cloak', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 佩戴于背部"));
-            text.add(2, Text.aqua("▸ 视线与风向同向 45° 内时（背风）："));
-            text.add(3, Text.aqua("  CombatRoll 翻滚距离 +1.5"));
-            text.add(4, Text.darkGray("风在背后，步随心动"));
-        }
+        text.add("[被动] 顺风时，翻滚距离 +1.5 格")
+        text.add("[限制] 视线与风向夹角不超过 45°")
+        text.add("[背景] 风在背后，步随心动")
     })
     // 血肉科技饰品（clanginghowl 联动）
     event.addAdvanced('rainbow:flesh_hunter_medal', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1);
-            text.add(1, Text.aqua("▸ 击杀血肉生物叠 1 层，最多 10 层"));
-            text.add(2, Text.aqua("▸ 每层对血肉生物伤害 +2%"));
+            text.add(1, Text.aqua("▸ [触发] 击杀血肉生物时，对其同类的伤害 +2%"));
+            text.add(2, Text.aqua("▸ 每次击杀叠加 1 层，最多 10 层"));
             text.add(3, Text.aqua("▸ 30 秒无击杀后每 30 秒掉 1 层"));
             text.add(4, Text.darkGray("血肉越厚，猎手越兴奋"));
         }
@@ -471,9 +479,9 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1);
-            text.add(1, Text.aqua("▸ 暴击叠加锯血，最高 IV 级"));
+            text.add(1, Text.aqua("▸ [触发] 暴击使目标叠加锯血，无法接受治疗"));
             text.add(2, Text.aqua("▸ 锯血每级 -5% 最大生命"));
-            text.add(3, Text.aqua("▸ 带锯血的目标无法被治疗"));
+            text.add(3, Text.aqua("▸ 最多叠加至 IV 级"));
             text.add(4, Text.darkGray("齿痕不会自己长回来"));
         }
     })
@@ -487,14 +495,10 @@ ItemEvents.tooltip((event) => {
         }
     })
     event.addAdvanced('rainbow:overload_core', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("▸ 主动：8 秒过载，+45% 移速、+4 攻击"));
-            text.add(2, Text.aqua("▸ 过载结束后护甲 -40%，持续 10 秒"));
-            text.add(3, Text.gray("  冷却 40 秒"));
-            text.add(4, Text.darkGray("推得越狠，壳裂得越深"));
-        }
+        text.add("[主动] 过载 8 秒，移速 +45%、攻击伤害 +4")
+        text.add("[代价] 过载结束后护甲 -40%，持续 10 秒")
+        text.add("[冷却] 40 秒")
+        text.add("[背景] 推得越狠，壳裂得越深")
     })
     event.addAdvanced('rainbow:flesh_lure', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -512,7 +516,7 @@ ItemEvents.tooltip((event) => {
         text.remove(1)
         text.add(1, Text.aqua("▸ 食用/饮用速度 +50%"));
         text.add(2, Text.aqua("▸ 饱食度满仍可进食"));
-        text.add(3, Text.aqua("▸ 受伤时以饱和度抵消伤害"));
+        text.add(3, Text.aqua("[代价] 受伤时消耗饱和度抵消伤害"));
         text.add(4, Text.darkGray("我好吃个蜜汁火腿，烤鸡这一块~"));
       }
     })
@@ -525,29 +529,23 @@ ItemEvents.tooltip((event) => {
           }
     })
     event.addAdvanced('rainbow:the_wafer', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("减免10%所受伤害"));
-            text.add(2, Text.aqua("延长无敌帧至1.5s"));
-        }
+        text.add("[被动] 受到的伤害 -10%")
+        text.add("受击后的无敌时间延长至 1.5 秒")
     })
     event.addAdvanced(['rainbow:despair_insignia'], (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-          text.remove(1)
-          text.add(1, Text.aqua("幸运 -25，抢夺 +3，时运 +3"));
-          text.add(2, Text.aqua("经验获取 +400%，护甲与护甲韧性 -50%"));
-          text.add(3, Text.red("全属性伤害 -50%"));
-          text.add(4, Text.darkGray("高风险，高回报"));
-          }
+        text.add("[被动] 经验获取 +400%，抢夺和时运各 +3")
+        text.add("[代价] 幸运 -25，护甲和护甲韧性各 -50%")
+        text.add("[代价] 造成的所有伤害 -50%")
+        text.add("[背景] 高风险，高回报")
     })
     event.addAdvanced('rainbow:gluttony_charm', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("根据你当前所损失的饥饿值百分比获得加成"));
-            text.add(2, Text.aqua("佩戴该护符时免疫饥饿所造成的伤害"));
+            text.add(1, Text.aqua("[被动] 饱食度越低，攻击伤害、移速和暴击伤害越高"));
+            text.add(2, Text.aqua("饱食度从满到空，攻击伤害加成从 +4% 增至 +8%"));
+            text.add("移速加成从 +0.25% 增至 +0.5%，暴击伤害从 +1.25% 增至 +2.5%")
+            text.add("免疫饥饿伤害")
             //text.add(3, Text.red("联动血战沙场之证"));
         }
     })
@@ -587,27 +585,26 @@ ItemEvents.tooltip((event) => {
         }
     })*/
     event.addAdvanced('rainbow:reload_core', (item, advanced, text) => {
-        text.add(1, Text.aqua(`盾反时霰弹炮冷却 -33%`));
-        text.add(2, Text.aqua(`主动：10秒内霰弹炮冷却立即取消，最多3次`));
-        text.add(3, Text.darkGray("已经在换弹啦~"));
+        text.add("[主动] 10 秒内立即清除霰弹炮冷却，最多 3 次")
+        text.add("盾反时，霰弹炮冷却 -33%")
+        text.add("[冷却] 30 秒")
+        text.add("[背景] 已经在换弹啦~")
     })
     /*event.addAdvanced('rainbow:lyre', (item, advanced, text) => {
         text.add(1, Text.aqua(`取消号角CD`));
     })*/
 
     event.addAdvanced('rainbow:sharpshooter_charm', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
             // 神射手护符只在佩戴者发射的弹幕爆头后，按射手与目标距离计算伤害倍率。
-            text.add(1, Text.aqua("佩戴者发射的弹幕爆头后，按距离增伤"));
-            text.add(2, Text.aqua("伤害倍率：1 + 距离（格）×10%"));
-            text.add(3, Text.aqua("最多按20格计算（最高3倍伤害）"));
-        }
+        text.add("[触发] 弹幕爆头时，每相距 1 格，伤害 +10%")
+        text.add("[限制] 最多计算 20 格，伤害最高为原来的 3 倍")
     })
 
     // 装填核心已移除能量充能机制，不再显示能量条；连射核心保留
     event.addAdvanced('rainbow:short_core', (item, advanced, text) => {
+        text.add('[主动] 加快手摇弩射速，箭矢伤害 +10%，持续 10 秒')
+        text.add('[代价] 消耗 100 点能量，造成伤害可充能')
+        text.add('[冷却] 10 秒，冷却期间不充能')
         let energy = item.nbt ? (item.nbt.getFloat("Energy") || 0) : 0;
         let color = energy >= 100 ? "§a" : "§e";
         text.add(1, Text.of(`当前能量: ${color}${energy.toFixed(1)} / 100.0`));
@@ -631,20 +628,17 @@ ItemEvents.tooltip((event) => {
         let pitchColor = pitch >= 2.0 ? "§a" : "§6";
         text.add(1, Text.of(`当前怒气: ${energyColor}${energy.toFixed(1)} / 10.0`));
         text.add(2, Text.of(`下次音调: ${pitchColor}${pitch.toFixed(1)} / 2.0`));
-        text.add(3, Text.aqua(`受到伤害累计充能，满10点进入狂怒状态（持续11秒，冷却5秒）`));
-        text.add(4, Text.aqua(`狂怒期间每次攻击回复5血，非重击暴击额外回复20血`));
+        text.add(3, Text.aqua(`[触发] 累计受到 10 点伤害后进入狂怒，持续 11 秒`));
+        text.add(4, Text.aqua(`狂怒时攻击恢复 5 点生命，非重击暴击额外恢复 20 点`));
+        text.add('[冷却] 5 秒')
         text.add(5, Text.gold(`触发音效会逐次升调，达到最高音调后重置`));
     })
 
     // 葵花宝典：提示治疗代价、生命伤害和翻滚后的单次免伤
     event.addAdvanced('rainbow:fist_of_seven_wounds', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.red("受到治疗效果 -100%"));
-            text.add(2, Text.aqua("佩戴时：每次翻滚后免疫下一次伤害"));
-            text.add(3, Text.darkGray("天下武功，唯快不破"));
-        }
+        text.add("[触发] 翻滚后免疫下一次伤害")
+        text.add("[代价] 受到的治疗 -100%")
+        text.add("[背景] 天下武功，唯快不破")
     })
 
     // 生命之花：提示根据已损失生命比例获得的治疗加成。
@@ -679,20 +673,18 @@ ItemEvents.tooltip((event) => {
           remaining = item.nbt.getInt("cc_remaining");
         }
       }
-      // 非SHIFT：显示当期想吃食物；未初始化时提示佩戴开启任务
+      // 目标食物只展示本地化名称，进度由统一提示归入当前状态。
       text.add(1, Text.gray("按[SHIFT]查看详细"));
-      text.add(2, Text.gray("佩戴后开启进食任务"));
+      text.add(2, Text.gray("[被动] 生命未满且饱食度过半时，每 2 秒恢复 2 点生命"));
       if (event.shift) {
         text.remove(1)
         text.remove(2)
-        text.add(1, Text.aqua("▸ 每2秒消耗2饥饿回复2生命（需生命未满且饥饿过半）"));
-        text.add(2, Text.aqua("▸ 每2个游戏日想吃一种食物"));
-        text.add(3, Text.aqua("▸ 连续完成10个任务进化为大胃袋"));
+        text.add(1, Text.aqua("[代价] 每次恢复消耗 2 点饥饿值"));
+        text.add(2, Text.aqua("每 2 个游戏日更换一次目标食物"));
+        text.add(3, Text.aqua("连续完成 10 个任务后进化为大胃袋"));
         let line = 4;
         if (foodId != null && foodId != "") {
           text.add(line, Text.gold("目标食物：").append(Text.gold(Item.of(foodId).getDisplayName().getString())));
-          line++;
-          text.add(line, Text.gray(foodId));
           line++;
           if (taskDone) {
             text.add(line, Text.green("状态：已完成本轮进食"));
@@ -720,8 +712,9 @@ ItemEvents.tooltip((event) => {
       }
     })
     event.addAdvanced('rainbow:eye_of_satori', (item, advanced, text) => {
-        text.add(1, Text.gold("开眼: ").append(Text.aqua("蹲下时相机跟随准心实体")));
-        text.add(2, Text.gold("闭眼: ").append(Text.aqua("降低被怪物发现的概率")));
+        text.add("[主动] 在技能轮盘切换开眼与闭眼")
+        text.add("开眼时潜行，视角跟随准星指向的生物")
+        text.add("闭眼时，怪物更难发现你")
     })
     /*event.addAdvanced('rainbow:musical_score', (item, advanced, text) => {
         text.add(1, Text.gold("记录: ").append(Text.gray("拿在副手吹响号角进行记录，如果形成完整乐谱可以右键释放对应魔法")));
@@ -736,9 +729,9 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("右键：返回前5s的位置和血量"));
-            text.add(2, Text.aqua("在结构内可以直接重置结构"));
-            text.add(3, Text.aqua("潜行右键：以自身为中心半径8格区域时间停止（持续5秒）"));
+            text.add(1, Text.aqua("[主动] 暂停周围 8 格内的时间，持续 10 秒"));
+            text.add(2, Text.aqua("潜行发动时，回溯最近 5 秒的位置和生命值"));
+            text.add(3, Text.aqua("[冷却] 时停 120 秒，回溯 20 秒"));
         }
     })
     // 小宇宙物品：说明进入个人世界与返回进入前位置的右键行为。
@@ -748,21 +741,18 @@ ItemEvents.tooltip((event) => {
     })
     // 远古之庇护说明 MineTeam 非白队伍条件、队伍图标入口与分担规则。
     event.addAdvanced('rainbow:ancientaegis', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("右键提示 MineTeam 队伍入口；在物品栏点击队伍图标选队"));
-            text.add(2, Text.aqua("佩戴者受到伤害后保留 75%，同队队友合计分担 25%"));
-            text.add(3, Text.aqua("白色队伍是默认队伍，按未组队处理"));
-            text.add(4, Text.aqua("同队在线存活队友无需佩戴；白队伍时不生效"));
-        }
-        text.add(Text.darkGray("美术资源：Forgotten Relics"))
+        text.add("[触发] 受伤时，队友分担 25% 伤害，你承受 75%")
+        text.add("在线且存活的队友共同分担，无需佩戴")
+        text.add("[限制] 仅非白色队伍生效")
+        text.add("右键查看 MineTeam 提示，在背包的队伍图标选队")
+        text.add("[背景] 美术资源：Forgotten Relics")
     })
     /*event.addAdvanced('rainbow:luoyang_shovel', (item, advanced, text) => {
         text.add(1, Text.aqua("右键可直接提取出考古物品"));
     })*/
     event.addAdvanced('rainbow:oceantooth_necklace', (item, advanced, text) => {
-        text.add(1, Text.gray("与狱牙吊坠互斥"));
+        text.add('[被动] 护甲穿透 +4')
+        text.add('[限制] 与狱牙吊坠互斥')
         if (item.getMaxDamage && item.getDamage) {
             let dmg = item.getDamage();
             let maxDmg = item.getMaxDamage();
@@ -770,7 +760,8 @@ ItemEvents.tooltip((event) => {
         }
     })
     event.addAdvanced('rainbow:infernotooth_necklace', (item, advanced, text) => {
-        text.add(1, Text.gray("与海牙吊坠互斥"));
+        text.add("[被动] 护甲穿透 +8")
+        text.add("[限制] 与海牙吊坠互斥")
     })
     event.addAdvanced('rainbow:dead_river', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -780,14 +771,13 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.remove(2)
-            text.add(1, Text.aqua("击杀生物储存灵魂"));
-            text.add(2, Text.aqua("技能：释放所有灵魂召唤幽魂护卫"));
-            text.add(3, Text.aqua("消耗3：壮硕幽魂 (高血高攻)"));
-            text.add(4, Text.aqua("消耗2：悍将幽魂 (冲刺破盾)"));
-            text.add(5, Text.aqua("消耗1：引导幽魂 (均衡型)"));
-            text.add(6, Text.aqua("优先召唤高消耗变种"));
+            text.add(1, Text.aqua("[主动] 释放击杀时收集的灵魂，召唤幽魂护卫"));
+            text.add(2, Text.aqua("[代价] 消耗全部灵魂，优先召唤高阶护卫"));
+            text.add(3, Text.aqua("3 个灵魂召唤壮硕幽魂，生命和攻击更高"));
+            text.add(4, Text.aqua("2 个灵魂召唤悍将幽魂，可冲刺破盾"));
+            text.add(5, Text.aqua("1 个灵魂召唤攻防均衡的引导幽魂"));
             text.add(7, Text.aqua("配合莉莉丝之拥可消耗灵魂免死一次"));
-            text.add(8, Text.gray("手持 spectralibur 时每秒转移1灵魂"));
+            text.add(8, Text.gray("手持 Spectralibur 时，每秒转移 1 个灵魂"));
             text.add(9, Text.darkGray("拘束制御术式 零 解"));
         }
     })
@@ -876,7 +866,7 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.aqua(`收集附近的唱片机音乐，产生下界之音`));
     })
     event.addAdvanced('rainbow:treasure_necklace', (item, advanced, text) => {
-        text.add(1, Text.aqua("击杀生物积累能量，满100后消耗耐久产出战利品"));
+        text.add(1, Text.aqua("[触发] 击杀积攒能量，满 100 点消耗耐久获得战利品"));
         let nbt = item.getNbt();
         if (!nbt) return;
         text.add(2, Text.aqua("能量：").append(Text.yellow(`${nbt.getInt("kill")} / 100`)));
@@ -891,70 +881,46 @@ ItemEvents.tooltip((event) => {
     })
     */
     event.addAdvanced('rainbow:ccb', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("右键生物骑乘，控制其移动与攻击"));
-            text.add(2, Text.aqua("为坐骑提供 +20血量 / +10护甲 / +5攻击"));
-            text.add(3, Text.red("无法骑乘凋灵和末影龙"));
-        }
+        text.add("[主动] 右键骑乘生物，控制其移动与攻击")
+        text.add("坐骑生命上限 +20、护甲 +10、攻击伤害 +5")
+        text.add("[限制] 无法骑乘凋灵和末影龙")
     })
     event.addAdvanced('rainbow:the_bible', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("根据穿戴的纹饰盔甲数量提供伤害抵消"));
-            text.add(2, Text.aqua("每件纹饰盔甲抵消 1 点伤害（最多 4 件）"));
-            text.add(3, Text.aqua("受到伤害最低为 0"));
-            text.add(4, Text.gold("技能：释放圣经之力"));
-            text.add(5, Text.aqua("向外扩散金色冲击波"));
-            text.add(6, Text.aqua("推开周围实体"));
-            text.add(7, Text.aqua("每次脉冲恢复 100 血量"));
-            text.add(8, Text.darkGray("天主和帝皇"));
-        }
+        text.add("[主动] 释放冲击波推开周围生物，每次脉冲恢复 100 点生命")
+        text.add("每件带纹饰的盔甲抵消 1 点伤害，最多 4 件")
+        text.add("抵消后伤害最低为 0")
+        text.add("[冷却] 120 秒")
+        text.add("[背景] 天主和帝皇")
     })
     event.addAdvanced('rainbow:mini_moon', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("开启后持续 10 秒，对周围敌人造成范围伤害"));
-            text.add(2, Text.aqua("半径 5 格，每秒造成 6 点伤害，不造成击退"));
-            text.add(3, Text.gray("受到远程伤害时释放冲击波拦截抛射体"));
-        }
+        text.add("[主动] 10 秒内，每秒对 5 格内敌人造成 6 点伤害")
+        text.add("伤害不会击退目标")
+        text.add("受到远程伤害时，释放冲击波拦截弹射物")
     })
     event.addAdvanced('rainbow:sprite', (item, advanced, text) => {
-        text.add(1, Text.aqua("移动时获得"));
-        text.add(2, Text.aqua("+10 护甲 / +3 攻击 / +50% 击退抗性"));
+        text.add("[被动] 移动时护甲 +10、攻击伤害 +3、击退抗性 +50%")
     })
     event.addAdvanced('rainbow:curse_crown', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("根据主副手与盔甲栏每个诅咒附魔提供加成"));
-            text.add(2, Text.aqua("每诅咒：+4% 暴击率 / +8% 暴击伤害 / -1 幸运"));
-        }
-        text.add(Text.darkGray("美术资源：Forgotten Relics"))
+        text.add("[被动] 每个诅咒使暴击率 +4%、暴击伤害 +8%")
+        text.add("[代价] 每个诅咒使幸运 -1")
+        text.add("[限制] 只统计主手、副手和盔甲上的诅咒附魔")
+        text.add("[背景] 美术资源：Forgotten Relics")
     })
     event.addAdvanced('rainbow:clawofhorus', (item, advanced, text) => {
-        text.add(1, Text.aqua("隐匿时获得暴击率与暴击伤害加成"));
+        text.add("[被动] 隐匿时暴击率 +100%、暴击伤害 +50%")
     })
     event.addAdvanced('rainbow:sharingan', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("极限闪避或盾反成功时，洞察破绽"));
-            text.add(2, Text.aqua("▸ 恢复主副手与饰品栏中物品的冷却"));
-            text.add(3, Text.aqua("▸ 每次减少该物品当前剩余冷却的 25%"));
-            text.add(4, Text.darkGray("你那双写轮眼，究竟能看多远？"));
-        }
+        text.add("[触发] 极限闪避或盾反时，剩余冷却缩短 25%")
+        text.add("对双手物品和佩戴的饰品生效")
+        text.add("[背景] 你那双写轮眼，究竟能看多远？")
     })
     event.addAdvanced('rainbow:shiny_stone', (item, advanced, text) => {
-        text.add(1, Text.aqua("不移动时每秒恢复4点生命值"));
+        text.add(1, Text.aqua("静止时每秒恢复 4 点生命"));
         text.add(2, Text.aqua("▸ 潜行时强制视为静止，移动中也可回血"));
         text.add(Text.darkGray("美术资源：Forgotten Relics"))
     })
     // 木人桩
-    // 机制：静止不动时暴击率 +15%、暴击伤害 +30%（Registry_curios.js 每 20 tick 判定位移）
+    // 机制：静止不动时暴击率 +30%、暴击伤害 +50%（Registry_curios.js 每 20 tick 判定位移）
     event.addAdvanced('rainbow:wooden_dummy', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
@@ -970,7 +936,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 最大生命值 +4（2颗心）"));
-            text.add(2, Text.aqua("▸ 每2秒自动恢复 1 点生命值"));
+            text.add(2, Text.aqua("▸ 每 2 秒自动恢复 1 点生命值"));
         }
     })
     event.addAdvanced('rainbow:dark_sun_ring', (item, advanced, text) => {
@@ -978,30 +944,22 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("火焰/岩浆伤害有概率转化为治疗"));
-            text.add(2, Text.aqua("小于10的伤害有概率完全抵消"));
+            text.add(2, Text.aqua("低于 10 点的伤害有概率完全抵消"));
             text.add(3, Text.gold("以上效果均受幸运值影响"));
         }
         text.add(Text.darkGray("美术资源：Forgotten Relics"))
     })
     event.addAdvanced('rainbow:lucky_charm', (item, advanced, text) => {
-        text.add(1, Text.aqua("获得幸运值加成"));
+        text.add("[被动] 幸运 +5")
     })
     event.addAdvanced('rainbow:hero_charm', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("根据手持武器的攻击速度提供加成"));
-            text.add(2, Text.aqua("慢速武器：护甲穿透 +150%"));
-            text.add(3, Text.aqua("快速武器：额外 +3 攻击伤害"));
-        }
+        text.add("[被动] 攻击伤害 +10%")
+        text.add("主手持物且攻速低于 1.5 时，基础护甲穿透 +150%")
+        text.add("主手持物且攻速高于 1.75 时，攻击伤害额外 +3")
     })
     event.addAdvanced('rainbow:gravity_core', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("空中潜行快速下坠，落地造成范围伤害"));
-            text.add(2, Text.aqua("动能伤害越高，践踏伤害越高"));
-        }
+        text.add("[主动] 从技能轮盘起跳，空中潜行可快速下坠")
+        text.add("落地时践踏周围敌人，动能伤害越高，践踏越强")
     })
     event.addAdvanced('species:kinetic_core', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -1016,8 +974,8 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("碰撞体积变大 1.5 倍"));
-            text.add(2, Text.aqua("冲刺时对周围生物造成踩踏伤害"));
+            text.add(1, Text.aqua("冲刺时践踏附近生物，体型缩放 +150%"));
+            text.add(2, Text.aqua("台阶高度 +1 格"));
             text.add(3, Text.aqua("践踏伤害 = 10 + 动能伤害 + 最大生命10%"));
         }
         text.add(Text.darkGray("美术资源：Demi's Enigmatic Dice"));
@@ -1042,8 +1000,8 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("受到伤害乘以 [0.0 ~ 2.0] 倍率"));
-            text.add(2, Text.aqua("概率反弹伤害给攻击者"));
+            text.add(1, Text.aqua("[触发] 受击时有概率反弹伤害"));
+            text.add(2, Text.aqua("[代价] 所受伤害随机变为原来的 0～2 倍"));
             text.add(3, Text.gold("以上效果均受幸运值影响"));
         }
         text.add(Text.darkGray("美术资源：Forgotten Relics"))
@@ -1058,28 +1016,19 @@ ItemEvents.tooltip((event) => {
         }
     })
     event.addAdvanced('rainbow:ender_air', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("不穿戴盔甲且进入隐匿状态"));
-            text.add(2, Text.aqua("隐匿状态下每不穿一件盔甲+4%伤害"));
-            text.add(3, Text.darkGray("据说闻起来像葡萄汁"));
-        }
+        text.add("[被动] 隐匿时，每空出一个盔甲栏，伤害 +4%")
+        text.add("[背景] 据说闻起来像葡萄汁")
     })
     // 鸦羽骨哨：主动技能将使用者和附近实体送入个人维度，10 秒后各自返回原位置。
     event.addAdvanced('rainbow:whistle', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("主动技能：将自身传送进个人维度"));
-            text.add(2, Text.aqua("同时传送使用前半径 8 格内的所有实体"));
-            text.add(3, Text.aqua("包括附近玩家，排除使用者自身"));
-            text.add(4, Text.aqua("10 秒后各自返回进入前的维度和位置"));
-            text.add(5, Text.aqua("冷却 20 秒"));
-        }
+        text.add("[主动] 将自己和 8 格内的实体传送到个人空间")
+        text.add("周围玩家也会被传送")
+        text.add("10 秒后，各自返回原来的维度和位置")
+        text.add("[冷却] 20 秒")
     })
     event.addAdvanced('rainbow:hand_of_scratches', (item, advanced, text) => {
-        text.add(Text.aqua("攻击额外触发最大生命值5%伤害，冷却5s"))
+        text.add("[触发] 攻击时，额外造成目标生命上限 5% 的伤害")
+        text.add("[冷却] 5 秒")
     })
     event.addAdvanced('rainbow:super_hormone', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
@@ -1112,18 +1061,16 @@ ItemEvents.tooltip((event) => {
     })
     // 吐根酊
     event.addAdvanced('rainbow:lpecac', (item, advanced, text) => {
-        text.add(1, Text.aqua("造成伤害时在目标位置触发范围伤害"));
-        text.add(2, Text.aqua("可由近战、远程和法术伤害触发，不造成击退"));
+        text.add(1, Text.aqua("[触发] 命中时，在目标周围 3 格内造成爆炸伤害"));
+        text.add(2, Text.aqua("伤害等于你的爆炸伤害属性，不造成击退"));
+        text.add('近战、远程和法术伤害均可触发')
     })
     // 腐烂之心
     event.addAdvanced('rainbow:rotten_heart', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("血量≤20时，每少1点血量"));
-            text.add(2, Text.aqua("提升 1 点血量上限"));
-            text.add(3, Text.aqua("血量>20时加成失效"));
-        }
+        text.add("[主动] 加入非白色队伍后，召唤幼年僵尸佣兵")
+        text.add("[限制] 在背包的队伍图标选队，白队视为未组队")
+        text.add("生命低于 20 点时，每少 1 点，生命上限 +1")
+        text.add("[冷却] 20 秒")
     })
     // 乌鸦之心
     /*event.addAdvanced('rainbow:crow_heart', (item, advanced, text) => {
@@ -1371,13 +1318,8 @@ ItemEvents.tooltip((event) => {
     })
     // 奥数法典：提示射线距离、目标限制与变身时长。
     event.addAdvanced('rainbow:arcane_codex', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1);
-            text.add(1, Text.aqua("主动：射线命中 32 格内的非玩家生物"));
-            text.add(2, Text.aqua("将目标变为原版猪，持续 10 秒后恢复"));
-            text.add(3, Text.gold("不支持玩家、盔甲架等非 Mob 实体"));
-        }
+        text.add("[主动] 将前方 32 格内的生物变成猪，持续 10 秒")
+        text.add("[限制] 对玩家、盔甲架等目标无效")
     })
     // 全视之眼
     event.addAdvanced('mysticartifacts:all_seeing_eye', (item, advanced, text) => {
@@ -1406,7 +1348,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 植物收集进度 → 治疗溢出"));
-            text.add(2, Text.aqua("▸ 100%收集 = +50% 治疗溢出"));
+            text.add(2, Text.aqua("▸ 100% 收集时 +50% 治疗溢出"));
             text.add(3, Text.red("▸ 与图鉴百科互斥"));
         }
     })
@@ -1416,7 +1358,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 动物收集进度 → 宠物伤害"));
-            text.add(2, Text.aqua("▸ 100%收集 = +20 宠物伤害"));
+            text.add(2, Text.aqua("▸ 100% 收集时 +20 宠物伤害"));
             text.add(3, Text.red("▸ 与图鉴百科互斥"));
         }
     })
@@ -1426,7 +1368,7 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ 怪物收集进度 → 当前生命伤害"));
-            text.add(2, Text.aqua("▸ 100%收集 = +10% 当前生命伤害"));
+            text.add(2, Text.aqua("▸ 100% 收集时 +10% 当前生命伤害"));
             text.add(3, Text.red("▸ 与图鉴百科互斥"));
         }
     })
@@ -1436,21 +1378,14 @@ ItemEvents.tooltip((event) => {
         if (event.shift) {
             text.remove(1)
             text.add(1, Text.aqua("▸ BOSS收集进度 → 闪避几率"));
-            text.add(2, Text.aqua("▸ 100%收集 = +80% 闪避几率"));
+            text.add(2, Text.aqua("▸ 100% 收集时 +80% 闪避几率"));
             text.add(3, Text.red("▸ 与图鉴百科互斥"));
         }
     })
     // 寻友护符
     event.addAdvanced('rainbow:player_doll', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("▸ 根据服务器在线玩家数量提供加成"));
-            text.add(2, Text.aqua("▸ 每名在线玩家：挖掘速度 +5%"));
-            text.add(3, Text.aqua("▸ 每名在线玩家：经验获取 +5%"));
-            text.add(4, Text.aqua("▸ 每名在线玩家：受到治疗 +5%"));
-            text.add(5, Text.gold("▸ 在线玩家 > 1 时激活，图标变化"));
-        }
+        text.add("[被动] 每名在线玩家使挖掘速度、经验和受到的治疗各 +5%")
+        text.add("[限制] 至少 2 人在线时生效，图标随之改变")
     })
     // 图鉴百科
     event.addAdvanced('rainbow:the_field_guide', (item, advanced, text) => {
@@ -1470,9 +1405,9 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("▸ 攻击概率触发随机软糖的食用效果"));
+            text.add(1, Text.aqua("▸ [触发] 攻击时有概率获得一种随机软糖的效果"));
             text.add(2, Text.aqua("▸ 一次触发只触发其中一种软糖的效果"));
-            text.add(3, Text.aqua("▸ 触发冷却 2 秒"));
+            text.add(3, Text.aqua("▸ [冷却] 2 秒"));
             text.add(4, Text.gold("▸ 幸运值 8 时概率最大（25%）"));
         }
     })
@@ -1491,33 +1426,26 @@ ItemEvents.tooltip((event) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("▸ 击杀敌人治疗自己 4 点生命"));
-            text.add(2, Text.aqua("▸ 每次受伤增加1层被动闪避"));
+            text.add(1, Text.aqua("[触发] 击杀敌人或极限闪避时，恢复 4 点生命"));
+            text.add(2, Text.aqua("每次受伤增加 1 层被动闪避"));
             text.add(3, Text.of(`▸ 当前闪避层数: §e${dodgeLevel}§r / 10`));
-            text.add(4, Text.aqua("  每层提供1%闪避，最多叠加10层，持续10秒"));
+            text.add(4, Text.aqua("  每层闪避 +1%，最多 10 层，持续 10 秒"));
             text.add(5, Text.aqua("  继续受伤会重置闪避效果持续时间"));
-            text.add(6, Text.aqua("  触发极限闪避恢复4血量"));
         }
     })
     // 多心经
     // 机制：佩戴获得 +10% 冷却缩减；结算后单次伤害超过最大生命 10% 时限制伤害并冷却 20 秒。
     event.addAdvanced('rainbow:the_heart_sutra', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("▸ 佩戴后获得 +10% 冷却缩减"));
-            text.add(2, Text.aqua("▸ 所有技能冷却时间缩短"));
-            text.add(3, Text.aqua("  效果为乘算，可与其他减CD叠加"));
-            text.add(4, Text.gold("▸ 护甲、保护等结算后，超过最大生命 10% 的单次伤害限制为 10%"));
-            text.add(5, Text.gray("  触发后物品冷却 20 秒；冷却期间不限制伤害"));
-        }
+        text.add("[被动] 技能冷却缩短 10%，可与其他冷却缩减相乘")
+        text.add("护甲和保护生效后，单次伤害不超过生命上限的 10%")
+        text.add("[冷却] 限伤触发后 20 秒内不再限制伤害")
     })
     // 抽血袋
     event.addAdvanced('rainbow:blood_collection_bag', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.aqua("▸ 触发背刺时，恢复背刺伤害 50% 的血量"));
+            text.add(1, Text.aqua("[触发] 背刺时，恢复实际伤害 50% 的生命"));
             text.add(2, Text.aqua("▸ 背刺需要佩戴暗杀短刀，并处于隐匿状态"));
             text.add(3, Text.gold("▸ 回血量基于背刺最终伤害（×1.2 后）"));
         }
@@ -1525,14 +1453,9 @@ ItemEvents.tooltip((event) => {
     // 暗杀短刀
     // 机制：佩戴后开启背刺（隐匿状态 + 目标背后攻击，伤害 ×1.2）
     event.addAdvanced('rainbow:assassination_dagger', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("▸ 佩戴后开启背刺机制"));
-            text.add(2, Text.aqua("▸ 隐匿状态下从目标背后攻击，伤害 ×1.2"));
-            text.add(3, Text.gold("▸ 判定范围：目标正背后 ±60° 水平锥形"));
-            text.add(4, Text.gray("  与抽血袋联动：背刺恢复伤害 50% 的生命"));
-        }
+        text.add("[触发] 隐匿时从背后攻击，伤害 ×1.2")
+        text.add("[限制] 从目标正后方左右各 60° 内攻击")
+        text.add("搭配抽血袋，恢复背刺伤害 50% 的生命")
     })
     // 先祖之信
     // 机制：免疫一次致死伤害后进行判定
@@ -1545,38 +1468,36 @@ ItemEvents.tooltip((event) => {
     })
     // 强盗围巾
     event.addAdvanced('rainbow:dismas_scarf', (item, advanced, text) => {
-        text.add(1, Text.aqua("触发极限闪避时进行").append(Text.gold("反击")));
-        text.add(2, Text.gold("反击").append(Text.aqua("：对攻击者造成 12点")).append(Text.white("真实伤害")));
-        text.add(3, Text.aqua("触发被动闪避时进行").append(Text.gold("反击")));
-        text.add(4, Text.gold("反击").append(Text.aqua("：对攻击者造成 6点")).append(Text.white("真实伤害")));
+        text.add("[触发] 极限闪避时，反击造成 12 点真实伤害")
+        text.add("被动闪避时，反击造成 6 点真实伤害")
         text.add(5, Text.red("素材版权警告，需要验证版权问题"));
     })
     // 血魔心脏
     // 机制：佩戴于 charm 栏位时，玩家实际获得的治疗量会转化为等量范围伤害（startup_scripts/rainbow/blood_demon_heart/main.js）
     event.addAdvanced('rainbow:blood_demon_heart', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 佩戴于 charm 栏位"));
-        text.add(2, Text.aqua("▸ 受到治疗时，对周围 5 格内的敌人造成等量伤害"));
-        text.add(3, Text.gray("  按实际恢复的生命值计算"));
+        text.add("[触发] 受到治疗时，对 5 格内敌人造成等量伤害")
+        text.add("按实际恢复的生命值计算")
     })
     // 酒葫芦
     // 机制：佩戴于 charm 栏位时，成功饮用酒类（#brewinandchewin:fermented_drinks）后，
     // 按当前醉酒等级附加力量效果；触发后 1 秒内无法再饮用任何酒类（startup_scripts/rainbow/wine_gourd/main.js）
     event.addAdvanced('rainbow:wine_gourd', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 佩戴于 charm 栏位"));
-        text.add(2, Text.aqua("▸ 饮用酒类后，获得等同于当前醉酒等级的 力量 效果，持续 5 秒"));
-        text.add(3, Text.gray("  触发后 1 秒内无法再饮用任何酒类"));
+        text.add("[触发] 饮酒后获得力量，持续 5 秒")
+        text.add("力量等级等于当前醉酒等级")
+        text.add("[冷却] 所有酒类共用 1 秒冷却")
     })
     // 亵渎十字架
     // 机制：佩戴者造成伤害后额外造成一次 1 点真实伤害（startup_scripts/ForgeEvents/handleUnholyCross.js）
     event.addAdvanced('rainbow:unholy_cross', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 造成伤害后额外造成 1 点真实伤害"));
+        text.add(1, Text.aqua("[触发] 造成伤害时，追加 1 点真实伤害"));
         text.add(2, Text.gray("  独立伤害，无视护甲、抗性与保护附魔"));
     })
     // 新增法球饰品与圣主之血说明。
     event.addAdvanced('rainbow:holy_cross', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 造成伤害时分解为 35% 物理 + 35% 法术（合计 70%）"));
-        text.add(2, Text.gray("  两段独立结算；物理受护甲影响，法术无视护甲"));
-        text.add(3, Text.gray("  两段均可触发亵渎等伤害派生"));
+        text.add("[触发] 将伤害拆为 35% 物理伤害和 35% 法术伤害")
+        text.add("[代价] 两段合计为原伤害的 70%")
+        text.add("物理伤害受护甲影响，法术伤害无视护甲")
+        text.add("两段都能触发亵渎十字架等命中效果")
     })
     event.addAdvanced('rainbow:holy_blood', (item, advanced, text) => {
         text.add(1, Text.aqua("▸ 周围 5 格内敌人陷入火焰易伤特殊状态"));
@@ -1587,11 +1508,10 @@ ItemEvents.tooltip((event) => {
     // 机制：受到的所有伤害转为债务，每 0.5 秒以真实伤害结算剩余债务的 20%
     // （startup_scripts/ForgeEvents/handleAncientSkull.js，NBT AncientSkullDebt）
     event.addAdvanced('rainbow:ancient_skull', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 受到的所有伤害转化为等量债务"));
-        text.add(2, Text.aqua("▸ 每 0.5 秒以真实伤害支付剩余债务的 20%"));
+        text.add(1, Text.aqua("[触发] 受伤时，将伤害转为等量债务"));
+        text.add(2, Text.aqua("[代价] 每 0.5 秒以真实伤害偿还剩余债务的 20%"));
         text.add(3, Text.gray("  真实伤害无视护甲、抗性与保护附魔"));
-        text.add(4, Text.gold("▸ 债务未清零时无法卸下"));
-        text.add(5, Text.red("▸ 被强制卸下时立即结算全部债务"));
+        text.add(4, Text.gold("[代价] 债务还清前无法卸下，强制卸下立即结清"));
         let debt = 0;
         try {
             if (item.nbt != null) {
@@ -1606,7 +1526,7 @@ ItemEvents.tooltip((event) => {
     })
     // 恶魔羊皮纸：保留常驻暴击率，并提示暴击时触发的短时增幅。
     event.addAdvanced('rainbow:demon_parchment', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 暴击率 +20%"));
+        text.add(1, Text.aqua("[触发] 暴击率 +20%"));
         text.add(2, Text.aqua("▸ 暴击时获得暴击率 +30%，持续 3 秒"));
     })
     // 石之羽：提示饰品栏暴击率加成与攻击触发的迅捷效果。
@@ -1623,7 +1543,7 @@ ItemEvents.tooltip((event) => {
     // 撒旦圣歌
     // 机制：每 1% 暴击率增加 2% 暴击效果（暴击率×2），动态修饰符见 Registry_curios.js 的 updateSatanHymnCritDamage
     event.addAdvanced('rainbow:satan_hymn', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 每 1% 暴击率增加 2% 暴击效果"));
+        text.add(1, Text.aqua("每 1% 暴击率增加 2% 暴击效果，最多 +200%"));
         let chance = 0;
         try {
             if (Client.player != null) {
@@ -1645,8 +1565,8 @@ ItemEvents.tooltip((event) => {
     // 护额
     // 机制：每 1% 移速加成增加 1% 被动闪避，正向最多 +50%，移速低于 100% 时同比例降低闪避；动态修饰符见 Registry_curios.js 的 updateForeheadGuardDodge
     event.addAdvanced('rainbow:forehead_guard', (item, advanced, text) => {
-        text.add(1, Text.aqua("▸ 每 1% 移速加成增加 1% 被动闪避（最多 +50%）"));
-        text.add(2, Text.gray("  移速低于 100% 时同比例降低闪避"));
+        text.add(1, Text.aqua("[被动] 每 1% 移速加成增加 1% 被动闪避（最多 +50%）"));
+        text.add(2, Text.gray("[代价] 移速低于 100% 时同比例降低闪避"));
         let speedRatio = 1;
         try {
             if (Client.player != null) {
@@ -1674,25 +1594,16 @@ ItemEvents.tooltip((event) => {
     })
     // 肩甲：说明翻滚/高速移动碰撞，以及骑马时的低速阈值、范围和伤害强化。
     event.addAdvanced('rainbow:pauldron', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("翻滚/高速移动时撞击周围敌人"));
-            text.add(2, Text.aqua("骑马时速度阈值降低，碰撞范围扩大"));
-            text.add(3, Text.aqua("骑马碰撞基础伤害 8 点；普通移动基础伤害 2 点"));
-            text.add(4, Text.gray("不会伤害玩家、坐骑及相关友军"));
-        }
+        text.add("[触发] 翻滚或高速移动时，撞击身边的敌人")
+        text.add("步行碰撞基础伤害 2 点，骑乘时为 8 点")
+        text.add("骑马时所需速度更低，碰撞范围更大")
+        text.add("[限制] 不伤害玩家、坐骑和友军")
     })
     // 通灵卷轴（功能见 server_scripts/curios_skill_system/Skillwheel.js registerSkill('rainbow:kuchiyosenojutsu')）
     event.addAdvanced('rainbow:kuchiyosenojutsu', (item, advanced, text) => {
-        text.add(1, Text.gray("按[SHIFT]查看详细"));
-        if (event.shift) {
-            text.remove(1)
-            text.add(1, Text.aqua("主动：召唤通灵卷轴悬浮面前 5 秒"));
-            text.add(2, Text.aqua("自动从末影箱取出投掷物"));
-            text.add(3, Text.aqua("朝施法方向持续发射(雪球/箭/投掷药水等)"));
-            text.add(4, Text.gold("潜行：召唤偏转卷轴(偏转加速射来的抛射体)"));
-        }
+        text.add("[主动] 召唤卷轴，向前连续发射投掷物 5 秒")
+        text.add("[代价] 从末影箱取用雪球、箭和喷溅药水等物品")
+        text.add("潜行发动时改为偏转并加速飞来的弹射物")
     })
     // 📻 炮兵电台：右键播报范围内火炮数量并播放电台音效；被信标球潜行右键绑定为齐射模式。
     // 炮击标定系统已注释停用（2026-11-25），物品不再注册，tooltip 一并停用。
@@ -1754,14 +1665,14 @@ function addInlayTooltip(item, text, cfg) {
     if (nbt != null && nbt.contains(cfg.nbt.count)) count = nbt.getInt(cfg.nbt.count);
 
     if (count <= 0) {
-        text.add(1, Text.gold('[镶嵌] 未镶嵌'));
-        text.add(2, Text.gray(`在铁砧中与 ${cfg.materialId} 镶嵌，最多 ${cfg.maxSockets} 次`));
-        text.add(3, Text.gray('每次镶嵌随机获得一条属性加成'));
+        text.add(1, '[当前状态] 未镶嵌')
+        text.add(2, Text.gray(`最多镶嵌 ${cfg.maxSockets} 次`));
+        text.add(3, Text.gray('镶满后觉醒元素'))
         return;
     }
 
     let line = 1;
-    text.add(line++, Text.gold(`[镶嵌] ${count} / ${cfg.maxSockets}`));
+    text.add(line++, Text.gold(`[当前状态] 已镶嵌 ${count} / ${cfg.maxSockets}`));
     for (let i = 0; i < count; i++) {
         let attrKey = cfg.nbt.prefix + i + 'Attr';
         // 待鉴定槽位（数据未同步完成）只占位显示
@@ -1777,7 +1688,7 @@ function addInlayTooltip(item, text, cfg) {
         text.add(line++, Text.aqua(` ▸ ${name} +${valueText}`));
     }
     if (count < cfg.maxSockets) {
-        text.add(line++, Text.gray(`还可在铁砧中镶嵌 ${cfg.maxSockets - count} 次（材料：${cfg.materialId}）`));
+        text.add(line++, Text.gray(`还可在铁砧中镶嵌 ${cfg.maxSockets - count} 次（材料：奇迹物质）`));
         text.add(line++, Text.gray('第 5 次镶嵌后由五条词条确定觉醒元素'));
     } else {
         // 旧满镶嵌圣遗物没有元素 NBT 时，由共享算法按五条词条补算。
@@ -1798,8 +1709,8 @@ ItemEvents.tooltip(event => {
     event.addAdvanced('rainbow:relic', (item, advanced, text) => {
         try {
             let cfg = global.WOODEN_SWORD_INLAY_CONFIG;
-            if (cfg == null) return;
-            addInlayTooltip(item, text, cfg);
+            if (cfg != null) addInlayTooltip(item, text, cfg);
+            text.add(1, '[被动] 在铁砧上镶嵌奇迹物质，获得随机属性')
         } catch (e) {
             console.log('[圣遗物词条] 工具提示渲染失败：' + e);
         }
@@ -1858,14 +1769,14 @@ const FISHING_CURIOS_TOOLTIPS = {
     'rainbow:cork_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7Stardew 小游戏钓鱼条 +6',
+            '钓鱼小游戏的判定条宽度 +6',
             '§8让判定条更宽，更容易把鱼保持在范围内'
         ]
     },
     'rainbow:trap_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7Stardew 鱼线强度 +0.15',
+            '鱼线强度 +0.15',
             '§8鱼挣脱速度更慢，适合高机动鱼'
         ]
     },
@@ -1886,8 +1797,7 @@ const FISHING_CURIOS_TOOLTIPS = {
     'rainbow:angler_medal': {
         slot: '饰品 · charm',
         lines: [
-            '§7Stardew 钓鱼经验 +25%',
-            '§8按小游戏结算的经验倍率生效'
+            '钓鱼小游戏经验 +25%',
         ]
     },
     'rainbow:patience_charm': {
@@ -1895,14 +1805,12 @@ const FISHING_CURIOS_TOOLTIPS = {
         lines: [
             '§7鱼停留时间 +10 tick',
             '§7上钩移动速度 -8%',
-            '§8适合手稳、想慢慢收线的玩家'
         ]
     },
     'rainbow:precision_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7小游戏准确率 ≥ 90% 时额外 2 个绿宝石',
-            '§8奖励操作，不奖励纯数值'
+            '[触发] 钓鱼准确率达到 90% 时，额外获得 2 个绿宝石',
         ],
         dynamic: () => '§8当前精准奖励：'
             + (fishingCuriosState().precision ? '§a已就绪' : '§7未触发')
@@ -1910,42 +1818,40 @@ const FISHING_CURIOS_TOOLTIPS = {
     'rainbow:combo_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7连续成功提升宝箱/金宝箱概率',
+            '[触发] 连续钓到鱼时，普通和金宝箱出现率提高',
             '§7每层 +1% 宝箱、+0.5% 金宝箱，最多 5 层',
-            '§8失败立即清零'
+            '[限制] 钓鱼失败时层数清零'
         ],
         dynamic: () => '§8当前连击：§e' + fishingCuriosState().combo + '§8/5'
     },
     'rainbow:legendary_hunter_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7传说鱼上钩时钓鱼条 +8、速度 -15%',
+            '[触发] 传说鱼上钩时，钓鱼条 +8、速度 -15%',
             '§7成功捕获额外 1 个钻石',
-            '§8只对 Stardew 传说鱼生效'
+            '[限制] 仅对钓鱼小游戏的传说鱼生效'
         ]
     },
     'rainbow:chest_magnet_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7每 20 次成功钓鱼强制一次宝箱',
-            '§8计数在成功结算时推进'
+            '[触发] 每成功钓鱼 20 次，必定出现一次宝箱',
         ],
         dynamic: () => '§8宝箱进度：§e' + fishingCuriosState().magnet + '§8/20'
     },
     'rainbow:sonar_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7小游戏开始时在聊天栏提示上钩鱼名',
-            '§8不改变鱼的行为，只提供信息'
+            '[触发] 钓鱼小游戏开始时，在聊天栏显示上钩的鱼名',
         ]
     },
     'rainbow:tide_heart': {
         slot: '饰品 · charm',
         lines: [
-            '§7按 Tide 鱼类稀有度积攒潮汐值',
+            '[触发] 攒满 20 点潮汐值，下次钓鱼额外收获一次',
             '§7普通 1 / 罕见 2 / 稀有 3 / 极稀有 5 / 传说 10',
-            '§7满 20 点后下一次 Tide 捕获额外一钓',
-            '§8只对 Tide 钓竿生效'
+            '鱼越稀有，获得的潮汐值越多',
+            '[限制] 仅对 Tide 钓竿生效'
         ],
         dynamic: () => '§8潮汐值：§b' + fishingCuriosState().tideCharge + '§8/20'
     },
@@ -1954,21 +1860,19 @@ const FISHING_CURIOS_TOOLTIPS = {
         lines: [
             '§7满月/新月 12% 额外一钓',
             '§7其他月相 3% 额外一钓',
-            '§8读取 Tide 钓鱼上下文的月相'
         ]
     },
     'rainbow:magma_pendant': {
         slot: '饰品 · charm',
         lines: [
             '§7熔岩钓鱼时 15% 额外一钓',
-            '§8同时兼容玩家身处熔岩的兜底判定'
+            '身处熔岩中钓鱼也能触发'
         ]
     },
     'rainbow:abyss_compass': {
         slot: '饰品 · charm',
         lines: [
             '§7虚空水域或末地 12% 额外一钓',
-            '§8读取 Tide 水域类型与维度'
         ]
     },
     'rainbow:storm_bell': {
@@ -1976,13 +1880,12 @@ const FISHING_CURIOS_TOOLTIPS = {
         lines: [
             '§7雨天 8% 额外一钓',
             '§7雷暴 15% 额外一钓',
-            '§8按玩家所在维度天气判定'
         ]
     },
     'rainbow:bait_pouch': {
         slot: '饰品 · charm',
         lines: [
-            '§7每 5 次 Tide 捕获返还 1 个随机鱼饵',
+            '[触发] 用 Tide 钓竿捕获 5 次，返还 1 个随机鱼饵',
             '§8鱼饵池：普通/幸运/磁力/深渊/炽热'
         ],
         dynamic: () => '§8返饵进度：§a' + fishingCuriosState().bait + '§8/5'
@@ -1990,16 +1893,15 @@ const FISHING_CURIOS_TOOLTIPS = {
     'rainbow:journal_scholar': {
         slot: '饰品 · charm',
         lines: [
-            '§7首次记录某条 Tide 鱼时获得 1 绿宝石 +3 经验',
+            '[触发] 首次钓到一种 Tide 鱼时，获得 1 个绿宝石和 3 点经验',
             '§8按玩家自己的已见鱼列表判定',
-            '§8不依赖 Tide 图鉴写入时机'
         ],
         dynamic: () => '§8已记录鱼种：§e' + fishingCuriosState().known
     },
     'rainbow:release_charm': {
         slot: '饰品 · charm',
         lines: [
-            '§7潜行 + 右键 Tide 鱼可放生',
+            '[主动] 潜行时右键放生 Tide 鱼',
             '§7无护符 3 经验；佩戴护符 8 经验',
             '§7佩戴时 25% 返还 1 个鱼饵'
         ]
@@ -2158,13 +2060,13 @@ const IRONS_ARTIFICE_CURIO_TOOLTIPS = {
     'rainbow:breach_core': [
         ['aqua', '子弹可以破坏方块'],
         ['aqua', '子弹对地形伤害提高 50%'],
-        ['gold', '会改变地形，请谨慎佩戴']
+        ['gold', '[代价] 射击可能破坏周围地形']
     ],
     'rainbow:automatic_bullet_box': [
-        ['aqua', '每 2 秒检查一次，为物品栏中一把枪械装弹'],
+        ['aqua', '[被动] 每 2 秒为背包内的一把枪自动装弹'],
         ['aqua', '在 Iron 枪械槽位间切换后，切换到的枪械需至少开火一次'],
-        ['aqua', '开火验证成功后计入切槽计数，每 2 层使每 2 秒装弹数 +1（最高 6 发）'],
-        ['aqua', '计数随时间衰减，再次切槽会覆盖未验证的轮换'],
+        ['aqua', '开火后获得 1 层，每 2 层额外装填 1 发，最多 6 发'],
+        ['aqua', '层数随时间减少，开火前再次切枪不计层数'],
         ['gold', '拾取弹药会自动存入盒中，最多储存 256 发'],
         ['gold', '手持缺弹枪械时会自动从盒中取弹供手动换弹']
     ]
@@ -2181,7 +2083,7 @@ ItemEvents.tooltip(event => {
                 if (line[0] === 'aqua') {
                     text.add(2 + index, Text.aqua(line[1]))
                 } else if (line[0] === 'red') {
-                    text.add(2 + index, Text.red(line[1]))
+                    text.add(2 + index, Text.red('[代价] ' + line[1]))
                 } else {
                     text.add(2 + index, Text.gold(line[1]))
                 }
@@ -2211,19 +2113,20 @@ ItemEvents.tooltip(event => {
 const SLOT_SWAP_CURIO_TOOLTIPS = {
     'rainbow:blade_swap_pendant': [
         ['aqua', '在近战武器之间切换后，下一次近战命中伤害 +30%'],
-        ['gold', '需切换为不同近战武器；冷却 2 秒，5 秒内有效']
+        ['gold', '[限制] 需切换为不同近战武器，5 秒内有效'],
+        ['gold', '[冷却] 2 秒']
     ],
     'rainbow:gun_blade_link_badge': [
         ['aqua', '近战切枪后下一次开枪返还 1 发弹药并获得迅捷 I'],
         ['aqua', '枪切近战后下一次近战命中伤害 +25%'],
-        ['gold', '两方向共用冷却 3 秒，5 秒内有效']
+        ['gold', '[冷却] 两方向共用 3 秒，5 秒内有效']
     ],
     'rainbow:rhythm_switch_watch': [
         ['aqua', '3 秒内连续切槽叠加节拍，最高 5 层'],
         ['aqua', '获得迅捷与急迫，每 2 层 +1 级（最高 III）']
     ],
     'rainbow:high_low_step_music_box': [
-        ['aqua', '在低槽 0–2 与高槽 6–8 之间往返切换叠加舞步，最高 4 层'],
+        ['aqua', '[触发] 在快捷栏最左和最右各 3 格间切换，最多叠 4 层舞步'],
         ['aqua', '获得跳跃提升与迅捷 I'],
         ['gold', '4 秒未续切或切入其他槽位会重置舞步']
     ],
@@ -2235,23 +2138,24 @@ const SLOT_SWAP_CURIO_TOOLTIPS = {
     'rainbow:empty_hand_dice': [
         ['aqua', '切到空栏获得 2 秒隐身与迅捷'],
         ['aqua', '空栏切回近战武器后下一次近战命中伤害 +35%'],
-        ['gold', '两方向共用冷却 6 秒']
+        ['gold', '[冷却] 两方向共用 6 秒']
     ],
     'rainbow:tool_rotation_artisan_button': [
         ['aqua', '在不同镐/斧/锹/锄之间切换后获得 5 秒急迫 I'],
         ['gold', '冷却 3 秒']
     ],
     'rainbow:consumable_rotation_vial_pendant': [
-        ['aqua', '从食物或药水切到武器后获得 3 秒生命恢复 I 与迅捷 I'],
+        ['aqua', '[触发] 食物或药水切至武器时，获得再生 I 和迅捷 I 3 秒'],
         ['gold', '冷却 6 秒']
     ],
     'rainbow:weapon_collector_display_case': [
-        ['aqua', '15 秒内切换并收藏 5 种不同武器后获得 10 秒力量 I 与迅捷 I'],
+        ['aqua', '[触发] 15 秒内切换 5 种武器，获得力量 I 和迅捷 I 10 秒'],
         ['gold', '冷却 30 秒']
     ],
     'rainbow:swap_reload_trigger_latch': [
         ['aqua', '切换到未满的 Iron 枪械时立即装填最多 2 发弹药'],
-        ['gold', '消耗背包或原生弹药盒弹药；冷却 3 秒']
+        ['gold', '[代价] 消耗背包或弹药盒里的弹药'],
+        ['gold', '冷却 3 秒']
     ]
 }
 

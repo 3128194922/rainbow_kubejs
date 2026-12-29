@@ -24,6 +24,7 @@
 
 - 新增/修改物品、方块、实体、附魔：先看 [`startup_scripts/Registry/`](startup_scripts/Registry/)，再查对应的 tooltip、配方和事件文件。
 - 修改伤害、闪避、盾反、攻击效果：查 [`startup_scripts/ForgeEvents/`](startup_scripts/ForgeEvents/) 与 [`startup_scripts/shield_parry/`](startup_scripts/shield_parry/)。
+- 新增或修改饰品提示请遵循[饰品提示规范](#饰品提示规范)。
 - 修改饰品技能：查 [`server_scripts/curios_skill_system/Skillwheel.js`](server_scripts/curios_skill_system/Skillwheel.js) 和 [`client_scripts/tooltips.js`](client_scripts/tooltips.js)。
 - 修改配方、战利品、标签：分别查 [`server_scripts/Recipes.js`](server_scripts/Recipes.js)、[`server_scripts/Loot.js`](server_scripts/Loot.js)、[`server_scripts/Tag.js`](server_scripts/Tag.js)。
 - 查找全局工具函数（冷却反射、翻滚、冻结、Curios 读取等）：见 [全局工具库](#全局工具库)。
@@ -138,22 +139,22 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:gluttony_charm` | 暴食之符，根据损失饥饿值提供加成，免疫饥饿伤害 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L211-L219](client_scripts/tooltips.js#L211-L219) |
 | `rainbow:cruncher_charm` | 贪咀护符，消耗饥饿值自动恢复生命值（饥饿值低于 6 时停止） | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L297-L299](client_scripts/tooltips.js#L297-L299) |
 | `rainbow:big_stomach` | 大胃袋，每2个游戏日想吃一种食物：吃下指定食物后生效（食用/饮用速度+50%、饱食度满仍可进食、击退抗性随连击递增），未完成则全部失效且连击清零；任务源数据在玩家 persistentData，多个大胃袋共享同一任务，卸下饰品周期也照常轮换；`PlayerTick.js` 顶部 `BIG_STOMACH_BLACKLIST` 数组可配置想吃食物黑名单（随机命中时自动重选，预置腐肉/蜘蛛眼/毒马铃薯/河豚） | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，任务轮询：[server_scripts/big_stomach/PlayerTick.js](server_scripts/big_stomach/PlayerTick.js)，任务完成检测：[server_scripts/big_stomach/ItemEvents.js](server_scripts/big_stomach/ItemEvents.js)，tooltip：[client_scripts/tooltips.js#L170-L235](client_scripts/tooltips.js#L170-L235) |
-| `rainbow:hero_charm` | 武器大师勋章，根据手持武器攻速提供不同加成 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L166-L168](client_scripts/tooltips.js#L166-L168) |
+| `rainbow:hero_charm` | 英雄勋章，攻击伤害 +10%，主手持物时按攻速追加穿透或伤害 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L166-L168](client_scripts/tooltips.js#L166-L168) |
 | `rainbow:lucky_charm` | 幸运符文，获得幸运 III 效果，时运 +3 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
 | `rainbow:mining_charm` | 猎宝者护符，时运 +3，触手距离 +2.15，挖掘速度 +10%；每 5 秒以 Dyeing 世界坐标矩形油漆标记附近 Lootr 箱子，透墙常亮，6 秒未刷新时由 Dyeing 自带计时器移除 | 注册与探测：[startup_scripts/mining_charm/main.js](startup_scripts/mining_charm/main.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
 | `rainbow:monster_charm` | 怪物猎人勋章，每 10 秒获得吸收，按键召唤 EasyNPC 佣兵（复制玩家皮肤） | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L157-L213](server_scripts/curios_skill_system/Skillwheel.js#L157-L213)，tooltip：[client_scripts/tooltips.js#L228-L236](client_scripts/tooltips.js#L228-L236) |
 | `rainbow:daawnlight_spirit_origin` | 曙旼始灵，每 10 秒标记周围敌对生物，被标记生物受远程伤害翻倍 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L156-L158](client_scripts/tooltips.js#L156-L158) |
 | `rainbow:despair_insignia` | 极限证章，幸运 -25、抢夺 +1、时运 +1、经验获取 +400%，护甲和护甲韧性 -50%，造成伤害 -50% | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，伤害：[startup_scripts/ForgeEvents/handleDespairInsigniaDeath.js](startup_scripts/ForgeEvents/handleDespairInsigniaDeath.js) |
 | `rainbow:reload_core` | 装填核心，充能后使用取消霰弹枪冷却 10 秒 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L397-L406](server_scripts/curios_skill_system/Skillwheel.js#L397-L406)，tooltip：[client_scripts/tooltips.js#L268-L270](client_scripts/tooltips.js#L268-L270) |
-| `rainbow:short_core` | 连射核心，充能后大幅提升手摇弩射速 10 秒 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L409-L418](server_scripts/curios_skill_system/Skillwheel.js#L409-L418)，tooltip：[client_scripts/tooltips.js#L275-L279](client_scripts/tooltips.js#L275-L279) |
+| `rainbow:short_core` | 小滴答（连射核心），轮盘消耗 100 点能量，提升手摇弩射速并增加 10% 箭矢伤害，持续 10 秒 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L409-L418](server_scripts/curios_skill_system/Skillwheel.js#L409-L418)，tooltip：[client_scripts/tooltips.js#L275-L279](client_scripts/tooltips.js#L275-L279) |
 | `rainbow:lyre` | 天琴座（子菜单技能），4 种技能：鼓舞/战曲/小奏/终曲 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L551-L592](server_scripts/curios_skill_system/Skillwheel.js#L551-L592) |
 | `rainbow:eye_of_satori` | 觉之瞳，读心标记怪物，增强友军，开关式激活 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L500-L509](server_scripts/curios_skill_system/Skillwheel.js#L500-L509)，tooltip：[client_scripts/tooltips.js#L300-L302](client_scripts/tooltips.js#L300-L302) |
 | `rainbow:lilith_hug` | 莉莉丝之拥，变为吸血鬼 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L293-L296](client_scripts/tooltips.js#L293-L296) |
 | ~~`rainbow:sculk_affinity`~~ | 幽匿护符（**注册、标签、监守者免仇恨逻辑、tooltip 均已注释停用**）：原效果为站在幽匿方块上 +20% 移动速度、每秒恢复 10 点生命值、监守者不会攻击你 | 注册：[startup_scripts/Registry/Registry_curios.js#L925-L968](startup_scripts/Registry/Registry_curios.js)（注释），监守者逻辑：[startup_scripts/ForgeEvents.js#L84-L90](startup_scripts/ForgeEvents.js)（注释），tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js)（注释） |
 | `rainbow:gravity_core` | 重力核心，空中潜行增加重力快速落地，落地造成范围伤害 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L595-L603](server_scripts/curios_skill_system/Skillwheel.js#L595-L603)，tooltip：[client_scripts/tooltips.js#L117-L127](client_scripts/tooltips.js#L117-L127) |
-| `rainbow:giants_ring` | 巨人戒指，体型 x1.5，步高 +1，冲刺踩踏周围生物；践踏伤害 = 10 + 动能伤害 + 佩戴者最大生命 10% | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
+| `rainbow:giants_ring` | 巨人戒指，体型缩放 +150%，步高 +1 格，冲刺踩踏周围生物；践踏伤害 = 10 + 动能伤害 + 佩戴者最大生命 10% | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
 | `rainbow:moai_charm` | 石鬼像，生物碰撞箱对你无影响 | tooltip：[client_scripts/tooltips.js#L189-L194](client_scripts/tooltips.js#L189-L194) |
-| `rainbow:chronos` | 发条怀表，记录最近 5 秒的位置/血量/饱食度，右键快速倒带回溯 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L216-L344](server_scripts/curios_skill_system/Skillwheel.js#L216-L344)，tooltip：[client_scripts/tooltips.js#L315-L322](client_scripts/tooltips.js#L315-L322) |
+| `rainbow:chronos` | 发条怀表，轮盘发动时停，潜行发动回溯最近 5 秒的位置、生命和饱食度 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L216-L344](server_scripts/curios_skill_system/Skillwheel.js#L216-L344)，tooltip：[client_scripts/tooltips.js#L315-L322](client_scripts/tooltips.js#L315-L322) |
 | `rainbow:mini_moon` | 迷你月球，右键牵引周围生物，潜行右键推开生物 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L606-L651](server_scripts/curios_skill_system/Skillwheel.js#L606-L651)，tooltip：[client_scripts/tooltips.js#L445-L452](client_scripts/tooltips.js#L445-L452) |
 | `rainbow:sprite` | 雪碧，移动时 +10 护甲 / +3 攻击 / +50% 击退抗性 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L453-L456](client_scripts/tooltips.js#L453-L456) |
 | `rainbow:ancientaegis` | 远古之庇护，使用 MineTeam 非白色队伍；白队伍视为默认无队伍；右键提示前往物品栏队伍图标；同一非白色队伍内佩戴者平均分担伤害，转移部分为魔法伤害 | 注册：[startup_scripts/Registry/Registry_curios.js](startup_scripts/Registry/Registry_curios.js)，队伍与伤害：[server_scripts/rainbow/ancientaegis/main.js](server_scripts/rainbow/ancientaegis/main.js)、[startup_scripts/ForgeEvents/onPlayerHurt.js](startup_scripts/ForgeEvents/onPlayerHurt.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js) |
@@ -174,7 +175,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | `rainbow:frozen_heart` | 霜冻之心，技能：召唤幼年 chilled 佣兵 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
 | `rainbow:gritty_heart` | 沙蚀之心，技能：召唤幼年尸壳佣兵 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
 | `rainbow:gunk_heart` | 粘液之心，技能：召唤幼年腐烂僵尸佣兵 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
-| `rainbow:rotten_heart` | 腐烂之心，技能：召唤幼年僵尸佣兵 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
+| `rainbow:rotten_heart` | 腐烂之心，非白色队伍可召唤幼年僵尸佣兵，生命低于 20 点时提高生命上限 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，技能：[server_scripts/curios_skill_system/Skillwheel.js#L44-L80](server_scripts/curios_skill_system/Skillwheel.js#L44-L80) |
 | `rainbow:wind_pressure_charm` | 风压护符（charm）：Living Wind 风强 >= 0.8 时护甲 +3、击退抗性 +30%；风暴前沿期间移动速度 +10% | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，tooltip：[client_scripts/tooltips.js](client_scripts/tooltips.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
 | `rainbow:still_air_pendant` | 静风坠饰（charm）：风强 <= 0.10 时移动速度 +12%、台阶高度 +0.5 | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
 | `rainbow:wind_erosion_charm` | 风蚀护符（charm）：摔落伤害按风强分档减免（>=0.3 -30%，>=0.9 -60%，>=1.3 完全免疫） | 注册与逻辑：[startup_scripts/wind_artifacts/main.js](startup_scripts/wind_artifacts/main.js)，测试：[tests/wind_artifacts.test.cjs](tests/wind_artifacts.test.cjs) |
@@ -248,7 +249,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 
 | 物品ID | 说明 | 实现位置 |
 |--------|------|----------|
-| `rainbow:ice_tea` | 牢大冰红茶，获得曼巴之力 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L243-L249](server_scripts/Recipes.js#L243-L249) |
+| `rainbow:ice_tea` | 冰红茶，饮用获得 180 秒曼巴之力，佩戴时按移速调整攻击伤害并追加动能伤害 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L243-L249](server_scripts/Recipes.js#L243-L249) |
 | `rainbow:tengzou_noodles` | 滕州大肉面，回复 20 饥饿值，给予滋养和舒适效果 3 分钟 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
 | `rainbow:monster_meat` | 血肉，回复 5 饥饿值，怪物化状态下显示为"人肉" | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，tooltip：[client_scripts/tooltips.js#L237-L244](client_scripts/tooltips.js#L237-L244) |
 
@@ -419,7 +420,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 技能饰品 | 效果 | 冷却 | 代码行 |
 |----------|------|------|--------|
 | 心脏系列 x5 | 召唤对应幼年佣兵（铁剑+皮革头盔+消失诅咒） | 20s | L53 |
-| 发条怀表 `rainbow:chronos` | 5 秒时间回溯 + 重置最近结构 | - | L125 |
+| 发条怀表 `rainbow:chronos` | 半径 8 格时停 10 秒，潜行回溯最近 5 秒 | 时停 120 秒，回溯 20 秒 | L158 |
 | 信标球 `rainbow:beacon_ball` | 信标光柱效果 | - | L305 |
 | 装填核心 | 消耗 100 能量获得装填 Buff | 10s | L358 |
 | 连射核心 | 消耗 100 能量获得连射 Buff | 10s | L367 |
@@ -945,6 +946,47 @@ recipes: [
 | 数据库不可用 | 直接放行、不锁定，避免玩家被永久困在观察者模式 |
 
 > 注意：密码通过聊天栏指令输入，会留在客户端聊天记录与服务器日志中；本系统只保证数据库侧不落明文。
+
+---
+
+## 饰品提示规范
+
+KubeJS 新增的饰品统一用《泰拉瑞亚》式短句概括用途，用《以撒的结合》EID 式分行列出触发条件、精确数值和例外。玩家不按键也要能判断是否值得佩戴。
+
+### 首屏与详情
+
+- 第一行写 `[被动]`、`[触发]` 或 `[主动]`，后接一句完整效果。常驻属性和环境条件用被动，命中、受击、饮酒等事件用触发，需要玩家操作的技能用主动。兼有两种效果时，先说主动操作，再列常驻效果。
+- 正文最多三条时全部显示。超过三条且有可隐藏内容时，保留首句、所有 `[代价]` 和实时状态，末行显示 `按[SHIFT]查看详细`。按住 SHIFT 后补齐细节。自动换行和实时状态不计入条数，背景文字计入。
+- 每行只说一个规则。先交代对谁、何时、产生什么效果，再补概率、持续时间、范围、叠加上限、重置条件与冷却。首句尽量控制在 24 个汉字内，切勿以「开启某机制」「获得加成」或素材署名开头。
+- 使用 `攻击伤害 +3`、`移速 +15%`、`伤害 ×1.2`、`持续 5 秒`、`半径 8 格`、`最多 5 层`。区分点数与格数、当前值与上限。20 tick 换算为 1 秒。正文用游戏内中文名称，不写代码标识、内部计数流程、调试信息或未实现的效果。
+- Curios 已显示栏位，无需再写「佩戴于 charm 栏位」。默认层和详情共用同一组数据，不手写 SHIFT 或 ALT 提示，不在注册脚本另加重复的 `.tooltip()`。
+
+| 源文案标记 | 呈现 | 适用内容 |
+|---|---|---|
+| `[主动]` / `[触发]` / `[被动]` | 金色类型，白色正文，水蓝数值 | 核心操作或效果 |
+| 不带标记 | 圆点分行 | 额外收益、联动和具体算法 |
+| `[代价]` | 红色，始终可见 | 消耗、属性惩罚、无法卸下、强制结算。敌人受到的减益属于收益 |
+| `[限制]` / `[冷却]` | 灰色，保留标签 | 互斥、作用对象、共用冷却、失效条件 |
+| `[当前状态]` | 空一行后用水蓝色显示 | 从本件物品或当前玩家读取的层数、储量和进度，多个读数共用一个标题 |
+| `[背景]` | 深灰，放在最后 | 可选趣味句或署名，不承载玩法规则 |
+
+### 添加与验收
+
+1. 对照注册属性、事件处理和 [技能轮盘](server_scripts/curios_skill_system/Skillwheel.js) 核实倍率、范围、单位和分支条件。将 ID 加入 [统一渲染器](client_scripts/rainbow_accessory_tooltips/main.js) 的 `DEFAULT_CHARM_IDS` 或 `SLOT_OVERRIDES`。实际栏位由 Curios 标签决定，同时检查 [Tag.js](server_scripts/Tag.js) 后置添加的物品。
+2. 在 [tooltips.js](client_scripts/tooltips.js) 已接入 `wrapLegacyEvent` 的回调中添加说明。已有专题表继续在对应表内维护。使用显式标记，避免依赖旧文案自动推断。下例为借风符的写法。
+
+```js
+event.addAdvanced('rainbow:borrowed_wind', (item, advanced, text) => {
+    text.add('[主动] 立即恢复 1 次翻滚充能')
+    text.add('[代价] 消耗 3 格饥饿值')
+    text.add('[限制] 充能已满时无效，兑换后至少保留 7 点饥饿值')
+    text.add('[冷却] 30 秒')
+    text.add('[背景] 风不白借，粮不白吃')
+})
+```
+
+3. 本例首屏只显示主动效果、饥饿代价和展开提示。动态读数另用 `text.add('[当前状态] 已储存弹药：' + stored + ' / 256')`，缺少数据时给出合理默认值。回调只读取数据，不修改物品或玩家。
+4. 在本仓库执行 `node --test tests/rainbow_accessory_tooltip_format.test.cjs`。同步至隔离 TestClient，核对默认行、展开内容、状态变化、重复栏位和脚本日志。改动注册脚本须完整重启。虚拟 SHIFT 不会改变原版键盘状态，验收记录需区分单元测试与实际按键观察。
 
 ---
 

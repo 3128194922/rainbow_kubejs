@@ -14,7 +14,7 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:guardian_echo': {
             slot: '饰品 · hands',
-            lines: ['§b盾反成功：获得 4 点吸收', '§b6 格内队友获得 2 点吸收', '§8冷却 20 秒']
+            lines: ['[触发] 盾反成功：获得 4 点吸收', '§b6 格内队友获得 2 点吸收', '§8冷却 20 秒']
         },
         'rainbow:sanctuary_ward': {
             slot: '饰品 · back',
@@ -22,11 +22,11 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:horn_of_plenty': {
             slot: '饰品 · belt',
-            lines: ['§a收割成熟作物：15% 额外产物', '§a10% 概率自动补种']
+            lines: ['[触发] 收割成熟作物：15% 额外产物', '§a10% 概率自动补种']
         },
         'rainbow:scavenger_magnet': {
             slot: '饰品 · charm',
-            lines: ['§b5 格内掉落物自动吸附', '§7每 10 tick 低频执行']
+            lines: ['每 0.5 秒吸附一次 5 格内的掉落物']
         },
         'rainbow:tidal_gills': {
             slot: '饰品 · feet',
@@ -34,15 +34,15 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:molten_ward': {
             slot: '饰品 · charm',
-            lines: ['§c火焰伤害 -30%', '§c熔岩伤害 -50%', '§6受火焰伤害后获得 3 秒抗火', '§8冷却 30 秒']
+            lines: ['火焰伤害 -30%，熔岩伤害 -50%', '§6受火焰伤害后获得 3 秒抗火', '§8冷却 30 秒']
         },
         'rainbow:dawn_ring': {
             slot: '饰品 · rings（Cataclysm 双戒槽）',
-            lines: ['§e白天：伤害 +8%、护甲 +1', '§e夜晚：移速 +5%', '§8与月蚀指环同时佩戴：暴击率 +5%、移速 +3%']
+            lines: ['§e白天：伤害 +8%、护甲 +1', '§e夜晚：移速 +5%', '与月蚀指环同时佩戴：暴击率 +5%、移速 +3%']
         },
         'rainbow:dusk_ring': {
             slot: '饰品 · rings（Cataclysm 双戒槽）',
-            lines: ['§e夜晚：暴击率 +8%、暴击伤害 +10%', '§e白天：攻速 +5%', '§8与日冕指环同时佩戴：暴击率 +5%、移速 +3%']
+            lines: ['§e夜晚：暴击率 +8%、暴击伤害 +10%', '§e白天：攻速 +5%', '与日冕指环同时佩戴：暴击率 +5%、移速 +3%']
         },
         'rainbow:storm_barometer': {
             slot: '饰品 · head',
@@ -50,15 +50,15 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:ember_echo': {
             slot: '饰品 · charm',
-            lines: ['§6受到火焰/熔岩伤害叠余烬，最多 5 层', '§6下次近战消耗全部层数：每层伤害 +6% 并点燃 3 秒', '§8触发后冷却 15 秒']
+            lines: ['[触发] 受到火焰或熔岩伤害时叠余烬，最多 5 层', '§6下次近战消耗全部层数：每层伤害 +6% 并点燃 3 秒', '§8触发后冷却 15 秒']
         },
         'rainbow:pack_hunter': {
             slot: '饰品 · charm',
-            lines: ['§b宠物/召唤物击杀叠猎杀，最多 5 层', '§b每层宠物伤害 +2%', '§a满 5 层后下一次宠物攻击额外 +20%']
+            lines: ['[触发] 宠物或召唤物击杀时叠猎杀，最多 5 层', '§b每层宠物伤害 +2%', '§a满 5 层后下一次宠物攻击额外 +20%']
         },
         'rainbow:hunters_mark': {
             slot: '饰品 · head',
-            lines: ['§c主动标记视线内目标 10 秒', '§c你对其伤害 +15%', '§a目标死亡返还 30 秒冷却', '§8冷却 45 秒']
+            lines: ['[主动] 标记目标 10 秒，你对其造成的伤害 +15%', '[限制] 只能标记视线内的目标', '§a目标死亡返还 30 秒冷却', '§8冷却 45 秒']
         },
         'rainbow:terrain_weaver': {
             slot: '饰品 · belt',
@@ -70,11 +70,11 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:two_handed_oath': {
             slot: '饰品 · hands',
-            lines: ['§c双手武器且副手为空：伤害 +10%、护甲穿透 +1、攻速 -5%', '§b副手持盾：护甲 +2']
+            lines: ['副手为空时，双手武器伤害 +10%、护甲穿透 +1', '[代价] 此时攻速 -5%', '§b副手持盾：护甲 +2']
         },
         'rainbow:void_anchor': {
             slot: '饰品 · feet',
-            lines: ['§b记录最近安全地面', '§d掉入虚空时传送回安全位置', '§8冷却 5 分钟']
+            lines: ['[触发] 掉入虚空时，传送回最近的安全落脚点', '§8冷却 5 分钟']
         }
     }
 

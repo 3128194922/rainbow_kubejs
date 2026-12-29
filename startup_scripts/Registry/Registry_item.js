@@ -13,8 +13,7 @@ StartupEvents.registry("item", event => {
 
     // 牢大饮料 (冰红茶)
     event.create('rainbow:ice_tea', 'basic')
-        .tooltip("§6获得曼巴之力，攻击带有根据速度的伤害加成和肘击音效")
-        .tooltip("§7想你了，牢大")
+        // 冰红茶既可饮用也可佩戴，提示统一在 client_scripts/tooltips.js 维护。
         .maxStackSize(1)
         .rarity('epic')
         .useAnimation('drink')
@@ -153,9 +152,7 @@ StartupEvents.registry("item", event => {
 
     // 黏液棒：具有多种功能（生成平台、救生罩、脱装备）
     event.create("rainbow:slime_rod", "sword").unstackable().glow(true).attackDamageBonus(0.0).attackDamageBaseline(0.0)
-        .tooltip("右键：生成救生平台")
-        .tooltip("潜行右键：生成救生罩")
-        .tooltip("左键：脱下实体装备")
+        // 效果与操作统一由 client_scripts/tooltips.js 显示。
         .tag("curios:charm")
 
     // 饕餮之锅已迁移至 MysticArtifacts（mysticartifacts:eldritch_pan）；旧注册保留供对照。

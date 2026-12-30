@@ -372,6 +372,12 @@ ItemEvents.tooltip((event) => {
             text.add(5, Text.darkGray("势未尽，力不散"));
         }
     })
+    // 余命图腾：保护窗口与冷却都在服务端结算。
+    event.addAdvanced('rainbow:last_light_charm', (item, advanced, text) => {
+        text.add('[主动] 激活后 3 秒内触发一次不死图腾保命')
+        text.add('[冷却] 60 秒')
+        text.add('[限制] 虚空等可绕过图腾的伤害仍会致死')
+    })
     // 借风符：主动技能用饥饿换一次翻滚充能。
     event.addAdvanced('rainbow:borrowed_wind', (item, advanced, text) => {
         text.add("[主动] 立即恢复 1 次翻滚充能")

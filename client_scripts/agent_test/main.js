@@ -180,6 +180,7 @@
             if (runId.indexOf('pwsp-dismas-scarf-') === 0) return
             if (runId.indexOf('pwsp-blood-demon-heart-') === 0) return
             if (runId.indexOf('pwsp-forehead-guard-') === 0) return
+            if (runId.indexOf('pwsp-last-light-') === 0) return
             if (runId.indexOf('pwsp-wine-gourd-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)

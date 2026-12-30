@@ -39,7 +39,7 @@
         'rainbow:haste_hourglass', 'rainbow:heavy_bullet', 'rainbow:hero_charm', 'rainbow:homeward_compass',
         'rainbow:horn_of_plenty', 'rainbow:hunter_charm', 'rainbow:inertia_core', 'rainbow:infernotooth_necklace',
         'rainbow:journal_scholar', 'rainbow:kuchiyosenojutsu', 'rainbow:lava_walker_emblem',
-        'rainbow:legendary_hunter_charm', 'rainbow:libra', 'rainbow:lilith_hug', 'rainbow:living_gauntlet',
+        'rainbow:last_light_charm', 'rainbow:legendary_hunter_charm', 'rainbow:libra', 'rainbow:lilith_hug', 'rainbow:living_gauntlet',
         'rainbow:lpecac', 'rainbow:lucky_charm', 'rainbow:lunar_pendant', 'rainbow:mag_rail_coil',
         'rainbow:magma_pendant', 'rainbow:mini_moon', 'rainbow:mining_charm', 'rainbow:moai_charm',
         'rainbow:molten_ward', 'rainbow:necklace_of_heart', 'rainbow:ninja_tools', 'rainbow:oceantooth_necklace',

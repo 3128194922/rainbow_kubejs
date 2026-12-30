@@ -281,9 +281,16 @@
                 }).then(function () {
                     const title = String(document.getElementById('paper-title').getTextContent()).trim()
                     check(title !== '', 'reused board detail paper title is empty')
+                    const viewport = document.getViewport()
+                    const viewportWidth = Number(viewport.layoutWidth())
+                    const viewportHeight = Number(viewport.layoutHeight())
                     const paper = rectOfQuery(document, '.quest-paper')
-                    record('board:detail', 'title=' + title + ', quest-paper=' + paper.width + 'x' + paper.height)
-                    check(paper.width > 600, 'detail paper is too narrow: ' + paper.width)
+                    record('board:detail', 'title=' + title + ', viewport=' + viewportWidth + 'x' + viewportHeight +
+                        ', quest-paper=' + paper.width + 'x' + paper.height)
+                    check(paper.width >= viewportWidth * 0.4, 'detail paper is too narrow: ' + paper.width +
+                        ' for viewport ' + viewportWidth)
+                    check(paper.height >= viewportHeight * 0.7, 'detail paper is too short: ' + paper.height +
+                        ' for viewport ' + viewportHeight)
                     return page.screenshot().capture(screenshotPath('hunting-board-ui-detail')).then(function () {
                         record('screenshot:hunting-board-ui-detail', screenshotPath('hunting-board-ui-detail'))
                     })

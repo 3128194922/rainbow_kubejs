@@ -1,4 +1,4 @@
-// 酒葫芦专属力量效果：图标复用酒葫芦饰品图案，每级增加 3 点攻击伤害。
+// 酒葫芦专属力量效果：每级提高 3% 总攻击伤害，图标复用饰品图案。
 const WINE_GOURD_STRENGTH_EFFECT_ID = 'rainbow:wine_gourd_strength'
 
 StartupEvents.registry('mob_effect', event => {
@@ -8,7 +8,7 @@ StartupEvents.registry('mob_effect', event => {
         .modifyAttribute(
             'minecraft:generic.attack_damage',
             'wine_gourd_strength',
-            3.0,
-            'addition'
+            0.03,
+            'multiply_total'
         )
 })

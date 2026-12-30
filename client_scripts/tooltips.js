@@ -1480,10 +1480,10 @@ ItemEvents.tooltip((event) => {
     })
     // 酒葫芦
     // 机制：佩戴于 charm 栏位时，成功饮用酒类（#brewinandchewin:fermented_drinks）后，
-    // 按当前醉酒等级附加力量效果；触发后 1 秒内无法再饮用任何酒类（startup_scripts/rainbow/wine_gourd/main.js）
+    // 力量按醉酒等级增加攻击力；触发后 1 秒内无法再饮用任何酒类（startup_scripts/rainbow/wine_gourd/main.js）
     event.addAdvanced('rainbow:wine_gourd', (item, advanced, text) => {
         text.add("[触发] 饮酒后获得力量，持续 5 秒")
-        text.add("力量等级等于当前醉酒等级")
+        text.add("每级醉酒使攻击力 +3%")
         text.add("[冷却] 所有酒类共用 1 秒冷却")
     })
     // 亵渎十字架

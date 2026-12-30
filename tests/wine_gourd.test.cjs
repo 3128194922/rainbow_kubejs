@@ -226,9 +226,10 @@ test('酒葫芦注册了 charm 栏位、中文名、tooltip 与饰品提示条�
 
   const lang = fs.readFileSync(path.join(root, 'assets', 'rainbow', 'lang', 'zh_cn.json'), 'utf8');
   assert.match(lang, /"item\.rainbow\.wine_gourd": "酒葫芦"/);
+  assert.match(lang, /"effect\.rainbow\.wine_gourd_strength\.description": "每级增加 3% 攻击力"/);
 
   const tooltips = fs.readFileSync(path.join(root, 'client_scripts', 'tooltips.js'), 'utf8');
-  assert.match(tooltips, /event\.addAdvanced\('rainbow:wine_gourd'/);
+  assert.match(tooltips, /event\.addAdvanced\('rainbow:wine_gourd'[\s\S]*?每级醉酒使攻击力 \+3%/);
 
   const accessoryTooltips = fs.readFileSync(
     path.join(root, 'client_scripts', 'rainbow_accessory_tooltips', 'main.js'),
@@ -237,12 +238,11 @@ test('酒葫芦注册了 charm 栏位、中文名、tooltip 与饰品提示条�
   assert.match(accessoryTooltips, /'rainbow:wine_gourd'/);
 });
 
-test('酒葫芦专属力量效果注册为增加攻击伤害的自定义效果，并使用饰品图标', () => {
+test('酒葫芦专属力量每级提高 3% 总攻击伤害，并使用饰品图标', () => {
   const effect = fs.readFileSync(path.join(root, 'startup_scripts', 'rainbow', 'wine_gourd', 'effect.js'), 'utf8');
   const iconPath = path.join(root, 'assets', 'rainbow', 'textures', 'mob_effect', 'wine_gourd_strength.png');
   assert.match(effect, /rainbow:wine_gourd_strength/);
-  assert.match(effect, /minecraft:generic\.attack_damage/);
-  assert.match(effect, /3\.0/);
+  assert.match(effect, /\.modifyAttribute\(\s*'minecraft:generic\.attack_damage',\s*'wine_gourd_strength',\s*0\.03,\s*'multiply_total'\s*\)/);
   assert.equal(fs.existsSync(iconPath), true);
   assert.deepEqual(
     fs.readFileSync(iconPath),

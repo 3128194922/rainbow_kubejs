@@ -7,7 +7,8 @@
  *      获得与当前 brewinandchewin:tipsy 等级相同的力量效果，持续约 5 秒；
  *   3. 触发后所有酒类（以 brewinandchewin:vodka 验证）进入 1 秒原版物品冷却，
  *      冷却期间无法开始饮用；
- *   4. 冷却结束后可再次饮用酒类并刷新力量效果。
+ *   4. 冷却结束后可再次饮用酒类并刷新力量效果；
+ *   5. 持同一把武器时，酒葫芦力量 I 和 II 分别使攻击力提高 3% 和 6%。
  */
 (function () {
     if (typeof PlaywrightTest === 'undefined') {
@@ -19,7 +20,8 @@
         return
     }
 
-    const STRENGTH_DESCRIPTION_ID = 'effect.minecraft.strength'
+    const STRENGTH_EFFECT_ID = 'rainbow:wine_gourd_strength'
+    const STRENGTH_DESCRIPTION_ID = 'effect.rainbow.wine_gourd_strength'
     const TIPSY_DESCRIPTION_ID = 'effect.brewinandchewin.tipsy'
 
     let page = null
@@ -106,6 +108,21 @@
         return state
     }
 
+    function readAttackDamage() {
+        let attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation('minecraft:generic.attack_damage'))
+        return Number(serverPlayer().getAttributeValue(attribute))
+    }
+
+    function verifyAttackBonus(attackWithoutEffect, level) {
+        return command('effect give @s ' + STRENGTH_EFFECT_ID + ' 5 ' + (level - 1)).then(function () {
+            let attack = readAttackDamage()
+            let expected = attackWithoutEffect * (1 + 0.03 * level)
+            assertProbe(Math.abs(attack - expected) < 0.0001,
+                'attack damage at level ' + level + ': expected ' + expected + ', got ' + attack)
+            record('attack-bonus-level-' + level, 'base=' + attackWithoutEffect + ', actual=' + attack)
+        })
+    }
+
     // DevWorld 可能残留死亡界面（Pitfalls #184）：点击世界后先轮询 GUI，命中 DeathScreen 则重生。
     function settleInitialScreen(attempts) {
         return page.waitForTimeout(1000).then(function () {
@@ -164,6 +181,7 @@
 
     function runScenario() {
         let summary = {}
+        let attackWithoutEffect = 0
         return enterWorld(String(PlaywrightTest.worldName())).then(function () {
             stage = 'prepare'
             return command('gamerule sendCommandFeedback true')
@@ -271,6 +289,26 @@
             return command('item replace entity @s hotbar.0 with minecraft:air')
         }).then(function () {
             return command('item replace entity @s hotbar.1 with minecraft:air')
+        }).then(function () {
+            stage = 'verify-attack-bonus'
+            return command('item replace entity @s hotbar.0 with minecraft:iron_sword')
+        }).then(function () {
+            return page.inventory().selectHotbar(0)
+        }).then(function () {
+            return page.waitForTimeout(500)
+        }).then(function () {
+            // 在同一装备和持握状态下读取服务端属性，避免将换手计入增益。
+            attackWithoutEffect = readAttackDamage()
+            assertProbe(attackWithoutEffect > 0, 'baseline attack damage must be positive')
+            return verifyAttackBonus(attackWithoutEffect, 1)
+        }).then(function () {
+            return verifyAttackBonus(attackWithoutEffect, 2)
+        }).then(function () {
+            return command('effect clear @s ' + STRENGTH_EFFECT_ID)
+        }).then(function () {
+            return command('item replace entity @s hotbar.0 with minecraft:air')
+        }).then(function () {
+            return command('kubejs errors')
         }).then(function () {
             PlaywrightTest.finish('PASS', 'wine gourd drink trigger verified: ' + JSON.stringify(summary))
         })

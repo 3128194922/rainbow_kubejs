@@ -1511,12 +1511,12 @@ ItemEvents.tooltip((event) => {
         text.add(3, Text.gray("  特殊状态独立显示，无视目标药水免疫"));
     })
     // 古圣头骨
-    // 机制：受到的所有伤害转为债务，每 0.5 秒以真实伤害结算剩余债务的 20%
+    // 机制：受到的所有伤害转为债务，每 0.5 秒以法术伤害结算剩余债务的 20%
     // （startup_scripts/ForgeEvents/handleAncientSkull.js，NBT AncientSkullDebt）
     event.addAdvanced('rainbow:ancient_skull', (item, advanced, text) => {
         text.add(1, Text.aqua("[触发] 受伤时，将伤害转为等量债务"));
-        text.add(2, Text.aqua("[代价] 每 0.5 秒以真实伤害偿还剩余债务的 20%"));
-        text.add(3, Text.gray("  真实伤害无视护甲、抗性与保护附魔"));
+        text.add(2, Text.aqua("[代价] 每 0.5 秒以法术伤害偿还剩余债务的 20%"));
+        text.add(3, Text.gray("  法术伤害无视护甲，但受抗性与保护附魔影响"));
         text.add(4, Text.gold("[代价] 债务还清前无法卸下，强制卸下立即结清"));
         let debt = 0;
         try {

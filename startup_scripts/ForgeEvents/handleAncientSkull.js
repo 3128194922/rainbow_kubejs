@@ -7,8 +7,8 @@
 //      而是等量存入饰品 NBT 的 AncientSkullDebt。
 //   2. curioTick 每 10 tick（0.5 秒）以自定义伤害类型 rainbow:ancient_skull
 //      结算“剩余债务的 20%”（最少 0.5 点，剩余不足 0.01 时一次结清）。
-//   3. 该伤害类型带 bypasses_armor / bypasses_effects / bypasses_resistance /
-//      bypasses_enchantments tag，为真实伤害。
+//   3. 该伤害类型只带 bypasses_armor tag，按法术伤害结算：无视护甲，
+//      仍受抗性与保护附魔影响（与原版 magic 及整合包 holy_magic 一致）。
 //   4. 债务未清零时 canUnequip 返回 false；强制卸下时由 onUnequip 立即结算全部债务。
 // 递归防护：
 //   - 伤害类型 msgId 为 'ancient_skull'，处理器直接跳过；
@@ -121,12 +121,12 @@ function ancientSkullCreateDamageSource(player) {
 }
 
 /**
- * 对佩戴者结算一次真实伤害（清空无敌帧并在结束后还原）。
+ * 对佩戴者结算一次法术伤害（清空无敌帧并在结束后还原）。
  * @param {Internal.Player} player 佩戴者
  * @param {number} amount 伤害值
  * @returns {boolean} 是否成功结算
  */
-function ancientSkullDealTrueDamage(player, amount) {
+function ancientSkullDealDebtDamage(player, amount) {
     if (!(amount > 0)) return false;
 
     let key = player.getUuid().toString();
@@ -223,7 +223,7 @@ function ancientSkullCurioTick(slotContext, stack) {
         if (payment < ANCIENT_SKULL_MIN_PAY) payment = ANCIENT_SKULL_MIN_PAY;
         if (payment >= debt - ANCIENT_SKULL_DEBT_EPSILON) payment = debt;
 
-        if (ancientSkullDealTrueDamage(player, payment)) {
+        if (ancientSkullDealDebtDamage(player, payment)) {
             ancientSkullSetDebt(stack, Math.max(0, debt - payment));
         }
     } catch (e) {
@@ -252,7 +252,7 @@ function ancientSkullSettleAll(player, stack) {
             return;
         }
 
-        if (ancientSkullDealTrueDamage(player, debt)) {
+        if (ancientSkullDealDebtDamage(player, debt)) {
             ancientSkullSetDebt(stack, 0);
         }
     } catch (e) {

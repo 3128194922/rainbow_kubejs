@@ -29,7 +29,7 @@ startup_scripts/
    ├─ handleDespairInsigniaDeath.js # 极限证相关受伤逻辑
    ├─ handleTheBible.js           # 圣经伤害抵消
    ├─ handleBigStomach.js         # 大胃袋伤害抵消
-   ├─ handleAncientSkull.js       # 古圣头骨：伤害转债务与真实伤害结算
+   ├─ handleAncientSkull.js       # 古圣头骨：伤害转债务与法术伤害结算
    ├─ handleUnholyCross.js        # 亵渎十字架：额外 1 点真实伤害
    ├─ handleCoreCharging.js       # 核心充能和狂怒面具逻辑
    ├─ handleNonPlayerDamage.js    # 非玩家攻击者伤害处理

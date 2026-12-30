@@ -23,7 +23,9 @@ const MAGIC_DAMAGE_TYPES = {
     'magic': true, 'indirectMagic': true, 'indirect_magic': true, 'dragon_breath': true,
     'wither': true, 'wither_skull': true, 'freeze': true, 'sting': true,
     // 圣十字架拆分伤害的法术段使用自定义 message_id。
-    'holy_magic': true
+    'holy_magic': true,
+    // 古圣头骨债务结算为法术伤害，message_id 为 'ancient_skull'。
+    'ancient_skull': true
 };
 const TRUE_DAMAGE_TYPES = {
     'out_of_world': true, 'generic': true, 'bad_respawn_point': true, 'starve': true, 'dry_out': true, 'sonic_boom': true,
@@ -34,7 +36,6 @@ const TRUE_DAMAGE_TYPES = {
 const TRUE_DAMAGE_TYPE_IDS = [
     'rainbow:holy_true',
     'rainbow:unholy_cross',
-    'rainbow:ancient_skull',
     'rainbow:dismas_scarf'
 ];
 // 雷电伤害统一显示为浅蓝色，与 electric_compat 的电系判定保持一致。

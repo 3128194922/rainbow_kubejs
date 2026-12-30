@@ -177,6 +177,7 @@
             if (runId.indexOf('pwsp-optperf-') === 0) return
             if (runId.indexOf('pwsp-shadowperf-') === 0) return
             if (runId.indexOf('pwsp-swayperf-') === 0) return
+            if (runId.indexOf('pwsp-hq-ui-') === 0) return
             if (runId.indexOf('pwsp-dismas-scarf-') === 0) return
             if (runId.indexOf('pwsp-blood-demon-heart-') === 0) return
             if (runId.indexOf('pwsp-forehead-guard-') === 0) return

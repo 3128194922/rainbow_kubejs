@@ -6,11 +6,10 @@
 // failures 可写 { type: 'effect', effect, duration, amplifier }、{ type: 'explosion', strength, fire, blockDamage } 或 { json: '惩罚JSON' }。
 // Monster Expansion v0.7.6 的五种大型 Boss 各占一项委托，每次只召唤本体 1 只；不生成断尾或部位实体。
 // 每项限时 36000 tick（30 分钟），准备 100 tick（5 秒）；扩大活动范围，保留 Boss 自身掉落，不附加通关奖励。
-/* GUIJS 悬赏已停用：保留原悬赏配置供恢复。
 global.RAINBOW_BOUNTY_CONFIG = {
     bounties: [
         {
-            id: 'rainbow:skrythe_hunt', name: 'Skrythe 讨伐',
+            id: 'rainbow:skrythe_hunt', name: 'Skrythe 讨伐', category: '巨龙讨伐',
             gateway: {
                 id: 'rainbow:skrythe_hunt_gate', size: 'large', color: 0x734d93,
                 tooltipText: '讨伐 1 只 Skrythe，限时 30 分钟',
@@ -22,7 +21,7 @@ global.RAINBOW_BOUNTY_CONFIG = {
             }
         },
         {
-            id: 'rainbow:ignathos_hunt', name: 'Ignathos 讨伐',
+            id: 'rainbow:ignathos_hunt', name: 'Ignathos 讨伐', category: '巨龙讨伐',
             gateway: {
                 id: 'rainbow:ignathos_hunt_gate', size: 'large', color: 0xff6622,
                 tooltipText: '讨伐 1 只 Ignathos，限时 30 分钟',
@@ -34,7 +33,7 @@ global.RAINBOW_BOUNTY_CONFIG = {
             }
         },
         {
-            id: 'rainbow:rhyza_hunt', name: 'Rhyza 讨伐',
+            id: 'rainbow:rhyza_hunt', name: 'Rhyza 讨伐', category: '巨龙讨伐',
             gateway: {
                 id: 'rainbow:rhyza_hunt_gate', size: 'large', color: 0xffdd55,
                 tooltipText: '讨伐 1 只 Rhyza，限时 30 分钟',
@@ -46,7 +45,7 @@ global.RAINBOW_BOUNTY_CONFIG = {
             }
         },
         {
-            id: 'rainbow:leivekilth_hunt', name: 'Leivekilth 讨伐',
+            id: 'rainbow:leivekilth_hunt', name: 'Leivekilth 讨伐', category: '巨龙讨伐',
             gateway: {
                 id: 'rainbow:leivekilth_hunt_gate', size: 'large', color: 0x66ccff,
                 tooltipText: '讨伐 1 只 Leivekilth，限时 30 分钟',
@@ -58,7 +57,7 @@ global.RAINBOW_BOUNTY_CONFIG = {
             }
         },
         {
-            id: 'rainbow:rakoth_hunt', name: 'Rakoth 讨伐',
+            id: 'rainbow:rakoth_hunt', name: 'Rakoth 讨伐', category: '巨龙讨伐',
             gateway: {
                 id: 'rainbow:rakoth_hunt_gate', size: 'large', color: 0x997755,
                 tooltipText: '讨伐 1 只 Rakoth，限时 30 分钟',
@@ -73,8 +72,8 @@ global.RAINBOW_BOUNTY_CONFIG = {
 
     // 下方为全局规则；通常只需编辑上方 bounties 列表。
     contractItem: 'rainbow:bounty_contract',
-    // GUI 最多同时展示 5 项；不足 5 项时全部展示，超过时无重复随机抽取。
-    guiOfferCount: 5,
+    // ApricityUI 悬赏板最多同时展示 5 项；不足 5 项时全部展示，超过时无重复随机抽取。
+    offerCount: 5,
     minDistance: 1000,
     maxDistance: 10000,
     maxAttempts: 12,
@@ -82,4 +81,3 @@ global.RAINBOW_BOUNTY_CONFIG = {
     spawnSearchRadius: 4,
     biomeBlacklist: ['#minecraft:is_ocean']
 };
-*/

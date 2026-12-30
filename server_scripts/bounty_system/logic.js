@@ -1,6 +1,5 @@
 // priority: 400
-// 悬赏传送门 ID、随机 GUI 选项、坐标筛选与权限判定：独立于事件，便于离线验证。
-/* GUIJS 悬赏已停用：随机选项、坐标筛选与触发校验。
+// 悬赏传送门 ID、随机选项、坐标筛选与权限判定：独立于事件，便于离线验证。
 const RAINBOW_BOUNTY_PI = 3.141592653589793;
 
 // gateway 对象在本系统注册，字符串则引用已经存在的复杂传送门。
@@ -143,4 +142,33 @@ function rainbowBountyCanTrigger(player, state, card, radius) {
     let dz = player.z - state.z;
     return dx * dx + dy * dy + dz * dz <= radius * radius;
 }
-*/
+
+// 从传送门波次配置推导界面显示的限时秒数；没有时限时返回 0。
+function rainbowBountyTimeLimitSeconds(bounty) {
+    if (bounty == null || bounty.gateway == null || typeof bounty.gateway == 'string') return 0;
+    let waves = bounty.gateway.waves;
+    if (waves == null) return 0;
+    let maxTicks = 0;
+    for (let wave of waves) {
+        if (wave != null && wave.maxTime != null && wave.maxTime > maxTicks) maxTicks = wave.maxTime;
+    }
+    if (maxTicks <= 0) return 0;
+    return Math.floor(maxTicks / 20);
+}
+
+// 悬赏板卡片使用的摘要数据；只包含客户端展示需要的字段。
+function rainbowBountyOfferView(bounty) {
+    let gateway = bounty.gateway;
+    let description = '';
+    if (gateway != null && typeof gateway !== 'string' && gateway.tooltipText != null) {
+        description = String(gateway.tooltipText);
+    }
+    let category = bounty.category != null ? String(bounty.category) : '悬赏委托';
+    return {
+        id: String(bounty.id),
+        name: String(bounty.name),
+        category: category,
+        description: description,
+        timeLimitSeconds: rainbowBountyTimeLimitSeconds(bounty)
+    };
+}

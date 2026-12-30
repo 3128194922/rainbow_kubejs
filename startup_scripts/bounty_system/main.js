@@ -1,9 +1,6 @@
 // priority: 900
-// 悬赏停用后仍保留委托书 ID，供旧存档读取。
-// const RAINBOW_BOUNTY_STARTUP = global.RAINBOW_BOUNTY_CONFIG;
-
+// 傻子村民悬赏系统委托书：物品 ID 与旧存档保持一致。
 StartupEvents.registry('item', event => {
-    // event.create(RAINBOW_BOUNTY_STARTUP.contractItem, 'basic')
     event.create('rainbow:bounty_contract', 'basic')
         .displayName('悬赏委托书')
         .texture('rainbow:item/bounty_contract')

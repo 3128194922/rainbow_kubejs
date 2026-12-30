@@ -1,10 +1,11 @@
 // priority: 200
-// 傻子村民动态随机 GUI 接取、悬赏委托书定位与 GatewaysJS 传送门单次生成。
-/* GUIJS 悬赏已停用：村民交互、接取、委托书右键与传送门注册。
+// 傻子村民悬赏板（ApricityUI 页面 + KubeJS 网络同步）、悬赏委托书定位与 GatewaysJS 传送门单次生成。
 const RAINBOW_BOUNTY_CFG = global.RAINBOW_BOUNTY_CONFIG;
 const RAINBOW_BOUNTY_STATE_KEY = 'RainbowBountyActive';
 const RAINBOW_BOUNTY_CARD_KEY = 'RainbowBounty';
-const RAINBOW_BOUNTY_GUI_PREFIX = 'rainbow_bounty_board_';
+const RAINBOW_BOUNTY_ACTION_CHANNEL = 'rainbow_bounty_action';
+const RAINBOW_BOUNTY_STATE_CHANNEL = 'rainbow_bounty_state';
+const RAINBOW_BOUNTY_OPEN_CHANNEL = 'rainbow_bounty_open';
 
 // 在主入口统一启用当前悬赏配置对应的 GatewaysJS 传送门。
 rainbowBountyRegisterGateways();
@@ -62,10 +63,10 @@ function rainbowBountyBoardNearby(player) {
     return dx * dx + dy * dy + dz * dz <= 64;
 }
 
-// GUI 上限为 5 项；可用悬赏不足时全部展示，超过时无重复随机抽取并同步给客户端。
-function rainbowBountyOpenBoard(player) {
-    let desired = RAINBOW_BOUNTY_CFG.guiOfferCount;
-    if (desired == null || desired < 1) desired = 5;
+// 悬赏板最多同时展示 5 项；可用悬赏不足时全部展示，超过时无重复随机抽取并写入玩家数据。
+function rainbowBountyPrepareOffers(player) {
+    let desired = RAINBOW_BOUNTY_CFG.offerCount;
+    if (desired == null) desired = 5;
     let offerCount = Math.max(1, Math.min(5, Math.floor(desired)));
     let data = player.persistentData;
     let previous = [];
@@ -74,27 +75,85 @@ function rainbowBountyOpenBoard(player) {
     }
     let offers = rainbowBountyPickOffers(RAINBOW_BOUNTY_CFG.bounties, offerCount,
         gatewayId => Gateway.exists(gatewayId), Math.random, previous);
-    let token = String(UUID.randomUUID());
-    data.putString('RainbowBountyBoardToken', token);
+    data.putString('RainbowBountyBoardToken', String(UUID.randomUUID()));
     data.putInt('RainbowBountyOfferCount', offers.length);
     for (let i = 0; i < offers.length; i++) data.putString('RainbowBountyOffer' + i, offers[i].id);
+    return offers;
+}
 
-    // 每个玩家只复用一个 GUI ID；点击时再次校验本次令牌与可见悬赏 ID。
-    let guiId = RAINBOW_BOUNTY_GUI_PREFIX + String(player.getUuid());
-    GuiJS.createGui(guiId, gui => {
-        gui.title('悬赏委托');
-        gui.size(248, 195);
-        gui.label(14, 17, '本次可接取 ' + offers.length + ' 项悬赏', 0x404040);
-        if (offers.length == 0) gui.label(14, 48, '暂无可用悬赏，请检查传送门配置', 0xaa3333);
-        for (let i = 0; i < offers.length; i++) {
-            let bounty = offers[i];
-            gui.button('accept:' + token + ':' + bounty.id,
-                14, 34 + i * 22, 220, 19, bounty.name);
-        }
-        gui.button('reroll:' + token, 14, 168, 105, 18, '换一批');
-        gui.button('abandon:' + token, 129, 168, 105, 18, '放弃当前委托');
-    });
-    GuiJS.openCustom(player, guiId);
+function rainbowBountyCurrentView(player) {
+    let state = rainbowBountyReadState(player);
+    if (state == null) return null;
+    let bounty = rainbowBountyDefinition(state.id);
+    if (bounty == null) return null;
+    let sameDimension = state.dimension == rainbowBountyDimension(player.level);
+    let distance = -1;
+    if (sameDimension) {
+        let dx = player.x - state.x;
+        let dy = player.y - state.y;
+        let dz = player.z - state.z;
+        distance = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz) * 10) / 10;
+    }
+    return {
+        id: state.id,
+        name: bounty.name,
+        status: state.status,
+        dimension: state.dimension,
+        x: state.x,
+        y: state.y,
+        z: state.z,
+        sameDimension: sameDimension,
+        distance: distance
+    };
+}
+
+// 供 ApricityUI 页面渲染的 JSON 状态；页面脚本通过客户端网络事件读取。
+function rainbowBountyBuildState(player, message, kind) {
+    let data = player.persistentData;
+    let offers = [];
+    for (let i = 0; i < data.getInt('RainbowBountyOfferCount'); i++) {
+        let bounty = rainbowBountyDefinition(data.getString('RainbowBountyOffer' + i));
+        if (bounty == null) continue;
+        let gatewayId = rainbowBountyGatewayId(bounty);
+        if (gatewayId == null || !Gateway.exists(gatewayId)) continue;
+        offers.push(rainbowBountyOfferView(bounty));
+    }
+    let current = rainbowBountyCurrentView(player);
+    return {
+        nearby: true,
+        token: data.getString('RainbowBountyBoardToken'),
+        offers: offers,
+        current: current,
+        canAccept: current == null || current.status != 'accepted',
+        message: message != null ? String(message) : '',
+        messageKind: kind != null ? String(kind) : 'info'
+    };
+}
+
+function rainbowBountyOfflineState(message) {
+    return {
+        nearby: false,
+        token: '',
+        offers: [],
+        current: null,
+        canAccept: false,
+        message: message != null ? String(message) : '',
+        messageKind: 'warning'
+    };
+}
+
+function rainbowBountySendState(player, channel, message, kind) {
+    try {
+        player.sendData(channel, { payload: JSON.stringify(rainbowBountyBuildState(player, message, kind)) });
+    } catch (error) {
+        console.log('[悬赏] 同步悬赏板状态失败: ' + error);
+    }
+}
+
+// 傻子村民交互：记录本次悬赏板位置，抽取选项并通知客户端打开 ApricityUI 页面。
+function rainbowBountyOpenBoard(player) {
+    rainbowBountyPrepareOffers(player);
+    rainbowBountySendState(player, RAINBOW_BOUNTY_OPEN_CHANNEL, '', 'info');
 }
 
 ItemEvents.entityInteracted(event => {
@@ -121,73 +180,103 @@ ItemEvents.entityInteracted(event => {
     event.cancel();
 });
 
-GUIJSEvents.button(event => {
-    let guiId = String(event.guiId);
+// ApricityUI 页面按钮：统一走 KubeJS 自定义网络通道，服务端逐次校验位置、令牌与可见选项。
+NetworkEvents.dataReceived(RAINBOW_BOUNTY_ACTION_CHANNEL, event => {
     let player = event.player;
-    if (guiId != RAINBOW_BOUNTY_GUI_PREFIX + String(player.getUuid())) return;
+    if (player == null) return;
+    let action = String(event.data.action || '');
+    let token = String(event.data.token || '');
+    let bountyId = String(event.data.id || '');
     try {
         if (!rainbowBountyBoardNearby(player)) {
-            player.tell('§c请靠近傻子村民重新打开悬赏界面。');
-            player.closeContainer();
+            player.sendData(RAINBOW_BOUNTY_STATE_CHANNEL, {
+                payload: JSON.stringify(rainbowBountyOfflineState('请靠近傻子村民重新打开悬赏界面。'))
+            });
             return;
         }
-        let buttonId = String(event.buttonId);
         let data = player.persistentData;
-        let token = data.getString('RainbowBountyBoardToken');
-        if (token == '') return;
-        if (buttonId == 'reroll:' + token) {
-            data.putLong('RainbowBountyBoardTime', player.level.getTime());
-            rainbowBountyOpenBoard(player);
+        let boardToken = data.getString('RainbowBountyBoardToken');
+        if (action == 'refresh') {
+            if (boardToken == '') rainbowBountyPrepareOffers(player);
+            rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '', 'info');
             return;
         }
-        if (buttonId == 'abandon:' + token) {
+        if (action == 'reroll') {
+            if (token != boardToken) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '', 'info');
+                return;
+            }
+            rainbowBountyPrepareOffers(player);
+            rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '已更换一批悬赏。', 'info');
+            return;
+        }
+        if (action == 'abandon') {
+            if (token != boardToken) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '', 'info');
+                return;
+            }
             data.remove(RAINBOW_BOUNTY_STATE_KEY);
             player.tell('§e当前委托已放弃，旧委托书将失效。');
+            rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '当前委托已放弃，旧委托书将失效。', 'warning');
             return;
         }
-        let acceptPrefix = 'accept:' + token + ':';
-        if (!buttonId.startsWith(acceptPrefix)) return;
-        let bountyId = buttonId.substring(acceptPrefix.length);
-        let offered = false;
-        for (let i = 0; i < data.getInt('RainbowBountyOfferCount'); i++) {
-            if (data.getString('RainbowBountyOffer' + i) == bountyId) offered = true;
-        }
-        if (!offered) return;
-        let bounty = rainbowBountyDefinition(bountyId);
-        if (bounty == null || !Gateway.exists(rainbowBountyGatewayId(bounty))) {
-            player.tell('§c这项悬赏的传送门尚未注册，请联系管理者。');
+        if (action == 'accept') {
+            if (token != boardToken) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '', 'info');
+                return;
+            }
+            let offered = false;
+            for (let i = 0; i < data.getInt('RainbowBountyOfferCount'); i++) {
+                if (data.getString('RainbowBountyOffer' + i) == bountyId) offered = true;
+            }
+            if (!offered) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '这项悬赏已不在当前悬赏板中，请换一批后重试。', 'warning');
+                return;
+            }
+            let bounty = rainbowBountyDefinition(bountyId);
+            if (bounty == null || !Gateway.exists(rainbowBountyGatewayId(bounty))) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '这项悬赏的传送门尚未注册，请联系管理者。', 'danger');
+                return;
+            }
+            let current = rainbowBountyReadState(player);
+            // 配置删除的旧悬赏不再占用接取名额；新凭证会覆盖失效的旧记录。
+            if (current != null && current.status == 'accepted' && rainbowBountyDefinition(current.id) != null) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '你已有未触发的悬赏。请先完成手中的委托。', 'warning');
+                return;
+            }
+            let target = rainbowBountyFindTarget(player.level, player, RAINBOW_BOUNTY_CFG, Math.random);
+            if (target == null) {
+                rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '暂时找不到符合群系和地形要求的坐标，请稍后重试。', 'warning');
+                return;
+            }
+            let contractToken = String(UUID.randomUUID());
+            let state = {
+                id: bounty.id, token: contractToken, status: 'accepted', dimension: target.dimension,
+                x: target.x, y: target.y, z: target.z
+            };
+            let card = Item.of(RAINBOW_BOUNTY_CFG.contractItem, {
+                RainbowBounty: { owner: String(player.getUuid()), id: bounty.id, name: bounty.name, token: contractToken }
+            });
+            rainbowBountyWriteState(player, state);
+            player.give(card);
+            player.tell('§a已接取悬赏：§f' + bounty.name + '§a。手持委托书右键查看坐标。');
+            rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '已接取悬赏：' + bounty.name + '。委托书已放入背包。', 'success');
             return;
         }
-        let current = rainbowBountyReadState(player);
-        // 配置删除的旧悬赏不再占用接取名额；新凭证会覆盖失效的旧记录。
-        if (current != null && current.status == 'accepted' && rainbowBountyDefinition(current.id) != null) {
-            player.tell('§e你已有未触发的悬赏。请先完成手中的委托。');
-            return;
-        }
-        let target = rainbowBountyFindTarget(player.level, player, RAINBOW_BOUNTY_CFG, Math.random);
-        if (target == null) {
-            player.tell('§c暂时找不到符合群系和地形要求的坐标，请稍后重试。');
-            return;
-        }
-        let contractToken = String(UUID.randomUUID());
-        let state = {
-            id: bounty.id, token: contractToken, status: 'accepted', dimension: target.dimension,
-            x: target.x, y: target.y, z: target.z
-        };
-        let card = Item.of(RAINBOW_BOUNTY_CFG.contractItem, {
-            RainbowBounty: { owner: String(player.getUuid()), id: bounty.id, name: bounty.name, token: contractToken }
-        });
-        rainbowBountyWriteState(player, state);
-        player.give(card);
-        player.tell('§a已接取悬赏：§f' + bounty.name + '§a。手持委托书右键查看坐标。');
-        player.closeContainer();
+        rainbowBountySendState(player, RAINBOW_BOUNTY_STATE_CHANNEL, '', 'info');
     } catch (error) {
-        console.log('[悬赏] 接取委托失败: ' + error);
-        player.tell('§c接取悬赏失败，请查看服务器日志。');
+        console.log('[悬赏] 处理悬赏板操作失败: ' + error);
+        try {
+            player.sendData(RAINBOW_BOUNTY_STATE_CHANNEL, {
+                payload: JSON.stringify(rainbowBountyOfflineState('处理操作失败，请查看服务器日志。'))
+            });
+        } catch (sendError) {
+            console.log('[悬赏] 回传错误状态失败: ' + sendError);
+        }
     }
 });
 
-ItemEvents.firstRightClicked(RAINBOW_BOUNTY_CFG.contractItem, event => {
+ItemEvents.rightClicked(RAINBOW_BOUNTY_CFG.contractItem, event => {
     let level = event.getLevel();
     if (level.isClientSide() || String(event.getHand()) != 'MAIN_HAND') return;
     let player = event.getPlayer();
@@ -247,4 +336,3 @@ ItemEvents.firstRightClicked(RAINBOW_BOUNTY_CFG.contractItem, event => {
         player.tell('§c悬赏触发失败，请查看服务器日志。');
     }
 });
-*/

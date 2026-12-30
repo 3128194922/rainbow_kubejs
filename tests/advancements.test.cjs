@@ -28,8 +28,8 @@ function loadGeneratedEntries() {
 
 test('advancement files match the declarative generator output', () => {
   const entries = loadGeneratedEntries()
-  assert.equal(entries.length, 113)
-  assert.ok(entries.every((entry) => entry.relativePath !== 'combat/bounty.json'))
+  assert.equal(entries.length, 114)
+  assert.ok(entries.some((entry) => entry.relativePath === 'combat/bounty.json'))
   assert.ok(entries.every((entry) => entry.diskJson !== null))
   assert.deepEqual(entries[0].diskJson, entries[0].json)
   assert.deepEqual(entries.at(-1).diskJson, entries.at(-1).json)
@@ -147,7 +147,7 @@ test('major KubeJS and modified-mod systems are represented in the routes', () =
   for (const system of [
     'shiledattack',
     'MiniBoss',
-    // GatewaysJS was represented by the disabled villager bounty.
+    'GatewaysJS',
     'Combat Roll',
     'MechanicianCombat',
     'TimeController',

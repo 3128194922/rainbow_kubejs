@@ -1722,7 +1722,6 @@ ItemEvents.tooltip(event => {
         }
     });
 })
-/* GUIJS 悬赏已停用：原领取和右键提示。
 // 巨龙讨伐委托书：从傻子村民处接取，显示本次 Boss 名称，右键定位并在 16 格内触发 GatewaysJS 传送门。
 ItemEvents.tooltip(event => {
     if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
@@ -1730,7 +1729,7 @@ ItemEvents.tooltip(event => {
         try {
             let nbt = item.nbt;
             if (nbt == null || !nbt.contains('RainbowBounty')) {
-                text.add('§7与傻子村民交互领取巨龙讨伐悬赏');
+                text.add('§7与傻子村民交互打开 ApricityUI 悬赏板领取委托');
                 return;
             }
             let bounty = nbt.getCompound('RainbowBounty');
@@ -1741,11 +1740,6 @@ ItemEvents.tooltip(event => {
             console.log('[悬赏] 委托书提示读取失败: ' + error);
         }
     });
-});
-*/
-
-ItemEvents.tooltip(event => {
-    event.add('rainbow:bounty_contract', '§7村民悬赏已停用');
 });
 
 // ☢ 纳垢之剑：说明纳垢赐福叠层、时长继承与动态上限。

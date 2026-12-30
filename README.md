@@ -259,7 +259,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 物品ID | 说明 | 实现位置 |
 |--------|------|----------|
 | `rainbow:instance_pass1` ~ `rainbow:instance_pass5` | 副本通行证 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
-| `rainbow:bounty_contract` | 已停用的村民悬赏委托书，保留物品 ID 用于读取旧存档 | 物品注册：[startup_scripts/bounty_system/](startup_scripts/bounty_system/)，逻辑：[server_scripts/bounty_system/](server_scripts/bounty_system/) |
+| `rainbow:bounty_contract` | 傻子村民悬赏委托书（ApricityUI 悬赏板接取） | 物品注册：[startup_scripts/bounty_system/](startup_scripts/bounty_system/)，逻辑：[server_scripts/bounty_system/](server_scripts/bounty_system/)，界面：[apricity/bounty/board.html](../apricity/bounty/board.html) |
 | `rainbow:super_mechanism` | 超精密构件，合成材料 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L268-L279](server_scripts/Recipes.js#L268-L279) |
 | `rainbow:rainbow_stone` | 七彩石 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L447](server_scripts/Recipes.js#L447) |
 | `rainbow:miracle` | 奇迹物质 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L283-L284](server_scripts/Recipes.js#L283-L284) |
@@ -606,13 +606,15 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 
 **战利品房间：** 由模组房间模板中的箱子提供；此追猎者脚本不注册旧版战利品表。
 
-### 副本/悬赏实例系统（已停用）
+### 副本/悬赏实例系统（傻子村民悬赏，ApricityUI）
 
-傻子村民接取界面、委托书右键、悬赏专用传送门与「悬赏猎人」进度均已停用。旧委托书保留原 ID 和贴图，物品提示会显示悬赏已停用。
+傻子村民（职业 `minecraft:nitwit`）右键打开 ApricityUI 悬赏板，随机展示至多 5 项巨龙讨伐委托；接取后获得「悬赏委托书」，主手右键查看目标坐标，进入目标 16 格内再次右键生成一次性 GatewaysJS 传送门。旧委托书保留原 ID 和贴图，物品提示会读取当前委托。
 
-- [原悬赏配置与委托书注册](startup_scripts/bounty_system/)
-- [原悬赏事件、坐标筛选与传送门](server_scripts/bounty_system/)
-- [已停用的进度定义](tools/advancements/bounty.json.disabled)
+- [悬赏配置与委托书注册](startup_scripts/bounty_system/)
+- [悬赏事件、坐标筛选与传送门](server_scripts/bounty_system/)
+- [客户端网络桥接](client_scripts/bounty_system/main.js)
+- [ApricityUI 悬赏板页面](../apricity/bounty/board.html)
+- [悬赏猎人进度](data/rainbow/advancements/combat/bounty.json)
 
 ### GUIJS 演示方块（已停用）
 
@@ -1237,7 +1239,7 @@ node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约
 ### 悬赏物品提示
 > 实现：[client_scripts/tooltips.js](client_scripts/tooltips.js)
 
-- `rainbow:bounty_contract` 显示村民悬赏已停用。
+- `rainbow:bounty_contract` 有委托时显示悬赏名称与右键定位/召唤传送门提示；无委托时提示与傻子村民交互打开 ApricityUI 悬赏板。
 
 ### 弓蓄力进度条
 > 服务端：[server_scripts/bow/PlayerTick.js](server_scripts/bow/PlayerTick.js)
@@ -1589,8 +1591,8 @@ node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约
 
 获得迷你月球。
 
-### 悬赏委托书校验（已停用）
-> [原校验逻辑](server_scripts/bounty_system/main.js)
+### 悬赏委托书校验
+> [校验与传送门触发逻辑](server_scripts/bounty_system/main.js)
 
 ### 下界音之器
 > tooltip：[client_scripts/tooltips.js#L411-L413](client_scripts/tooltips.js#L411-L413)
@@ -1694,7 +1696,7 @@ Alex's Mobs 虚空蠕虫体节经传送门时（`PortalTicks==5`）自动施加 
 | 目录/文件 | 说明 |
 |-----------|------|
 | [tools/tests/](tools/tests/) | PowerShell 契约测试，对脚本源码做正则断言（输出 PASS / 抛出失败）：`ancientaegis`（组队逻辑）、`dyeing_const`（Dyeing 类真实加载）、`ice_lantern`（冰灯冻结技能）、`power_sword`（验证整项注释停用，原代码保留供恢复）、`rainbow_duel`（UUID 连击 + 闪避属性）、`stealth_system`（CompoundTag 读取）、`whistle_personal_world`（个人维度传送）、`wooden_sword_inlay`（木剑镶嵌接线与规范）、`apostle_rhino`（Rhino 引擎中的使徒脚本检查；目录另有 2 个 Java 辅助源文件） |
-| [tests/](tests/) | `node --test "tests/*.test.cjs"` 事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（GUIJS 停用及注册兼容）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`whistle_return`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
+| [tests/](tests/) | `node --test "tests/*.test.cjs"` 事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（ApricityUI 悬赏板与坐标/传送门契约）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`whistle_return`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
 | [docs/superpowers/](docs/superpowers/) | 功能设计文档，specs（设计）与 plans（实现）成对维护：炮击标定器（2026-09-04）、小宇宙物品（2026-09-07）、使徒实体（2026-09-27） |
 | [model_sources/](model_sources/) | Blockbench 工程源文件（`apostle/` 使徒实体含改版备份与渲染图），最终导出到 `assets/rainbow/geo` 与 `textures` |
 | [probe/](probe/) | ProbeJS 生成的 TypeScript 类型（`probe/generated/`），配合 [jsconfig.json](jsconfig.json) 与 [.vscode/settings.json](.vscode/settings.json) 提供编辑器补全 |

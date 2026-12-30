@@ -1745,7 +1745,7 @@ ItemEvents.tooltip(event => {
 */
 
 ItemEvents.tooltip(event => {
-    event.add('rainbow:bounty_contract', '§7村民悬赏已停用');
+    event.add('rainbow:bounty_contract', '§7旧版委托书已停用。右键傻子村民查看狩猎任务。');
 });
 
 // ☢ 纳垢之剑：说明纳垢赐福叠层、时长继承与动态上限。

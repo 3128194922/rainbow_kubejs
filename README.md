@@ -259,7 +259,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 | 物品ID | 说明 | 实现位置 |
 |--------|------|----------|
 | `rainbow:instance_pass1` ~ `rainbow:instance_pass5` | 副本通行证 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js) |
-| `rainbow:bounty_contract` | 旧版村民悬赏委托书，保留物品 ID 用于读取旧存档 | 物品注册：[startup_scripts/bounty_system/](startup_scripts/bounty_system/)，逻辑：[server_scripts/bounty_system/](server_scripts/bounty_system/) |
+| `rainbow:bounty_contract` | 已停用的村民悬赏委托书，保留物品 ID 用于读取旧存档 | 物品注册：[startup_scripts/bounty_system/](startup_scripts/bounty_system/)，逻辑：[server_scripts/bounty_system/](server_scripts/bounty_system/) |
 | `rainbow:super_mechanism` | 超精密构件，合成材料 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L268-L279](server_scripts/Recipes.js#L268-L279) |
 | `rainbow:rainbow_stone` | 七彩石 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L447](server_scripts/Recipes.js#L447) |
 | `rainbow:miracle` | 奇迹物质 | 注册：[startup_scripts/Registry/Registry_item.js](startup_scripts/Registry/Registry_item.js)，配方：[server_scripts/Recipes.js#L283-L284](server_scripts/Recipes.js#L283-L284) |
@@ -606,15 +606,13 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 
 **战利品房间：** 由模组房间模板中的箱子提供；此追猎者脚本不注册旧版战利品表。
 
-### 村民悬赏
+### 副本/悬赏实例系统（已停用）
 
-主手右键原版傻子村民会打开 Hunting Quest 1.2.2 的原生狩猎任务板，界面由 ApricityUI 渲染。任务的星级解锁、单人或组队接取、目标统计与奖励由 Hunting Quest 管理，和公会任务板共用同一套进度。
+傻子村民接取界面、委托书右键、悬赏专用传送门与「悬赏猎人」进度均已停用。旧委托书保留原 ID 和贴图，物品提示会显示悬赏已停用。
 
-Monster Expansion 的 Ignathos、Rhyza 是三星主线，Rakoth、Skrythe 是四星主线，Leivekilth 是四星紧急任务。按 Hunting Quest 的星级推进即可解锁。
-
-- [村民交互入口](server_scripts/bounty_system/main.js)
-- [旧版悬赏配置与委托书注册](startup_scripts/bounty_system/)，旧委托书保留原物品 ID 和贴图。
-- [旧版悬赏猎人进度](tools/advancements/bounty.json.disabled)已停用。
+- [原悬赏配置与委托书注册](startup_scripts/bounty_system/)
+- [原悬赏事件、坐标筛选与传送门](server_scripts/bounty_system/)
+- [已停用的进度定义](tools/advancements/bounty.json.disabled)
 
 ### GUIJS 演示方块（已停用）
 
@@ -1239,7 +1237,7 @@ node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约
 ### 悬赏物品提示
 > 实现：[client_scripts/tooltips.js](client_scripts/tooltips.js)
 
-- `rainbow:bounty_contract` 提示旧版委托书已停用，并指向傻子村民的狩猎任务板。
+- `rainbow:bounty_contract` 显示村民悬赏已停用。
 
 ### 弓蓄力进度条
 > 服务端：[server_scripts/bow/PlayerTick.js](server_scripts/bow/PlayerTick.js)
@@ -1696,7 +1694,7 @@ Alex's Mobs 虚空蠕虫体节经传送门时（`PortalTicks==5`）自动施加 
 | 目录/文件 | 说明 |
 |-----------|------|
 | [tools/tests/](tools/tests/) | PowerShell 契约测试，对脚本源码做正则断言（输出 PASS / 抛出失败）：`ancientaegis`（组队逻辑）、`dyeing_const`（Dyeing 类真实加载）、`ice_lantern`（冰灯冻结技能）、`power_sword`（验证整项注释停用，原代码保留供恢复）、`rainbow_duel`（UUID 连击 + 闪避属性）、`stealth_system`（CompoundTag 读取）、`whistle_personal_world`（个人维度传送）、`wooden_sword_inlay`（木剑镶嵌接线与规范）、`apostle_rhino`（Rhino 引擎中的使徒脚本检查；目录另有 2 个 Java 辅助源文件） |
-| [tests/](tests/) | `node --test "tests/*.test.cjs"` 事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（Hunting Quest 村民入口及旧注册兼容）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`whistle_return`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
+| [tests/](tests/) | `node --test "tests/*.test.cjs"` 事件替身逻辑测试，主要包括：`blood_moon`（血月调度与迷你 Boss）、`backroom_hunters`（后室追猎者）、`bounty_system`（GUIJS 停用及注册兼容）、`combat_rebalance`（战斗重平衡）、`damage_indicators`（伤害数字格式化与颜色/暴击合并）、`dyeing_cleanup_order`、`food_tooltip`、`holy_blood`、`parasite_moon`、`perf_bench`、`perf_commands`、`relic_element_awakening`、`sharpshooter_charm`、`soul_diamond`、`soul_flamethrower`、`whistle_return`、`wooden_sword_inlay`、`alien_meteor`、`apostle`。这些测试主要验证事件替身/静态行为，不能替代游戏内实测。 |
 | [docs/superpowers/](docs/superpowers/) | 功能设计文档，specs（设计）与 plans（实现）成对维护：炮击标定器（2026-09-04）、小宇宙物品（2026-09-07）、使徒实体（2026-09-27） |
 | [model_sources/](model_sources/) | Blockbench 工程源文件（`apostle/` 使徒实体含改版备份与渲染图），最终导出到 `assets/rainbow/geo` 与 `textures` |
 | [probe/](probe/) | ProbeJS 生成的 TypeScript 类型（`probe/generated/`），配合 [jsconfig.json](jsconfig.json) 与 [.vscode/settings.json](.vscode/settings.json) 提供编辑器补全 |

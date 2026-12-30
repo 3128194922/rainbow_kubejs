@@ -13,7 +13,7 @@ function loadScript(file, context) {
 
 test('悬赏脚本和 GUIJS 演示无模组绑定时也不会注册事件或执行逻辑', () => {
   const global = {};
-  const context = { global, RainbowHuntingQuestGuildCore: null };
+  const context = { global };
   for (const file of [
     'startup_scripts/bounty_system/config.js',
     'server_scripts/bounty_system/logic.js',
@@ -25,46 +25,7 @@ test('悬赏脚本和 GUIJS 演示无模组绑定时也不会注册事件或执�
     loadScript(file, context);
   }
   assert.deepEqual(Object.keys(global), []);
-  assert.deepEqual(Object.keys(context), ['global', 'RainbowHuntingQuestGuildCore']);
-});
-
-test('只有服务端主手右键傻子村民时才打开 Hunting Quest 原生任务板', () => {
-  const calls = [];
-  const player = {};
-  let interact;
-  loadScript('server_scripts/bounty_system/main.js', {
-    ItemEvents: {
-      entityInteracted(callback) { interact = callback; }
-    },
-    ForgeRegistries: {
-      VILLAGER_PROFESSIONS: { getKey: profession => profession }
-    },
-    RainbowHuntingQuestGuildCore: {
-      openQuestBoard(targetPlayer) { calls.push(targetPlayer); }
-    }
-  });
-
-  function click({ client = false, hand = 'MAIN_HAND', type = 'minecraft:villager', profession = 'minecraft:nitwit' } = {}) {
-    interact({
-      getLevel: () => ({ isClientSide: () => client }),
-      getHand: () => hand,
-      getTarget: () => ({
-        type,
-        getVillagerData: () => ({ getProfession: () => profession })
-      }),
-      getPlayer: () => player,
-      cancel: () => calls.push('cancel')
-    });
-  }
-
-  click({ client: true });
-  click({ hand: 'OFF_HAND' });
-  click({ type: 'minecraft:wandering_trader' });
-  click({ profession: 'minecraft:farmer' });
-  assert.deepEqual(calls, []);
-
-  click();
-  assert.deepEqual(calls, [player, 'cancel']);
+  assert.deepEqual(Object.keys(context), ['global']);
 });
 
 test('保留 GUIJS 演示方块及旧槽位，启动时无需 GUIJS，也不会注册刷新或烧制回调', () => {

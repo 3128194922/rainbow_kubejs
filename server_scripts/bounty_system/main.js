@@ -1,27 +1,4 @@
 // priority: 200
-
-// 傻子村民共用狩猎公会的任务板，由 Hunting Quest 处理筛选、接取和结算。
-if (RainbowHuntingQuestGuildCore != null) {
-    ItemEvents.entityInteracted(event => {
-        if (event.getLevel().isClientSide() || String(event.getHand()) !== 'MAIN_HAND') return;
-
-        let target = event.getTarget();
-        if (target == null || String(target.type) !== 'minecraft:villager') return;
-
-        try {
-            let profession = ForgeRegistries.VILLAGER_PROFESSIONS.getKey(target.getVillagerData().getProfession());
-            if (String(profession) !== 'minecraft:nitwit') return;
-            RainbowHuntingQuestGuildCore.openQuestBoard(event.getPlayer());
-        } catch (error) {
-            console.log('[村民悬赏] 打开 Hunting Quest 任务板失败: ' + error);
-            return;
-        }
-
-        // KubeJS 通过 EventExit 结束已取消的交互，避免被上面的异常处理捕获。
-        event.cancel();
-    });
-}
-
 // 傻子村民动态随机 GUI 接取、悬赏委托书定位与 GatewaysJS 传送门单次生成。
 /* GUIJS 悬赏已停用：村民交互、接取、委托书右键与传送门注册。
 const RAINBOW_BOUNTY_CFG = global.RAINBOW_BOUNTY_CONFIG;

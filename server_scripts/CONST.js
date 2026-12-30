@@ -169,9 +169,6 @@ const CombatRollLivingEntity = LivingEntity
 const LivingDamageEvent = Java.loadClass('net.minecraftforge.event.entity.living.LivingDamageEvent')
 // 迷你Boss 已迁移到 MiniBoss mod；KubeJS 只保留桥接，不再加载旧 IA/effects/main 逻辑。
 const MiniBossApi = Java.tryLoadClass('com.rainbow.miniboss.api.MiniBossApi')
-
-// Hunting Quest 1.2.2 的原生任务板入口，供傻子村民交互使用。
-const RainbowHuntingQuestGuildCore = Java.tryLoadClass('com.kuzhi.huntingquest.block.GuildCoreBlock')
 const WitherHomingMissile = Java.loadClass('com.github.L_Ender.cataclysm.entity.projectile.Wither_Homing_Missile_Entity')
 const IAnimatedEntity = Java.loadClass('com.github.L_Ender.lionfishapi.server.animation.IAnimatedEntity')
 const AnimationHandler = Java.loadClass('com.github.L_Ender.lionfishapi.server.animation.AnimationHandler')

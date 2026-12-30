@@ -536,6 +536,7 @@ test('ApricityUI 悬赏板页面包含必需元信息、主题与交互入口', 
   const html = fs.readFileSync(pagePath, 'utf8');
   assert.ok(html.includes('<meta name="aui-viewport" content="mode=browser">'));
   assert.ok(html.includes('<meta name="aui-mouse-events" content="intercept">'));
+  assert.ok(html.includes('<meta name="aui-preload" content="true">'));
   assert.ok(html.includes('/apricityui/theme/ore/ore.css'));
   assert.ok(html.includes('class="ore-theme bounty-page"'));
   for (const id of ['notice', 'offer-list', 'offer-summary', 'current-panel', 'btn-reroll', 'btn-abandon', 'btn-close', 'nearby-badge']) {

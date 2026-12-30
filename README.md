@@ -1056,7 +1056,7 @@ TNT、核弹、TNT 桶、破片炸弹、孢子炸弹、末地烛、精灵（`mys
 > 交互：[server_scripts/docker/docker_interaction.js](server_scripts/docker/docker_interaction.js)
 > 旧版配方已注释：[server_scripts/Recipes.js#L72-L93](server_scripts/Recipes.js#L72-L93)
 
-**统一后的 Docker 方块** `rainbow:docker`，潜行右键可在 6 种模式间循环切换，面向上方不传输：
+**统一后的 Docker 方块** `rainbow:docker`，普通右键打开 ApricityUI 控制面板（切换 6 种模式、绑定/解除绑定、清空缓存、查看红石与库存状态），潜行右键仍可循环切换模式，面向上方不传输：
 
 | 模式 | 名称 | 功能 |
 |------|------|------|
@@ -1067,7 +1067,8 @@ TNT、核弹、TNT 桶、破片炸弹、孢子炸弹、末地烛、精灵（`mys
 | 4 | 物品栏代理 | 红石脉冲 → 同步绑定者快捷栏 0-8 槽到方块库存 |
 | 5 | 末影箱代理 | 红石脉冲 → 同步绑定者末影箱到方块库存 |
 
-- **绑定：** 潜行右键绑定 UUID
+- **绑定：** 潜行右键或控制面板绑定 UUID，面板内可解除绑定
+- **控制面板：** [apricity/docker/panel.html](../apricity/docker/panel.html)，客户端桥接 [client_scripts/docker/main.js](client_scripts/docker/main.js)；服务端逐次校验坐标、方块类型、8 格距离与绑定归属，切换模式会清空缓存物品
 - **代理模式 (mode ≥ 2)：** 玩家下线自动清空方块库存
 - **旧版 6 独立方块已废弃**，由统一 Docker 替代
 
@@ -1519,7 +1520,7 @@ node --test tests\advancements.test.cjs    # 进度树/生成同步/关键契约
 > [server_scripts/BlockEvents.js#L254-L284](server_scripts/BlockEvents.js#L254-L284)
 
 ### 末影 Docker 绑定
-潜行右键绑定玩家 UUID，Shift+右键循环切换 6 种模式，普通右键显示绑定信息。
+潜行右键绑定玩家 UUID，Shift+右键循环切换 6 种模式，普通右键打开 ApricityUI 控制面板。
 
 > [server_scripts/docker/docker_interaction.js](server_scripts/docker/docker_interaction.js)
 

@@ -13,6 +13,16 @@ global.DOCKER_MODE_NAMES = [
     "§6末影箱代理"
 ];
 
+// 与 DOCKER_MODE_NAMES 一一对应的模式说明，供 ApricityUI 控制面板显示。
+global.DOCKER_MODE_DESCRIPTIONS = [
+    "红石激活时，把方块内物品转移到绑定者的末影箱",
+    "红石激活时，把方块内物品转移到绑定者的物品栏",
+    "红石激活时，把方块内物品转移到绑定者的主背包（跳过快捷栏）",
+    "把绑定者主背包（9-35 槽）实时同步到方块库存",
+    "把绑定者快捷栏（0-8 槽）实时同步到方块库存",
+    "把绑定者末影箱实时同步到方块库存"
+];
+
 function dockerGuard(entity) {
     if (entity.level.isClientSide()) return null;
     if (!entity.level.hasNeighborSignal(entity.blockPos)) return null;

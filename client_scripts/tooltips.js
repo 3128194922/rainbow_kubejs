@@ -865,7 +865,8 @@ ItemEvents.tooltip((event) => {
             text.add(1, Text.aqua("通用型物品传输方块，支持6种模式"));
             text.add(2, Text.aqua("模式0-2: 将容器物品转移到玩家身上"));
             text.add(3, Text.aqua("模式3-5: 将玩家背包映射到容器(实时同步)"));
-            text.add(4, Text.aqua("潜行右键切换模式，需绑定玩家"));
+            text.add(4, Text.aqua("右键打开控制面板切换模式/管理状态"));
+            text.add(5, Text.aqua("潜行右键循环切换模式，需绑定玩家"));
         }
     })
     event.addAdvanced('rainbow:docker_nether_on', (item, advanced, text) => {

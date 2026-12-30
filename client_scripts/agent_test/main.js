@@ -182,6 +182,7 @@
             if (runId.indexOf('pwsp-forehead-guard-') === 0) return
             if (runId.indexOf('pwsp-last-light-') === 0) return
             if (runId.indexOf('pwsp-wine-gourd-') === 0) return
+            if (runId.indexOf('pwsp-copper-golem-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)
             } else {

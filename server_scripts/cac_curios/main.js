@@ -20,6 +20,7 @@ const CAC_REFLUX_COOLDOWN_TICKS = 60
 // Rhino 下圆周率常量不可用，环形召唤坐标必须使用硬编码数值。
 const CAC_PI = 3.141592653589793
 const CAC_RAT_TRACK_RADIUS = 48.0
+const CAC_GOLEM_TRACK_RADIUS = 48.0
 // 窥视者之眼移动加速：改用 CuriosTick 维护移速属性修饰器，不再施加移动速度药水效果。
 // MULTIPLY_TOTAL 0.2 与速度 I（+20%）等效。
 const CAC_PEEPER_SPEED_UUID = '7e2d2747-4923-4166-a64f-ace6832acb74'
@@ -158,41 +159,55 @@ function cacSummonRats(player) {
     level.playSound(null, player.x, player.y, player.z, 'caverns_and_chasms:entity.rat.ambient', 'players', 0.8, 1.0)
 }
 
-function cacActiveGolem(player, stack) {
-    let raw = cacNbt(stack).getString('golemUuid')
-    if (!raw) return null
-
-    try {
-        let entity = player.level.getEntity(UUID.fromString(String(raw)))
-        if (entity != null && entity.isAlive()) return entity
-    } catch (e) {
+// 铜傀儡按主人标记扫描附近实体，避免写饰品 NBT 触发 Curios 误卸下。
+function cacActiveGolems(player) {
+    let result = []
+    if (player == null || player.level == null) return result
+    let ownerId = player.uuid.toString()
+    let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(CAC_GOLEM_TRACK_RADIUS))
+    for (let entity of entities) {
+        if (entity == null || !entity.isAlive()) continue
+        if (String(entity.getType()) !== 'caverns_and_chasms:copper_golem') continue
+        let data = entity.persistentData
+        if (data == null) continue
+        if (String(data.getString('CACCurioOwner')) !== ownerId) continue
+        result.push(entity)
     }
-    return null
+    return result
 }
 
-function cacRecallGolem(player, stack) {
-    let golem = cacActiveGolem(player, stack)
-    if (golem != null) {
+function cacActiveGolem(player) {
+    let golems = cacActiveGolems(player)
+    return golems.length > 0 ? golems[0] : null
+}
+
+function cacRecallGolem(player) {
+    let golems = cacActiveGolems(player)
+    for (let i = 0; i < golems.length; i++) {
         try {
-            golem.discard()
+            golems[i].discard()
         } catch (e) {
         }
     }
-    cacNbt(stack).putString('golemUuid', '')
 }
 
-function cacSummonGolem(player, stack) {
+function cacSummonGolem(player) {
     let level = player.level
     let golem = level.createEntity('caverns_and_chasms:copper_golem')
     golem.setPos(player.x + 1.0, player.y, player.z + 1.0)
-    golem.setYRot(player.yaw)
+    // KubeJS 实体包装未暴露 setYRot，使用 Entity.setRotation(yaw, pitch)。
+    golem.setRotation(player.yaw, 0)
     golem.setCustomName(Text.of('铜傀儡发条'))
 
     golem.persistentData.putString('CACCurioOwner', player.uuid.toString())
+    golem.persistentData.putString('CACCurioKind', 'copper_golem_key')
     golem.persistentData.putDouble('CACCurioExpire', level.getTime() + CAC_SUMMON_LIFETIME_TICKS)
 
-    golem.spawn()
-    cacNbt(stack).putString('golemUuid', golem.uuid.toString())
+    let spawned = golem.spawn()
+    if (!golem.isAlive()) {
+        console.log('[铜傀儡发条] 铜傀儡生成失败: ' + spawned)
+        return
+    }
     level.playSound(null, player.x, player.y, player.z, 'caverns_and_chasms:entity.copper_golem.gear', 'players', 0.8, 1.0)
 }
 
@@ -321,44 +336,39 @@ function cacTickCopperGolemSpring(slotContext, stack) {
     if (player == null || !player.isPlayer()) return
     if (player.level.isClientSide()) return
 
-    let nbt = cacNbt(stack)
-    let tick = nbt.getInt('tick') + 1
-    nbt.putInt('tick', tick)
-    if (tick % 20 !== 0) return
+    let now = player.level.getTime()
+    if (now % 20 !== 0) return
 
-    let golem = cacActiveGolem(player, stack)
-    if (golem == null) {
-        if (nbt.getString('golemUuid')) nbt.putString('golemUuid', '')
-        return
-    }
+    let golems = cacActiveGolems(player)
+    if (golems.length === 0) return
 
-    if (String(golem.level.dimension) !== String(player.level.dimension)) {
+    for (let i = 0; i < golems.length; i++) {
+        let golem = golems[i]
+        let data = golem.persistentData
+        let expire = data.getDouble('CACCurioExpire')
+        // 缺失到期时间时补写，避免旧数据被误判为立即过期。
+        if (expire <= 0) {
+            expire = now + CAC_SUMMON_LIFETIME_TICKS
+            data.putDouble('CACCurioExpire', expire)
+        }
+        if (expire <= now || String(golem.level.dimension) !== String(player.level.dimension)) {
+            try {
+                golem.discard()
+            } catch (e) {
+            }
+            continue
+        }
+
+        // 距离过远时先拉回身边，再让音符叉跟随逻辑接管。
+        if (golem.distanceToSqr(player) > 256.0) {
+            golem.setPos(player.x + 1.0, player.y, player.z + 1.0)
+        }
+
+        // CopperGolem 自带 FollowTuningForkGoal；写入目标点即可让它跟随。
         try {
-            golem.discard()
+            golem.setTuningForkPos(player.blockPosition())
         } catch (e) {
         }
-        nbt.putString('golemUuid', '')
-        return
-    }
-
-    if (golem.persistentData.getDouble('CACCurioExpire') <= player.level.getTime()) {
-        try {
-            golem.discard()
-        } catch (e) {
-        }
-        nbt.putString('golemUuid', '')
-        return
-    }
-
-    // 距离过远时先拉回身边，再让音符叉跟随逻辑接管。
-    if (golem.distanceToSqr(player) > 256.0) {
-        golem.setPos(player.x + 1.0, player.y, player.z + 1.0)
-    }
-
-    // CopperGolem 自带 FollowTuningForkGoal；写入目标点即可让它跟随。
-    try {
-        golem.setTuningForkPos(player.blockPosition())
-    } catch (e) {
     }
 }
 
@@ -386,9 +396,7 @@ function cacUnequipRatKingWhistle(slotContext, firstStack, secondStack) {
 function cacUnequipCopperGolemSpring(slotContext, firstStack, secondStack) {
     let player = slotContext.entity()
     if (player == null || player.level.isClientSide()) return
-    let stack = cacPickStack(CAC_COPPER_GOLEM_KEY_ID, firstStack, secondStack)
-    if (stack == null) return
-    cacRecallGolem(player, stack)
+    cacRecallGolem(player)
 }
 
 function cacUseRewind(player, stack) {
@@ -440,12 +448,12 @@ function cacUseRatKingWhistle(player, stack) {
     player.setStatusMessage('§d[鼠王哨子] 3 只鼠仆从响应召唤，持续 ' + (CAC_RAT_COOLDOWN_TICKS / 20) + ' 秒')
 }
 
-function cacUseCopperGolemSpring(player, stack) {
-    if (player == null || stack == null || player.level.isClientSide()) return
+function cacUseCopperGolemSpring(player) {
+    if (player == null || player.level.isClientSide()) return
 
-    let golem = cacActiveGolem(player, stack)
+    let golem = cacActiveGolem(player)
     if (golem != null) {
-        cacRecallGolem(player, stack)
+        cacRecallGolem(player)
         player.setStatusMessage('§7[铜傀儡发条] 铜傀儡已收回')
         return
     }
@@ -454,7 +462,7 @@ function cacUseCopperGolemSpring(player, stack) {
         return
     }
 
-    cacSummonGolem(player, stack)
+    cacSummonGolem(player)
     player.cooldowns.addCooldown(CAC_COPPER_GOLEM_KEY_ID, CAC_GOLEM_COOLDOWN_TICKS)
     player.setStatusMessage('§d[铜傀儡发条] 铜傀儡已上发条，跟随 60 秒')
 }
@@ -470,10 +478,10 @@ global.CACCurios = {
     unequipCopperGolemSpring: cacUnequipCopperGolemSpring
 }
 
-// 鼠王哨子接入技能轮盘：skills 提供服务端功能，skills_ui 负责轮盘显示。
+// 鼠王哨子与铜傀儡发条接入技能轮盘：skills 提供服务端功能，skills_ui 负责轮盘显示。
 ServerEvents.tags('item', event => {
-    event.add('skillwheel:skills', [CAC_RAT_KING_WHISTLE_ID])
-    event.add('skillwheel:skills_ui', [CAC_RAT_KING_WHISTLE_ID])
+    event.add('skillwheel:skills', [CAC_RAT_KING_WHISTLE_ID, CAC_COPPER_GOLEM_KEY_ID])
+    event.add('skillwheel:skills_ui', [CAC_RAT_KING_WHISTLE_ID, CAC_COPPER_GOLEM_KEY_ID])
 })
 
 // 主动饰品统一接入现有技能轮盘；右键仅作为 Curios 主动触发/手持测试的补充入口。
@@ -509,9 +517,7 @@ if (typeof registerSkill === 'function') {
     registerSkill(CAC_COPPER_GOLEM_KEY_ID, (event, player, itemStack) => {
         try {
             if (player == null || player.level.isClientSide()) return
-            let stack = getCuriosItem(player, CAC_COPPER_GOLEM_KEY_ID)
-            if (stack == null) stack = itemStack
-            cacUseCopperGolemSpring(player, stack)
+            cacUseCopperGolemSpring(player)
         } catch (e) {
             console.log('[铜傀儡发条] 技能触发失败: ' + e)
         }
@@ -552,9 +558,7 @@ ItemEvents.rightClicked(CAC_COPPER_GOLEM_KEY_ID, event => {
     try {
         let player = event.player
         if (player == null || player.level.isClientSide()) return
-        let stack = getCuriosItem(player, CAC_COPPER_GOLEM_KEY_ID)
-        if (stack == null) return
-        cacUseCopperGolemSpring(player, stack)
+        cacUseCopperGolemSpring(player)
     } catch (e) {
         console.log('[铜傀儡发条] 使用失败: ' + e)
     }

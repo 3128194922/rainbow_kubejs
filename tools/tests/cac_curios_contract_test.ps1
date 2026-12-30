@@ -36,8 +36,15 @@ $skillHandlers = @{
 foreach ($id in $skillHandlers.Keys) {
     if ($server -notmatch ('registerSkill\(' + [regex]::Escape($skillHandlers[$id]))) { throw "missing skill wheel handler: $id" }
 }
-if ($server -notmatch "event\.add\('skillwheel:skills', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills' }
-if ($server -notmatch "event\.add\('skillwheel:skills_ui', \[CAC_RAT_KING_WHISTLE_ID\]\)") { throw 'rat king whistle missing from skillwheel:skills_ui' }
+if ($server -notmatch "event\.add\('skillwheel:skills', \[CAC_RAT_KING_WHISTLE_ID, CAC_COPPER_GOLEM_KEY_ID\]\)") { throw 'rat king whistle / copper golem key missing from skillwheel:skills' }
+if ($server -notmatch "event\.add\('skillwheel:skills_ui', \[CAC_RAT_KING_WHISTLE_ID, CAC_COPPER_GOLEM_KEY_ID\]\)") { throw 'rat king whistle / copper golem key missing from skillwheel:skills_ui' }
+$golemSummon = [regex]::Match($server, 'function cacSummonGolem[\s\S]*?(?=\nfunction cacSetRewindAnchor)').Value
+if ($golemSummon -match '\.setYRot\(') { throw 'copper golem summon uses unsupported setYRot' }
+if ($golemSummon -notmatch '\.setRotation\(') { throw 'copper golem summon must use setRotation(yaw, pitch)' }
+if ($golemSummon -match 'cacNbt\(') { throw 'copper golem summon must not mutate equipped Curios stack NBT' }
+$golemTick = [regex]::Match($server, 'function cacTickCopperGolemSpring[\s\S]*?(?=\n// 卸下窥视者之眼)').Value
+if ($golemTick -match 'cacNbt\(|nbt\.put') { throw 'copper golem tick must not write equipped stack NBT (Curios treats NBT changes as unequip)' }
+if ($golemTick -notmatch 'cacActiveGolems\(') { throw 'copper golem tick must scan owned golems instead of stack NBT' }
 $ratSummon = [regex]::Match($server, 'function cacSummonRats[\s\S]*?(?=\nfunction cacActiveGolem)').Value
 if ($ratSummon -match '\.setYRot\(') { throw 'rat summon uses unsupported setYRot' }
 if ($ratSummon -notmatch '\.setRotation\(') { throw 'rat summon must use setRotation(yaw, pitch)' }

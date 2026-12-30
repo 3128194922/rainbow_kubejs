@@ -105,98 +105,99 @@ GuiJS.createGui('mini_furnace', gui => {
 // 方块注册
 // ============================================================
 
+// GUIJS 已停用：tiny_chest 与 mini_furnace 演示方块不再注册。
 // 保留方块及原槽位布局，供旧存档继续读取。
-StartupEvents.registry('block', event => {
-
-    // --------------------------------------------------------
-    // 单格箱子
-    // --------------------------------------------------------
-    event.create('tiny_chest', 'basic')
-        .hardness(1.5)
-        .blockEntity(info => {
-            // 容器级过滤：GUI / JS / 漏斗管道 三条插入路径统一只收铁矿石
-            // 漏斗/管道兼容与破坏掉落由 GUIJS 自动提供
-            info.inventory(1, 1, Ingredient.of('minecraft:iron_ore'))
-        })
-
-    // --------------------------------------------------------
-    // 真熔炉：任意可熔炼物品 + 真实燃料 + 红石停机（tick 轮询）
-    // --------------------------------------------------------
-    event.create('mini_furnace', 'basic')
-        .hardness(2.0)
-        .blockEntity(info => {
-            info.inventory(1, 3)   // 0=输入 1=燃料 2=输出
-
-/* GUIJS 已停用：保留容器数据，暂停烧制和 GUI 数值更新。
-            // 主逻辑：每 4 tick
-            info.serverTick(4, 0, entity => {
-                try {
-                    const inv = entity.inventory
-                    const data = entity.data
-                    const level = entity.getBlock().getLevel()
-                    const pos = entity.getBlock().pos
-
-                    // 红石停机：轮询邻居红石信号（上游无 neighborChanged 回调）
-                    const stopped = level.getBestNeighborSignal(pos) > 0
-                    data.putBoolean('redstoneOff', stopped)
-
-                    // 消耗燃烧
-                    const burnNow = data.getInt('burnLeft')
-                    if (burnNow > 0) {
-                        data.putInt('burnLeft', burnNow - 4)
-                    }
-
-                    // GUI 动态数据桥：guijs0=烧制进度(0..10000) guijs1=燃料余量
-                    data.putInt('guijs0', Math.floor(data.getInt('cookTime') / 200 * 10000))
-                    data.putInt('guijs1', Math.max(0, data.getInt('burnLeft')))
-
-                    const input = inv.getItem(0)
-                    const result = smeltingResult(level, input)   // 真实配方查询
-                    const stoppedNow = data.getBoolean('redstoneOff')
-
-                    if (!stoppedNow && result != null && data.getInt('burnLeft') > 0) {
-                        // 燃烧中且有可熔炼输入 → 烧制推进
-                        if (canInsertOutput(inv, result)) {
-                            let cook = data.getInt('cookTime') + 4
-                            data.putInt('cookTime', cook)
-
-                            if (cook >= 200) {
-                                data.putInt('cookTime', 0)
-                                inv.removeItem(0, 1)              // 消耗输入
-
-                                let out = inv.getItem(2)
-                                if (out.isEmpty()) {
-                                    inv.setItem(2, result.copy())
-                                } else {
-                                    out.count += result.count
-                                    inv.setItem(2, out)
-                                }
-                            }
-                        } else {
-                            data.putInt('cookTime', 0)            // 输出已满，进度回退
-                        }
-                    } else if (!stoppedNow && result != null && data.getInt('burnLeft') <= 0) {
-                        // 有可熔炼输入但没火了 → 自动补燃料（按真实热值）
-                        const fuel = inv.getItem(1)
-                        const burnTime = fuel.isEmpty() ? 0 : fuel.getBurnTime(null)
-                        if (burnTime > 0 && canInsertOutput(inv, result)) {
-                            data.putInt('burnLeft', burnTime)
-                            inv.removeItem(1, 1)
-                        } else {
-                            data.putInt('cookTime', 0)
-                        }
-                    } else if (result == null) {
-                        data.putInt('cookTime', 0)                // 输入不可熔炼
-                    }
-
-                    entity.save()
-                } catch (e) {
-                    console.log(`[mini_furnace] tick 异常: ${e}`)
-                }
-            })
-*/
-        })
-})
+// StartupEvents.registry('block', event => {
+//
+//     // --------------------------------------------------------
+//     // 单格箱子
+//     // --------------------------------------------------------
+//     event.create('tiny_chest', 'basic')
+//         .hardness(1.5)
+//         .blockEntity(info => {
+//             // 容器级过滤：GUI / JS / 漏斗管道 三条插入路径统一只收铁矿石
+//             // 漏斗/管道兼容与破坏掉落由 GUIJS 自动提供
+//             info.inventory(1, 1, Ingredient.of('minecraft:iron_ore'))
+//         })
+//
+//     // --------------------------------------------------------
+//     // 真熔炉：任意可熔炼物品 + 真实燃料 + 红石停机（tick 轮询）
+//     // --------------------------------------------------------
+//     event.create('mini_furnace', 'basic')
+//         .hardness(2.0)
+//         .blockEntity(info => {
+//             info.inventory(1, 3)   // 0=输入 1=燃料 2=输出
+//
+// /* GUIJS 已停用：保留容器数据，暂停烧制和 GUI 数值更新。
+//             // 主逻辑：每 4 tick
+//             info.serverTick(4, 0, entity => {
+//                 try {
+//                     const inv = entity.inventory
+//                     const data = entity.data
+//                     const level = entity.getBlock().getLevel()
+//                     const pos = entity.getBlock().pos
+//
+//                     // 红石停机：轮询邻居红石信号（上游无 neighborChanged 回调）
+//                     const stopped = level.getBestNeighborSignal(pos) > 0
+//                     data.putBoolean('redstoneOff', stopped)
+//
+//                     // 消耗燃烧
+//                     const burnNow = data.getInt('burnLeft')
+//                     if (burnNow > 0) {
+//                         data.putInt('burnLeft', burnNow - 4)
+//                     }
+//
+//                     // GUI 动态数据桥：guijs0=烧制进度(0..10000) guijs1=燃料余量
+//                     data.putInt('guijs0', Math.floor(data.getInt('cookTime') / 200 * 10000))
+//                     data.putInt('guijs1', Math.max(0, data.getInt('burnLeft')))
+//
+//                     const input = inv.getItem(0)
+//                     const result = smeltingResult(level, input)   // 真实配方查询
+//                     const stoppedNow = data.getBoolean('redstoneOff')
+//
+//                     if (!stoppedNow && result != null && data.getInt('burnLeft') > 0) {
+//                         // 燃烧中且有可熔炼输入 → 烧制推进
+//                         if (canInsertOutput(inv, result)) {
+//                             let cook = data.getInt('cookTime') + 4
+//                             data.putInt('cookTime', cook)
+//
+//                             if (cook >= 200) {
+//                                 data.putInt('cookTime', 0)
+//                                 inv.removeItem(0, 1)              // 消耗输入
+//
+//                                 let out = inv.getItem(2)
+//                                 if (out.isEmpty()) {
+//                                     inv.setItem(2, result.copy())
+//                                 } else {
+//                                     out.count += result.count
+//                                     inv.setItem(2, out)
+//                                 }
+//                             }
+//                         } else {
+//                             data.putInt('cookTime', 0)            // 输出已满，进度回退
+//                         }
+//                     } else if (!stoppedNow && result != null && data.getInt('burnLeft') <= 0) {
+//                         // 有可熔炼输入但没火了 → 自动补燃料（按真实热值）
+//                         const fuel = inv.getItem(1)
+//                         const burnTime = fuel.isEmpty() ? 0 : fuel.getBurnTime(null)
+//                         if (burnTime > 0 && canInsertOutput(inv, result)) {
+//                             data.putInt('burnLeft', burnTime)
+//                             inv.removeItem(1, 1)
+//                         } else {
+//                             data.putInt('cookTime', 0)
+//                         }
+//                     } else if (result == null) {
+//                         data.putInt('cookTime', 0)                // 输入不可熔炼
+//                     }
+//
+//                     entity.save()
+//                 } catch (e) {
+//                     console.log(`[mini_furnace] tick 异常: ${e}`)
+//                 }
+//             })
+// */
+//         })
+// })
 
 /* GUIJS 已停用：不再绑定方块右键菜单。
 // 右键绑定：直接打开对应 GUI

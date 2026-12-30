@@ -7,69 +7,70 @@
 //   本演示的红石感知改为在 serverTick 中轮询 getBestNeighborSignal
 // ============================================================
 
+// GUIJS 已停用：redstone_machine 与 js_barrel 演示方块不再注册。
 // 保留方块及原槽位布局，供旧存档继续读取。
-StartupEvents.registry('block', event => {
-
-    // --------------------------------------------------------
-    // 1. 红石机器 —— 原生 enableSync + serverTick 演示
-    //    每 20 tick 轮询邻居红石信号：通电时进度条满格，标签显示信号强度
-    // --------------------------------------------------------
-    event.create('redstone_machine', 'basic')
-        .hardness(2.0)
-        .blockEntity(info => {
-            info.inventory(1, 2, Ingredient.of('#forge:ingots'))   // 2 格，漏斗只进锭
-/* GUIJS 已停用：暂停红石轮询和数值更新。
-            info.enableSync()   // 【原生能力】data 标签自动同步到客户端
-
-            // 每 20 tick 轮询红石（替代补丁版的 neighborChanged 回调）
-            info.serverTick(20, 0, entity => {
-                try {
-                    const level = entity.getBlock().getLevel()
-                    const pos = entity.getBlock().pos
-                    const signal = level.getBestNeighborSignal(pos)
-
-                    // GUI 动态数据桥：guijs0=供电进度(0..10000) guijs1=红石信号强度(0..15)
-                    entity.data.putBoolean('powered', signal > 0)
-                    entity.data.putInt('guijs0', signal > 0 ? 10000 : 0)
-                    entity.data.putInt('guijs1', signal)
-                    entity.save()
-                } catch (e) {
-                    console.log(`[redstone_machine] tick 异常: ${e}`)
-                }
-            })
-*/
-        })
-
-    // --------------------------------------------------------
-    // 2. JS 木桶 —— 漏斗/管道兼容 + 破坏掉落（GUIJS 自动补齐）
-    // --------------------------------------------------------
-    event.create('js_barrel', 'basic')
-        .hardness(1.5)
-        .blockEntity(info => {
-            // 3x4=12 格：0-8 主容器 + 9 为锁定奖励槽；inputFilter 三条路径统一只收原木
-            info.inventory(3, 4, Ingredient.of('#minecraft:logs'))
-
-/* GUIJS 已停用：暂停木桶数值更新。
-            // 每 20 tick 把桶内物品总数写入 guijs0（GUI 标签读取）
-            info.serverTick(20, 0, entity => {
-                try {
-                    const inv = entity.inventory
-                    let count = 0
-                    for (let i = 0; i < inv.getContainerSize(); i++) {
-                        count += inv.getItem(i).count
-                    }
-                    entity.data.putInt('guijs0', count)
-                } catch (e) {
-                    console.log(`[js_barrel] tick 异常: ${e}`)
-                }
-            })
-*/
-        })
-
-    // --------------------------------------------------------
-    // 3. 注册方块完成 —— 右键绑定 GUI（见下方 GUI 定义）
-    // --------------------------------------------------------
-})
+// StartupEvents.registry('block', event => {
+//
+//     // --------------------------------------------------------
+//     // 1. 红石机器 —— 原生 enableSync + serverTick 演示
+//     //    每 20 tick 轮询邻居红石信号：通电时进度条满格，标签显示信号强度
+//     // --------------------------------------------------------
+//     event.create('redstone_machine', 'basic')
+//         .hardness(2.0)
+//         .blockEntity(info => {
+//             info.inventory(1, 2, Ingredient.of('#forge:ingots'))   // 2 格，漏斗只进锭
+// /* GUIJS 已停用：暂停红石轮询和数值更新。
+//             info.enableSync()   // 【原生能力】data 标签自动同步到客户端
+//
+//             // 每 20 tick 轮询红石（替代补丁版的 neighborChanged 回调）
+//             info.serverTick(20, 0, entity => {
+//                 try {
+//                     const level = entity.getBlock().getLevel()
+//                     const pos = entity.getBlock().pos
+//                     const signal = level.getBestNeighborSignal(pos)
+//
+//                     // GUI 动态数据桥：guijs0=供电进度(0..10000) guijs1=红石信号强度(0..15)
+//                     entity.data.putBoolean('powered', signal > 0)
+//                     entity.data.putInt('guijs0', signal > 0 ? 10000 : 0)
+//                     entity.data.putInt('guijs1', signal)
+//                     entity.save()
+//                 } catch (e) {
+//                     console.log(`[redstone_machine] tick 异常: ${e}`)
+//                 }
+//             })
+// */
+//         })
+//
+//     // --------------------------------------------------------
+//     // 2. JS 木桶 —— 漏斗/管道兼容 + 破坏掉落（GUIJS 自动补齐）
+//     // --------------------------------------------------------
+//     event.create('js_barrel', 'basic')
+//         .hardness(1.5)
+//         .blockEntity(info => {
+//             // 3x4=12 格：0-8 主容器 + 9 为锁定奖励槽；inputFilter 三条路径统一只收原木
+//             info.inventory(3, 4, Ingredient.of('#minecraft:logs'))
+//
+// /* GUIJS 已停用：暂停木桶数值更新。
+//             // 每 20 tick 把桶内物品总数写入 guijs0（GUI 标签读取）
+//             info.serverTick(20, 0, entity => {
+//                 try {
+//                     const inv = entity.inventory
+//                     let count = 0
+//                     for (let i = 0; i < inv.getContainerSize(); i++) {
+//                         count += inv.getItem(i).count
+//                     }
+//                     entity.data.putInt('guijs0', count)
+//                 } catch (e) {
+//                     console.log(`[js_barrel] tick 异常: ${e}`)
+//                 }
+//             })
+// */
+//         })
+//
+//     // --------------------------------------------------------
+//     // 3. 注册方块完成 —— 右键绑定 GUI（见下方 GUI 定义）
+//     // --------------------------------------------------------
+// })
 
 /* GUIJS 已停用：不再创建或绑定演示面板。
 // ============================================================

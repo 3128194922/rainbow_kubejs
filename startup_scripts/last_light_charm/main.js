@@ -2,10 +2,17 @@
 // 在死亡结算前消耗保护窗口。手持图腾在 LivingDeathEvent 之前完成原版判定。
 global.LAST_LIGHT_CHARM = {
     id: 'rainbow:last_light_charm',
-    untilKey: 'RainbowLastLightCharmUntil',
+    effectId: 'rainbow:last_light_guard',
     duration: 60,
     cooldown: 1200
 }
+
+// 保命状态改用自定义药水效果计时，图标资源位于 rainbow:textures/mob_effect/last_light_guard.png。
+StartupEvents.registry('mob_effect', event => {
+    event.create(global.LAST_LIGHT_CHARM.effectId)
+        .beneficial()
+        .color(0xFFD24A)
+})
 
 StartupEvents.registry('item', event => {
     event.create(global.LAST_LIGHT_CHARM.id)
@@ -21,7 +28,7 @@ StartupEvents.registry('item', event => {
             .onUnequip(slotContext => {
                 let entity = slotContext.entity()
                 if (entity != null && !entity.level.isClientSide()) {
-                    entity.persistentData.remove(global.LAST_LIGHT_CHARM.untilKey)
+                    entity.removeEffect(global.LAST_LIGHT_CHARM.effectId)
                 }
             }))
 })
@@ -32,12 +39,11 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
         if (!player.isPlayer() || player.level.isClientSide() || player.getHealth() > 0) return
 
         let charm = global.LAST_LIGHT_CHARM
-        let data = player.persistentData
-        let until = data.getLong(charm.untilKey)
-        if (until <= 0) return
+        // 保命窗口由自定义药水效果计时，效果不存在即视为未激活或已过期。
+        if (player.getEffect(charm.effectId) == null) return
         // 无论本次是否成功保护，死亡结算都结束当前窗口。
-        data.remove(charm.untilKey)
-        if (player.level.getTime() >= until || !hasCurios(player, charm.id)) return
+        player.removeEffect(charm.effectId)
+        if (!hasCurios(player, charm.id)) return
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return
 
         // 沿用 1.20.1 原版图腾的效果等级、时长和实体事件 35。

@@ -7,13 +7,14 @@ registerSkill(global.LAST_LIGHT_CHARM.id, (event, player) => {
     if (player.cooldowns.isOnCooldown(charm.id)) return
 
     player.cooldowns.addCooldown(charm.id, charm.cooldown)
-    player.persistentData.putLong(charm.untilKey, player.level.getTime() + charm.duration)
+    // 保命状态由自定义药水效果计时，图标显示饰品图案。
+    player.potionEffects.add(charm.effectId, charm.duration, 0, false, false)
     global.curioStatus(player, Text.gold('[余命图腾] 保命已就绪 · 持续 3 秒'))
 })
 
 // 重新登录时结束上一会话尚未用完的短窗口。
 PlayerEvents.loggedIn(event => {
-    event.player.persistentData.remove(global.LAST_LIGHT_CHARM.untilKey)
+    event.player.removeEffect(global.LAST_LIGHT_CHARM.effectId)
 })
 
 ServerEvents.recipes(event => {

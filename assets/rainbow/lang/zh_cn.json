@@ -218,6 +218,8 @@
   "effect.rainbow.strength.description": "攻速大于2.4时每级增加1点近战伤害，否则每级增加3点近战伤害",
   "effect.rainbow.wine_gourd_strength": "酒葫芦·力量",
   "effect.rainbow.wine_gourd_strength.description": "每级增加 3% 攻击力",
+  "effect.rainbow.last_light_guard": "余命庇护",
+  "effect.rainbow.last_light_guard.description": "持续期间抵挡一次可被图腾抵挡的致命伤",
   "effect.rainbow.off_work_time": "召唤物存在时间",
   "effect.rainbow.beast_dodge": "兽性闪避",
   "effect.rainbow.fury": "狂怒",

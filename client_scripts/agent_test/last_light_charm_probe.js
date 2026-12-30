@@ -5,7 +5,7 @@
     if (runId.indexOf('pwsp-last-light-') !== 0) return
 
     const itemId = 'rainbow:last_light_charm'
-    const untilKey = 'RainbowLastLightCharmUntil'
+    const guardEffectId = 'effect.rainbow.last_light_guard'
     const damage = 'damage @s 10000 minecraft:generic'
     const page = Playwright.client().page()
     let stage = 'join'
@@ -44,10 +44,15 @@
             effects[String(effect.getEffect().getDescriptionId())] = [Number(effect.getAmplifier()), Number(effect.getDuration())]
         }
         return {
-            now: Number(player.level.getTime()), until: Number(player.persistentData.getLong(untilKey)),
             health: Number(player.getHealth()), alive: player.isAlive(),
             cooldown: player.getCooldowns().isOnCooldown(Item.of(itemId).getItem()), effects: effects
         }
+    }
+
+    // 保命窗口由自定义药水效果计时，返回剩余持续时间（tick），未激活时为 0。
+    function guardDuration(snapshot) {
+        let effect = snapshot.effects[guardEffectId]
+        return effect == null ? 0 : effect[1]
     }
 
     function resetCooldown() {
@@ -98,7 +103,7 @@
         .then(() => {
             stage = 'equip'
             let inactive = state()
-            check(inactive.until === 0 && !inactive.cooldown, 'unequipped activation must be rejected: ' + JSON.stringify(inactive))
+            check(guardDuration(inactive) === 0 && !inactive.cooldown, 'unequipped activation must be rejected: ' + JSON.stringify(inactive))
             record('unequipped-packet-rejected', inactive)
             return command('curios replace charm 0 @s with ' + itemId)
         })
@@ -114,10 +119,13 @@
         })
         .then(() => {
             let armed = state()
-            check(armed.until > armed.now && armed.until - armed.now <= 60 && armed.cooldown, 'skill did not arm: ' + JSON.stringify(armed))
+            let remaining = guardDuration(armed)
+            check(remaining > 0 && remaining <= 60 && armed.cooldown, 'skill did not arm: ' + JSON.stringify(armed))
             record('armed-through-skill-packet', armed)
             return activate().then(() => {
-                check(state().until === armed.until, 'cooldown allowed the window to extend')
+                // 药水效果时长逐 tick 递减，重复激活不得把它重置回 60 tick。
+                let after = guardDuration(state())
+                check(after > 0 && after <= remaining, 'cooldown allowed the window to extend')
                 record('cooldown-blocked-repeat', state())
             })
         })
@@ -135,7 +143,7 @@
         .then(() => screenshot('totem-animation'))
         .then(() => {
             let saved = protectedHit
-            check(saved != null && saved.alive && saved.health === 1 && saved.until === 0, 'lethal hit was not handled: ' + JSON.stringify(saved))
+            check(saved != null && saved.alive && saved.health === 1 && guardDuration(saved) === 0, 'lethal hit was not handled: ' + JSON.stringify(saved))
             check(saved.effects['effect.minecraft.weakness'] == null, 'weakness was not removed')
             for (let [name, amplifier, duration] of [['regeneration', 1, 900], ['absorption', 1, 100], ['fire_resistance', 0, 800]]) {
                 let effect = saved.effects['effect.minecraft.' + name]
@@ -149,15 +157,15 @@
         .then(activate)
         .then(() => {
             let armed = state()
-            check(armed.until > armed.now && armed.cooldown, 'second activation failed: ' + JSON.stringify(armed))
+            check(guardDuration(armed) > 0 && armed.cooldown, 'second activation failed: ' + JSON.stringify(armed))
             return page.waitForTimeout(4200)
         })
         .then(() => {
             let expired = state()
-            check(expired.until > 0 && expired.now >= expired.until, 'server ticks did not pass expiry: ' + JSON.stringify(expired))
+            check(guardDuration(expired) === 0, 'server ticks did not pass expiry: ' + JSON.stringify(expired))
             return command(damage, 550).then(() => {
                 let dead = state()
-                check(!dead.alive && dead.health === 0 && dead.until === 0, 'expired protection saved player: ' + JSON.stringify(dead))
+                check(!dead.alive && dead.health === 0 && guardDuration(dead) === 0, 'expired protection saved player: ' + JSON.stringify(dead))
                 record('expiry-allows-death', { expired: expired, dead: dead })
             })
         })
@@ -172,12 +180,12 @@
         .then(resetCooldown)
         .then(activate)
         .then(() => {
-            check(state().until > state().now, 'bypass trial could not arm')
+            check(guardDuration(state()) > 0, 'bypass trial could not arm')
             return command('damage @s 10000 minecraft:out_of_world', 550)
         })
         .then(() => {
             let dead = state()
-            check(!dead.alive && dead.until === 0, 'void damage was protected: ' + JSON.stringify(dead))
+            check(!dead.alive && guardDuration(dead) === 0, 'void damage was protected: ' + JSON.stringify(dead))
             record('void-bypasses-active-protection', dead)
             return settleWorld(16)
         })

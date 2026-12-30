@@ -20,6 +20,11 @@ const CAC_REFLUX_COOLDOWN_TICKS = 60
 // Rhino 下圆周率常量不可用，环形召唤坐标必须使用硬编码数值。
 const CAC_PI = 3.141592653589793
 const CAC_RAT_TRACK_RADIUS = 48.0
+// 窥视者之眼移动加速：改用 CuriosTick 维护移速属性修饰器，不再施加移动速度药水效果。
+// MULTIPLY_TOTAL 0.2 与速度 I（+20%）等效。
+const CAC_PEEPER_SPEED_UUID = '7e2d2747-4923-4166-a64f-ace6832acb74'
+const CAC_PEEPER_SPEED_NAME = 'rainbow_watchers_eye_speed'
+const CAC_PEEPER_SPEED_AMOUNT = 0.2
 
 function cacNbt(stack) {
     if (stack.nbt == null) stack.nbt = {}
@@ -202,6 +207,36 @@ function cacSetRewindAnchor(player, stack) {
     nbt.putFloat('anchorPitch', player.pitch)
 }
 
+// 设置/移除窥视者之眼移速属性修饰器；固定 UUID 保证重复添加不会叠加。
+function cacSetPeeperSpeed(player, active) {
+    try {
+        if (player == null) return
+        let attribute = player.getAttribute(Attributes.MOVEMENT_SPEED)
+        if (attribute == null) return
+        let uuid = UUID.fromString(CAC_PEEPER_SPEED_UUID)
+        let existing = null
+        try {
+            existing = attribute.getModifier(uuid)
+        } catch (e) {
+            existing = null
+        }
+        if (!active) {
+            if (existing != null) attribute.removeModifier(uuid)
+            return
+        }
+        if (existing == null) {
+            attribute.addTransientModifier(new AttributeModifier(
+                uuid,
+                CAC_PEEPER_SPEED_NAME,
+                CAC_PEEPER_SPEED_AMOUNT,
+                AttributeModifierOperation.MULTIPLY_TOTAL
+            ))
+        }
+    } catch (e) {
+        console.log('[窥视者之眼] 设置移速属性失败: ' + e)
+    }
+}
+
 function cacTickPeeperEye(slotContext, stack) {
     let player = slotContext.entity()
     if (player == null || !player.isPlayer()) return
@@ -227,6 +262,9 @@ function cacTickPeeperEye(slotContext, stack) {
     }
     nbt.putInt('stillTicks', stillTicks)
 
+    // 移动时通过属性修饰器提供 +20% 移速；停下立即移除，避免常驻残留。
+    cacSetPeeperSpeed(player, moved)
+
     // 静止 2 秒后，附近敌对生物被“注视”到僵直。
     if (stillTicks >= 40 && tick % 10 === 0) {
         let entities = player.level.getEntitiesWithin(player.boundingBox.inflate(8.0))
@@ -235,10 +273,6 @@ function cacTickPeeperEye(slotContext, stack) {
             if (!(entity instanceof Mob)) continue
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4, true, false, false))
         }
-    }
-
-    if (moved && tick % 20 === 0) {
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, true, false, false))
     }
 }
 
@@ -326,6 +360,13 @@ function cacTickCopperGolemSpring(slotContext, stack) {
         golem.setTuningForkPos(player.blockPosition())
     } catch (e) {
     }
+}
+
+// 卸下窥视者之眼时清掉移速属性，防止残留加速。
+function cacUnequipPeeperEye(slotContext, firstStack, secondStack) {
+    let player = slotContext.entity()
+    if (player == null || player.level.isClientSide()) return
+    cacSetPeeperSpeed(player, false)
 }
 
 function cacUnequipRewindCharm(slotContext, firstStack, secondStack) {
@@ -423,6 +464,7 @@ global.CACCurios = {
     tickRewindCharm: cacTickRewindCharm,
     tickRatKingWhistle: cacTickRatKingWhistle,
     tickCopperGolemSpring: cacTickCopperGolemSpring,
+    unequipPeeperEye: cacUnequipPeeperEye,
     unequipRewindCharm: cacUnequipRewindCharm,
     unequipRatKingWhistle: cacUnequipRatKingWhistle,
     unequipCopperGolemSpring: cacUnequipCopperGolemSpring

@@ -54,6 +54,12 @@ if ($ratTick -match 'cacNbt\(|nbt\.put') { throw 'rat tick must not write equipp
 if ($ratTick -notmatch 'now \+ CAC_RAT_COOLDOWN_TICKS') { throw 'rat fallback lifetime must match the active cooldown' }
 if ($server -match "putString\('ratUuids'") { throw 'rat code must not write ratUuids into item NBT' }
 
+$peeperTick = [regex]::Match($server, 'function cacTickPeeperEye[\s\S]*?(?=\nfunction cacTickRewindCharm)').Value
+if ($peeperTick -match 'MobEffects\.MOVEMENT_SPEED') { throw 'watchers eye speed must use attribute modifier instead of potion effect' }
+if ($peeperTick -notmatch 'cacSetPeeperSpeed\(') { throw 'watchers eye tick must toggle speed attribute' }
+if ($server -notmatch 'function cacSetPeeperSpeed\(') { throw 'watchers eye attribute helper is missing' }
+if ($server -notmatch 'unequipPeeperEye') { throw 'watchers eye unequip cleanup is missing' }
+if ($startup -notmatch "cacCurioUnequip\('unequipPeeperEye'") { throw 'watchers eye unequip hook is missing' }
 if ($server -notmatch 'EntityEvents\.hurt') { throw 'reflux ring hurt hook is missing' }
 if ($server -notmatch 'CAC_REFLUX_COOLDOWN_TICKS = 60') { throw 'reflux ring cooldown is missing' }
 if ($server -notmatch 'CAC_SUMMON_LIFETIME_TICKS = 1200') { throw 'summon lifetime is missing' }

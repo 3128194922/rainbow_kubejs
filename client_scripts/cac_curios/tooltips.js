@@ -5,7 +5,7 @@ ItemEvents.tooltip(event => {
     if (typeof global !== 'undefined' && global.RainbowAccessoryTooltip != null) event = global.RainbowAccessoryTooltip.wrapLegacyEvent(event)
     event.addAdvanced('rainbow:watchers_eye', (item, advanced, text) => {
         text.add(Text.gray('▸ 静止 2 秒：附近敌对生物被压制'))
-        text.add(Text.gray('▸ 移动时：获得短暂速度'))
+        text.add(Text.gray('▸ 移动时：移动速度 +20%'))
     })
 
     event.addAdvanced('rainbow:rewind_talisman', (item, advanced, text) => {

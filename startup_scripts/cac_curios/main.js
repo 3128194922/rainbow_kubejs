@@ -37,7 +37,7 @@ function cacCurioUnequip(name, slotContext, firstStack, secondStack) {
 }
 
 StartupEvents.registry('item', event => {
-    // 窥视者之眼：静止时压制附近敌对生物，移动时给自己加速。
+    // 窥视者之眼：静止时压制附近敌对生物，移动时给自己加速（移速属性修饰器）。
     event.create(CAC_WATCHERS_EYE_ID)
         .displayName('窥视者之眼')
         .texture('rainbow:item/watchers_eye')
@@ -48,6 +48,7 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canEquip(cacCurioCanEquip)
                 .curioTick((slotContext, stack) => cacCurioTick('tickPeeperEye', slotContext, stack))
+                .onUnequip((slotContext, firstStack, secondStack) => cacCurioUnequip('unequipPeeperEye', slotContext, firstStack, secondStack))
         )
 
     // 回溯符：记录一个锚点，右键返回；潜行右键重设锚点。

@@ -374,6 +374,7 @@ function buildAdvancements() {
         ),
       ],
     }),
+    /* 村民悬赏已停用，生成器不再写入悬赏猎人进度。
     combatAdvancement({
       id: 'combat/bounty',
       parent: 'rainbow:combat/parry',
@@ -383,6 +384,7 @@ function buildAdvancements() {
       reward: 60,
       criteria: [obtain('bounty_contract', 'rainbow:bounty_contract')],
     }),
+    */
   )
 
   entries.push(

@@ -1,5 +1,6 @@
 // priority: 400
 // 悬赏传送门 ID、随机 GUI 选项、坐标筛选与权限判定：独立于事件，便于离线验证。
+/* GUIJS 悬赏已停用：随机选项、坐标筛选与触发校验。
 const RAINBOW_BOUNTY_PI = 3.141592653589793;
 
 // gateway 对象在本系统注册，字符串则引用已经存在的复杂传送门。
@@ -142,3 +143,4 @@ function rainbowBountyCanTrigger(player, state, card, radius) {
     let dz = player.z - state.z;
     return dx * dx + dy * dy + dz * dz <= radius * radius;
 }
+*/

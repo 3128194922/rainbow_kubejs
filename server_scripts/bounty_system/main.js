@@ -1,5 +1,6 @@
 // priority: 200
 // 傻子村民动态随机 GUI 接取、悬赏委托书定位与 GatewaysJS 传送门单次生成。
+/* GUIJS 悬赏已停用：村民交互、接取、委托书右键与传送门注册。
 const RAINBOW_BOUNTY_CFG = global.RAINBOW_BOUNTY_CONFIG;
 const RAINBOW_BOUNTY_STATE_KEY = 'RainbowBountyActive';
 const RAINBOW_BOUNTY_CARD_KEY = 'RainbowBounty';
@@ -246,3 +247,4 @@ ItemEvents.firstRightClicked(RAINBOW_BOUNTY_CFG.contractItem, event => {
         player.tell('§c悬赏触发失败，请查看服务器日志。');
     }
 });
+*/

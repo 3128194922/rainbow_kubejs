@@ -14,9 +14,12 @@
 
 // --- 熔炉配方查询工具（vanilla SMELTING，KubeJS Java interop）---
 // RecipeType / SimpleContainer 已统一移至 startup_scripts/CONST.js
+/* GUIJS 迷你熔炉已停用。
 const SMELT_TEST = new SimpleContainer(1)   // 复用的匹配测试容器
+*/
 
 /** 查询物品的原版熔炼产物；不可熔炼返回 null */
+/*
 function smeltingResult(level, input) {
     if (input.isEmpty()) {
         return null
@@ -26,13 +29,17 @@ function smeltingResult(level, input) {
     let holder = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, SMELT_TEST, level).orElse(null)
     return holder == null ? null : holder.value().getResultItem(level.registryAccess())
 }
+*/
 
 /** 输出槽能否接收产物（空槽或同类未堆满） */
+/*
 function canInsertOutput(inv, result) {
     let out = inv.getItem(2)
     return out.isEmpty() || (out.id == result.id && out.count + result.count <= out.maxStackSize)
 }
+*/
 
+/* GUIJS 已停用：不再创建单格箱和迷你熔炉界面。
 // ============================================================
 // GUI 定义（模块化锚点布局）
 // ============================================================
@@ -92,11 +99,13 @@ GuiJS.createGui('mini_furnace', gui => {
     // 玩家背包：显式原版位置（8,84），"Inventory" 标题自动显示在 y=73
     gui.playerInventory(8, 84)
 })
+*/
 
 // ============================================================
 // 方块注册
 // ============================================================
 
+// 保留方块及原槽位布局，供旧存档继续读取。
 StartupEvents.registry('block', event => {
 
     // --------------------------------------------------------
@@ -118,6 +127,7 @@ StartupEvents.registry('block', event => {
         .blockEntity(info => {
             info.inventory(1, 3)   // 0=输入 1=燃料 2=输出
 
+/* GUIJS 已停用：保留容器数据，暂停烧制和 GUI 数值更新。
             // 主逻辑：每 4 tick
             info.serverTick(4, 0, entity => {
                 try {
@@ -184,9 +194,12 @@ StartupEvents.registry('block', event => {
                     console.log(`[mini_furnace] tick 异常: ${e}`)
                 }
             })
+*/
         })
 })
 
+/* GUIJS 已停用：不再绑定方块右键菜单。
 // 右键绑定：直接打开对应 GUI
 GuiJS.bindBlock('kubejs:tiny_chest', 'tiny_chest')
 GuiJS.bindBlock('kubejs:mini_furnace', 'mini_furnace')
+*/

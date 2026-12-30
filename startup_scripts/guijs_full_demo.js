@@ -7,6 +7,7 @@
 //   本演示的红石感知改为在 serverTick 中轮询 getBestNeighborSignal
 // ============================================================
 
+// 保留方块及原槽位布局，供旧存档继续读取。
 StartupEvents.registry('block', event => {
 
     // --------------------------------------------------------
@@ -17,6 +18,7 @@ StartupEvents.registry('block', event => {
         .hardness(2.0)
         .blockEntity(info => {
             info.inventory(1, 2, Ingredient.of('#forge:ingots'))   // 2 格，漏斗只进锭
+/* GUIJS 已停用：暂停红石轮询和数值更新。
             info.enableSync()   // 【原生能力】data 标签自动同步到客户端
 
             // 每 20 tick 轮询红石（替代补丁版的 neighborChanged 回调）
@@ -35,6 +37,7 @@ StartupEvents.registry('block', event => {
                     console.log(`[redstone_machine] tick 异常: ${e}`)
                 }
             })
+*/
         })
 
     // --------------------------------------------------------
@@ -46,6 +49,7 @@ StartupEvents.registry('block', event => {
             // 3x4=12 格：0-8 主容器 + 9 为锁定奖励槽；inputFilter 三条路径统一只收原木
             info.inventory(3, 4, Ingredient.of('#minecraft:logs'))
 
+/* GUIJS 已停用：暂停木桶数值更新。
             // 每 20 tick 把桶内物品总数写入 guijs0（GUI 标签读取）
             info.serverTick(20, 0, entity => {
                 try {
@@ -59,6 +63,7 @@ StartupEvents.registry('block', event => {
                     console.log(`[js_barrel] tick 异常: ${e}`)
                 }
             })
+*/
         })
 
     // --------------------------------------------------------
@@ -66,6 +71,7 @@ StartupEvents.registry('block', event => {
     // --------------------------------------------------------
 })
 
+/* GUIJS 已停用：不再创建或绑定演示面板。
 // ============================================================
 // 自定义 GUI 定义（模块化锚点布局 + Java 级槽位控制）
 // ============================================================
@@ -122,3 +128,4 @@ GuiJS.createGui('admin_panel', gui => {
 // 右键绑定：直接打开对应 GUI
 GuiJS.bindBlock('kubejs:redstone_machine', 'redstone_machine')
 GuiJS.bindBlock('kubejs:js_barrel', 'js_barrel')
+*/

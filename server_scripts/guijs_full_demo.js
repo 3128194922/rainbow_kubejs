@@ -1,3 +1,4 @@
+/* GUIJS 演示命令和事件已停用。
 // ============================================================
 // GUIJS 全功能演示（server_scripts，/reload 生效）
 // 打开已有 GUI：原版 19 种 / 任意模组菜单 / Create 兼容
@@ -88,3 +89,4 @@ ServerEvents.commandRegistry(event => {
         })
     )
 })
+*/

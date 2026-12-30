@@ -6,6 +6,7 @@
 // failures 可写 { type: 'effect', effect, duration, amplifier }、{ type: 'explosion', strength, fire, blockDamage } 或 { json: '惩罚JSON' }。
 // Monster Expansion v0.7.6 的五种大型 Boss 各占一项委托，每次只召唤本体 1 只；不生成断尾或部位实体。
 // 每项限时 36000 tick（30 分钟），准备 100 tick（5 秒）；扩大活动范围，保留 Boss 自身掉落，不附加通关奖励。
+/* GUIJS 悬赏已停用：保留原悬赏配置供恢复。
 global.RAINBOW_BOUNTY_CONFIG = {
     bounties: [
         {
@@ -81,3 +82,4 @@ global.RAINBOW_BOUNTY_CONFIG = {
     spawnSearchRadius: 4,
     biomeBlacklist: ['#minecraft:is_ocean']
 };
+*/

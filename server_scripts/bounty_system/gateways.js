@@ -1,5 +1,6 @@
 // priority: 400
 // 内嵌 gateway 对象注册新门；gateway 字符串只引用现有复杂传送门。
+/* GUIJS 悬赏已停用：仅由悬赏入口注册的传送门。
 function rainbowBountyAddGateReward(builder, reward) {
     if (reward.json != null) builder.addRewardJson(reward.json);
     else if (reward.nbt != null) builder.addReward(reward.item, reward.count, reward.nbt);
@@ -95,3 +96,4 @@ function rainbowBountyRegisterGateways() {
         }
     });
 }
+*/

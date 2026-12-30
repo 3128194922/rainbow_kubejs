@@ -171,8 +171,10 @@ global.COLORS = {
   
 
 //GUIJS 演示：原版熔炉配方查询与临时容器
+/* GUIJS 迷你熔炉停用后无需加载这两个类。
 const RecipeType = Java.loadClass('net.minecraft.world.item.crafting.RecipeType')
 const SimpleContainer = Java.loadClass('net.minecraft.world.SimpleContainer')
+*/
 
 // 木剑镶嵌系统：客户端与服务端用同一个种子取随机数，保证铁砧预览与服务端产物一致。
 const JavaRandom = Java.loadClass('java.util.Random')

@@ -1,3 +1,4 @@
+/* GUIJS 示例已停用。
 // GUIJS 示例脚本（放入游戏实例的 kubejs/server_scripts/ 后 /reload 生效）
 // 绑定名: GuiJS （仅 server_scripts 中可用）
 
@@ -156,3 +157,4 @@ ServerEvents.commandRegistry(event => {
 // GuiJS.open(player, 'create:toolbox', block.pos)               // 内置 pos+NBT 模板
 // GuiJS.open(player, 'create:stock_keeper_request', block.pos)  // 内置专用模板
 // 注意：create:filter 等手持物品界面依赖主手物品校验，不适用通用打开
+*/

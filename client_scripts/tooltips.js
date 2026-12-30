@@ -468,7 +468,7 @@ ItemEvents.tooltip((event) => {
             text.remove(1);
             text.add(1, Text.aqua("▸ [触发] 击杀血肉生物时，对其同类的伤害 +2%"));
             text.add(2, Text.aqua("▸ 每次击杀叠加 1 层，最多 10 层"));
-            text.add(3, Text.aqua("▸ 30 秒无击杀后每 30 秒掉 1 层"));
+            text.add(3, Text.aqua("▸ 层数永久保留，不会衰减"));
             text.add(4, Text.darkGray("血肉越厚，猎手越兴奋"));
         }
     })

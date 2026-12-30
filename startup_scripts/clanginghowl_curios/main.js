@@ -37,13 +37,10 @@ const CH_TECHNO_FLESH_IDS = {
     'clanginghowl:carcass': true
 }
 
-// 血肉猎手勋章：击杀叠层，每层对血肉生物 +2% 伤害，30 秒无击杀后每 30 秒掉 1 层。
+// 血肉猎手勋章：击杀血肉生物永久叠层（不衰减），每层对血肉生物伤害 +2%，最多 10 层。
 const CH_HUNTER_STACK_KEY = 'FleshHunterStacks'
-const CH_HUNTER_LAST_KEY = 'FleshHunterLastTick'
 const CH_HUNTER_MAX_STACKS = 10
 const CH_HUNTER_DAMAGE_PER_STACK = 0.02
-const CH_HUNTER_DECAY_TICKS = 600
-const CH_HUNTER_CHECK_INTERVAL = 20
 
 // 天外钢护符：近战命中施加宇宙辐射 400 tick，对血肉生物额外 +4 伤害。
 const CH_STEEL_BONUS_DAMAGE = 4.0
@@ -163,30 +160,6 @@ function chApplySawing(target) {
     }
 }
 
-// 血肉猎手勋章层数衰减：每 20 tick 检查一次，超过 30 秒未击杀掉 1 层并重置计时。
-function chHunterMedalTick(slotContext, stack) {
-    try {
-        let player = slotContext.entity()
-        if (player == null || !player.isPlayer()) return
-        if (player.level == null || player.level.isClientSide()) return
-        if (stack == null) return
-        if (!everyTicks(player, CH_HUNTER_CHECK_INTERVAL)) return
-
-        let nbt = stack.getOrCreateTag()
-        let stacks = nbt.getInt(CH_HUNTER_STACK_KEY)
-        if (stacks <= 0) return
-
-        let now = player.level.getTime()
-        let last = nbt.getLong(CH_HUNTER_LAST_KEY)
-        if (now - last < CH_HUNTER_DECAY_TICKS) return
-
-        nbt.putInt(CH_HUNTER_STACK_KEY, stacks - 1)
-        nbt.putLong(CH_HUNTER_LAST_KEY, now)
-    } catch (e) {
-        console.log('[血肉猎手勋章] 层数衰减失败: ' + e)
-    }
-}
-
 // 同 ID 饰品不允许重复佩戴，沿用项目现有 canEquip 约定。
 function chCurioCanEquip(slotContext, stack) {
     try {
@@ -199,7 +172,7 @@ function chCurioCanEquip(slotContext, stack) {
     }
 }
 
-// 击杀血肉生物叠层：一次死亡事件只构建一次饰品索引。
+// 击杀血肉生物叠层（永久保留，不衰减）：一次死亡事件只构建一次饰品索引。
 ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', event => {
     try {
         let victim = event.getEntity()
@@ -223,7 +196,6 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDeathEvent', e
         if (stacks < CH_HUNTER_MAX_STACKS) {
             nbt.putInt(CH_HUNTER_STACK_KEY, stacks + 1)
         }
-        nbt.putLong(CH_HUNTER_LAST_KEY, player.level.getTime())
     } catch (e) {
         console.log('[血肉猎手勋章] 击杀叠层失败: ' + e)
     }
@@ -258,7 +230,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', ev
         // 派生伤害（神圣十字架等）已按根命中预算结算，不再叠加固定加伤。
         let isDerived = chIsDerivedDamage(victim, source)
 
-        // 血肉猎手勋章：按当前层数乘算，仅对血肉生物生效。
+        // 血肉猎手勋章：按当前层数乘算（每层 +2%，层数永久保留），仅对血肉生物生效。
         let medal = index[CH_FLESH_HUNTER_MEDAL_ID]
         if (!isDerived && medal != null && isTechnoFlesh) {
             let stacks = medal.getOrCreateTag().getInt(CH_HUNTER_STACK_KEY)
@@ -324,7 +296,6 @@ StartupEvents.registry('item', event => {
             CuriosJSCapabilityBuilder.create()
                 .canUnequip(canUnequipNotOnCooldown)
                 .canEquip(chCurioCanEquip)
-                .curioTick(chHunterMedalTick)
         )
 
     event.create(CH_STEEL_CHARM_ID)

@@ -221,7 +221,6 @@ test('注册 6 件饰品并全部挂 curios:charm 与 Curios 能力', () => {
   for (const id of ITEM_IDS) {
     assert.ok(captured.capabilities[id], id + ' 缺少 Curios 能力');
   }
-  assert.equal(typeof captured.capabilities['rainbow:flesh_hunter_medal'].curioTick, 'function');
 });
 
 test('6 件饰品都绑定 16x 素材纹理，且路径与物品 id 对应', () => {
@@ -265,15 +264,20 @@ test('血肉猎手勋章：击杀血肉生物 +1 层并封顶 10 层', () => {
   assert.equal(medal.nbt.getInt('FleshHunterStacks'), 10);
 });
 
-test('血肉猎手勋章：30 秒无击杀后掉层', () => {
+test('血肉猎手勋章：层数永久保留，不再随时间衰减', () => {
   const { captured } = loadScripts();
-  const level = makeLevel([], { now: 1000 });
+  const level = makeLevel([], { now: 100000 });
   const player = makePlayer({ level, age: 20 });
-  const medal = makeStack('rainbow:flesh_hunter_medal', { FleshHunterStacks: 3, FleshHunterLastTick: 400 });
+  const medal = makeStack('rainbow:flesh_hunter_medal', { FleshHunterStacks: 3 });
+  player.curios['rainbow:flesh_hunter_medal'] = medal;
 
-  captured.capabilities['rainbow:flesh_hunter_medal'].curioTick({ entity: () => player }, medal);
-  assert.equal(medal.nbt.getInt('FleshHunterStacks'), 2);
-  assert.equal(medal.nbt.getLong('FleshHunterLastTick'), 1000);
+  // 已移除 curioTick 衰减逻辑，长时间无击杀后层数保持不变。
+  assert.equal(medal.nbt.getInt('FleshHunterStacks'), 3);
+
+  const techno = makeMob({ typeId: 'clanginghowl:prowler', level });
+  const hurt = makeHurtEvent(techno, player, 10, player);
+  captured.hurt(hurt);
+  assert.ok(Math.abs(hurt.amount - 10.6) < 1e-6, '3 层应为 10 * 1.06 = 10.6，实际 ' + hurt.amount);
 });
 
 test('天外钢护符：近战施加宇宙辐射，血肉生物额外 +4', () => {

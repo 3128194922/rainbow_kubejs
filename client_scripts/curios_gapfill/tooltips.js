@@ -74,7 +74,7 @@ ItemEvents.tooltip(event => {
         },
         'rainbow:void_anchor': {
             slot: '饰品 · feet',
-            lines: ['[触发] 掉入虚空时，传送回最近的安全落脚点', '§8冷却 5 分钟']
+            lines: ['[触发] 掉入虚空时，传送回最近的安全落脚点', '§b击退抗性 +50%', '§8冷却 5 分钟']
         }
     }
 

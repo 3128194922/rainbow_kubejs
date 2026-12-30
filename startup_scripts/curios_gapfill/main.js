@@ -104,7 +104,9 @@ StartupEvents.registry('item', event => {
         ['moreattribute:cooldown_reduction', 'cgf_arcane_prism_cooldown', 0.05, 'multiply_total']
     ])
     cgfRegisterItem(event, CGF_TWO_HANDED_OATH_ID, '双手誓约', 'curios:charm', 'tickTwoHandedOath', 'unequipTwoHandedOath', null)
-    cgfRegisterItem(event, CGF_VOID_ANCHOR_ID, '虚空锚', 'curios:charm', 'tickVoidAnchor', null, null)
+    cgfRegisterItem(event, CGF_VOID_ANCHOR_ID, '虚空锚', 'curios:charm', 'tickVoidAnchor', null, [
+        ['minecraft:generic.knockback_resistance', 'cgf_void_anchor_knockback', 0.5, 'addition']
+    ])
 })
 
 // Forge 事件只能在 startup 阶段绑定；实际处理函数通过 global.CGFCurios 延迟调用。

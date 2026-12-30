@@ -261,6 +261,11 @@ test('注册 18 件补充饰品并绑定 charm/back/head 槽位', () => {
   }
   assert.ok(captured.items.get('rainbow:beastmaster_collar').cap.attributes.length >= 1)
   assert.ok(captured.items.get('rainbow:arcane_prism').cap.attributes.length >= 2)
+  const voidAnchorAttributes = captured.items.get('rainbow:void_anchor').cap.attributes
+  assert.equal(voidAnchorAttributes.length, 1)
+  assert.equal(voidAnchorAttributes[0][0], 'minecraft:generic.knockback_resistance')
+  assert.equal(voidAnchorAttributes[0][2], 0.5)
+  assert.equal(voidAnchorAttributes[0][3], 'addition')
 })
 
 test('18 件补充饰品均有同名 16x16 PNG 素材', () => {

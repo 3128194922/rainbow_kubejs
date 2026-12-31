@@ -477,7 +477,8 @@
             { ns: 'mysticartifacts', path: 'textures/item/spear_in_hand.png' },
             { ns: 'mysticartifacts', path: 'models/item/heavy_axe.json' },
             { ns: 'mysticartifacts', path: 'models/item/dream_catcher.json' },
-            { ns: 'mysticartifacts', path: 'models/item/dream_catcher_full.json' }
+            { ns: 'mysticartifacts', path: 'models/item/dream_catcher_full.json' },
+            { ns: 'mysticartifacts', path: 'sounds/katana_slash.ogg' }
         ]
         let missing = []
         for (let index = 0; index < required.length; index++) {
@@ -492,6 +493,24 @@
         results.assets = assets
         record('assets-resources', JSON.stringify(assets))
         check(missing.length === 0, 'missing resources: ' + missing.join(', '))
+        let soundInfo = { event: false, available: false, location: null, loaded: false, error: null }
+        try {
+            let soundId = new ResourceLocation('mysticartifacts', 'entity.katana_slash')
+            let weighed = mc().getSoundManager().getSoundEvent(soundId)
+            soundInfo.event = weighed != null
+            soundInfo.available = Boolean(mc().getSoundManager().getAvailableSounds().contains(soundId))
+            if (weighed != null) {
+                let sound = weighed.getSound(mc().level.random)
+                soundInfo.location = sound == null ? null : String(sound.getLocation())
+            }
+            soundInfo.loaded = soundInfo.location === 'mysticartifacts:katana_slash'
+        } catch (error) {
+            soundInfo.error = String(error)
+        }
+        results.sound = soundInfo
+        record('assets-sound', JSON.stringify(soundInfo))
+        check(soundInfo.event, 'katana_slash sound event not registered on client: ' + soundInfo.error)
+        check(soundInfo.loaded, 'katana_slash sound event does not resolve to mysticartifacts:katana_slash: ' + JSON.stringify(soundInfo))
     }
 
     function runSodaTest() {

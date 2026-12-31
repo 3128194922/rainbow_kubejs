@@ -9,6 +9,11 @@
  *      被命中目标下一次落地摔落伤害明显高于未命中的基准；
  *   4. 捕梦网：右键带物品的箱子将其收入网中（保留 BlockState 与容器物品），
  *      物品模型切换为已捕获，右键可原地/邻位放回并恢复内容；基岩等不可捕获方块被拒绝。
+ *   5. 捕梦网收容/放置容器时不得产生任何掉落物（防止容器内容复制）：
+ *      原版容器方块在 onRemove 会无条件倒出内容，捕获必须先清空现场容器再移除；
+ *      末尾用容器批量扫描（箱子/木桶/漏斗/熔炉/酿造台/书架/陶罐/唱片机/讲台/营火/
+ *      Lootr 箱子与木桶/工具箱/怪物箱）确认各类容器捕获都不掉物品，并用召唤的掉落物
+ *      做检测器对照，防止掉落检测本身失效造成假阴性。
  */
 (function () {
     if (typeof PlaywrightTest === 'undefined') {
@@ -224,6 +229,93 @@
             }
         }
         return info
+    }
+
+    function entityTypeInfo(entity) {
+        let info = { type: '?', desc: '?' }
+        try {
+            info.type = String(entity.getType())
+        } catch (error) {
+            info.type = 'err:' + String(error)
+        }
+        try {
+            info.desc = String(entity.getType().getDescriptionId())
+        } catch (error) {
+            info.desc = 'err:' + String(error)
+        }
+        return info
+    }
+
+    function isItemEntity(entity) {
+        let info = entityTypeInfo(entity)
+        if (info.type === 'minecraft:item' || info.type === 'item') {
+            return true
+        }
+        if (info.desc === 'entity.minecraft.item') {
+            return true
+        }
+        try {
+            if (String(entity.getClass().getName()).indexOf('ItemEntity') >= 0) {
+                return true
+            }
+        } catch (error) {
+            return false
+        }
+        return false
+    }
+
+    function itemDropsNear(x, y, z, radius) {
+        let level = serverLevel()
+        let drops = []
+        let iterator = level.getAllEntities().iterator()
+        while (iterator.hasNext()) {
+            let entity = iterator.next()
+            if (!isItemEntity(entity)) {
+                continue
+            }
+            let ex = Number(entity.getX())
+            let ey = Number(entity.getY())
+            let ez = Number(entity.getZ())
+            let dx = ex - x
+            let dy = ey - y
+            let dz = ez - z
+            if (dx * dx + dy * dy + dz * dz > radius * radius) {
+                continue
+            }
+            let info = { x: ex, y: ey, z: ez, item: '?', count: 0 }
+            try {
+                let stack = entity.getItem()
+                info.item = String(stack.id)
+                info.count = Number(stack.count)
+            } catch (error) {
+                info.item = 'err:' + String(error)
+            }
+            drops.push(info)
+        }
+        return drops
+    }
+
+    function entityDebugNear(x, y, z, radius) {
+        let level = serverLevel()
+        let out = []
+        let iterator = level.getAllEntities().iterator()
+        while (iterator.hasNext()) {
+            let entity = iterator.next()
+            let ex = Number(entity.getX())
+            let ey = Number(entity.getY())
+            let ez = Number(entity.getZ())
+            let dx = ex - x
+            let dy = ey - y
+            let dz = ez - z
+            if (dx * dx + dy * dy + dz * dz > radius * radius) {
+                continue
+            }
+            let info = entityTypeInfo(entity)
+            info.cls = String(entity.getClass().getName())
+            info.id = Number(entity.getId())
+            out.push(info)
+        }
+        return out
     }
 
     function resourceExists(path) {
@@ -712,15 +804,25 @@
                     'chest items unexpected: ' + before.items)
                 check(before.customName.indexOf('MA Probe Chest') >= 0,
                     'chest custom name missing: ' + before.customName)
+                return command('kill @e[type=minecraft:item]', 250)
+            }).then(function () {
                 return page.inventory().selectHotbar(2)
             }).then(function () {
                 return page.waitForTimeout(250)
             }).then(function () {
                 stage = 'dreamcatcher-capture'
+                let dropsBefore = itemDropsNear(-2, 150, 2, 6)
+                check(dropsBefore.length === 0,
+                    'stale item drops before capture: ' + JSON.stringify(dropsBefore))
                 return page.block().interact({ x: -2, y: 150, z: 2 }, 'north')
             }).then(function () {
-                return page.waitForTimeout(500)
+                return page.waitForTimeout(700)
             }).then(function () {
+                let dropsAfterCapture = itemDropsNear(-2, 150, 2, 6)
+                results.dreamCatcherCaptureDrops = dropsAfterCapture
+                record('dreamcatcher-capture-drops', JSON.stringify(dropsAfterCapture))
+                check(dropsAfterCapture.length === 0,
+                    'capturing container spawned item drops: ' + JSON.stringify(dropsAfterCapture))
                 let after = blockInfo(-2, 150, 2)
                 let held = heldItemId()
                 let tag = capturedTag()
@@ -778,6 +880,11 @@
                 check(placed.customName.indexOf('MA Probe Chest') >= 0,
                     'placed chest custom name missing: ' + placed.customName)
                 check(tag == null, 'dream catcher still marked captured after placing')
+                let dropsAfterPlace = itemDropsNear(-2, 150, 3, 6)
+                results.dreamCatcherPlaceDrops = dropsAfterPlace
+                record('dreamcatcher-place-drops', JSON.stringify(dropsAfterPlace))
+                check(dropsAfterPlace.length === 0,
+                    'placing captured container spawned item drops: ' + JSON.stringify(dropsAfterPlace))
                 return screenshot('dreamcatcher-placed')
             }).then(function () {
                 stage = 'dreamcatcher-bedrock-negative'
@@ -798,6 +905,103 @@
                     'bedrock should not be capturable: ' + bedrock.block)
                 check(tag == null, 'bedrock capture should leave dream catcher empty')
                 return command('setblock -3 150 2 minecraft:air destroy', 200)
+            })
+    }
+
+    function runContainerSweep() {
+        stage = 'container-sweep'
+        let itemNbt = '{Items:[{Slot:0b,id:"minecraft:diamond",Count:3b}]}'
+        let cases = [
+            { label: 'chest', block: 'minecraft:chest', nbt: itemNbt },
+            { label: 'barrel', block: 'minecraft:barrel', nbt: itemNbt },
+            { label: 'hopper', block: 'minecraft:hopper', nbt: itemNbt },
+            { label: 'dispenser', block: 'minecraft:dispenser', nbt: itemNbt },
+            { label: 'furnace', block: 'minecraft:furnace', nbt: itemNbt },
+            { label: 'brewing_stand', block: 'minecraft:brewing_stand', nbt: itemNbt },
+            { label: 'chiseled_bookshelf', block: 'minecraft:chiseled_bookshelf', nbt: itemNbt },
+            { label: 'decorated_pot', block: 'minecraft:decorated_pot', nbt: '{item:{id:"minecraft:diamond",Count:3b}}' },
+            { label: 'jukebox', block: 'minecraft:jukebox', nbt: '{RecordItem:{id:"minecraft:music_disc_cat",Count:1b}}' },
+            { label: 'lectern', block: 'minecraft:lectern', nbt: '{Book:{id:"minecraft:written_book",Count:1b},Page:0}' },
+            { label: 'campfire', block: 'minecraft:campfire', nbt: '{Items:[{Slot:0b,id:"minecraft:porkchop",Count:3b}],CookingTimes:[0,0,0,0],CookingTotalTimes:[0,0,0,0]}' },
+            { label: 'lootr_chest', block: 'lootr:lootr_chest', nbt: itemNbt },
+            { label: 'lootr_barrel', block: 'lootr:lootr_barrel', nbt: itemNbt },
+            { label: 'toolbox', block: 'caverns_and_chasms:toolbox', nbt: itemNbt },
+            { label: 'vault', block: 'mti:vault', nbt: '' },
+            { label: 'monster_box', block: 'quark:monster_box', nbt: itemNbt }
+        ]
+        let sweep = {}
+        results.containerSweep = sweep
+
+        function runCase(index) {
+            if (index >= cases.length) {
+                return command('fill -8 150 5 8 150 5 minecraft:air replace', 200)
+            }
+            let testCase = cases[index]
+            let x = -7 + index
+            let y = 150
+            let z = 5
+            let blockCommand = 'setblock ' + x + ' ' + y + ' ' + z + ' ' + testCase.block + testCase.nbt + ' replace'
+            let before = null
+            return command('fill ' + x + ' ' + y + ' ' + z + ' ' + x + ' ' + y + ' ' + z + ' minecraft:air replace', 120)
+                .then(function () {
+                    return command('item replace entity @s hotbar.2 with mysticartifacts:dream_catcher 1', 120)
+                }).then(function () {
+                    return command(blockCommand, 180)
+                }).then(function () {
+                    before = blockInfo(x, y, z)
+                }).then(function () {
+                    sweep[testCase.label] = { requested: testCase.block, placed: before.block, dropped: [] }
+                    if (String(before.block) === 'minecraft:air') {
+                        record('sweep-' + testCase.label, JSON.stringify(sweep[testCase.label]))
+                        return command('fill ' + x + ' ' + y + ' ' + z + ' ' + x + ' ' + y + ' ' + z + ' minecraft:air replace', 120)
+                    }
+                    return command('kill @e[type=minecraft:item]', 150)
+                        .then(function () {
+                            return command('tp @s ' + (x + 0.5) + ' 150 3.5 0 20', 150)
+                        }).then(function () {
+                            return page.inventory().selectHotbar(2)
+                        }).then(function () {
+                            return page.waitForTimeout(150)
+                        }).then(function () {
+                            return page.block().interact({ x: x, y: y, z: z }, 'north')
+                        }).then(function () {
+                            return page.waitForTimeout(500)
+                        }).then(function () {
+                            let drops = itemDropsNear(x, y, z, 3)
+                            let tag = capturedTag()
+                            let stateName = null
+                            if (tag != null) {
+                                stateName = String(tag.getCompound('State').getString('Name'))
+                            }
+                            sweep[testCase.label].capturedState = stateName
+                            sweep[testCase.label].dropped = drops
+                            sweep[testCase.label].blockAfter = blockInfo(x, y, z).block
+                            record('sweep-' + testCase.label, JSON.stringify(sweep[testCase.label]))
+                            check(drops.length === 0,
+                                'capturing ' + testCase.label + ' dropped items: ' + JSON.stringify(drops))
+                            return command('fill ' + x + ' ' + y + ' ' + z + ' ' + x + ' ' + y + ' ' + z + ' minecraft:air replace', 120)
+                        }).then(function () {
+                            return command('kill @e[type=minecraft:item]', 150)
+                        })
+                }).then(function () {
+                    return runCase(index + 1)
+                })
+        }
+
+        return command('kill @e[type=minecraft:item]', 200)
+            .then(function () {
+                return command('summon minecraft:item 8.5 150 8.5 {Item:{id:"minecraft:stone",Count:1b}}', 400)
+            }).then(function () {
+                let detected = itemDropsNear(8.5, 150, 8.5, 2)
+                results.dropDetectorControl = detected
+                results.dropDetectorNearby = entityDebugNear(8.5, 150, 8.5, 4)
+                record('item-drop-detector-control', JSON.stringify(detected))
+                record('item-drop-detector-nearby', JSON.stringify(results.dropDetectorNearby))
+                check(detected.length >= 1,
+                    'drop detector control failed, nearby=' + JSON.stringify(results.dropDetectorNearby))
+                return command('kill @e[type=minecraft:item]', 200)
+            }).then(function () {
+                return runCase(0)
             })
     }
 
@@ -884,6 +1088,8 @@
                 return runFallDamageTest()
             }).then(function () {
                 return runDreamCatcherTest()
+            }).then(function () {
+                return runContainerSweep()
             }).then(function () {
                 stage = 'cleanup'
                 return command('kill @e[type=minecraft:pig,tag=' + TAG_ALL + ']', 250)

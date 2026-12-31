@@ -3532,7 +3532,7 @@ StartupEvents.registry('item', event => {
 })
 
 //古圣头骨
-// 功能：佩戴者受到的最终伤害按一位小数向下截断转为债务（NBT AncientSkullDebt），每 1 秒以法术伤害
+// 功能：佩戴者在护甲、保护及全部防御结算后的实际伤害按一位小数向下截断转为债务（NBT AncientSkullDebt，LOWEST 优先级监听），每 1 秒以法术伤害
 // 结算剩余债务的 10%（结果同样向下截断到一位小数，按实际结算值扣债）；债务未清零时无法主动卸下，强制卸下立即结算全部债务。
 // 伤害转化与持续伤害逻辑位于 startup_scripts/ForgeEvents/handleAncientSkull.js，
 // 由 startup_scripts/ForgeEvents/main.js 的 LivingDamageEvent 末尾调用。

@@ -20,6 +20,7 @@
     let phase1Count = 0
     let failures = []
     let stats = { phase1: [], phase2: [], phase3: [] }
+    let armorBaselineHistory = []
 
     function round4(v) {
         return Math.round(v * 10000) / 10000
@@ -131,9 +132,76 @@
         return payment
     }
 
+    function runBaseline(player) {
+        player.setHealth(player.getMaxHealth())
+        try { player.setAbsorptionAmount(0) } catch (e) { }
+        player.invulnerableTime = 0
+        let before = player.getHealth()
+        let applied = player.attack(player.damageSources().generic(), 12.55)
+        let after = player.getHealth()
+        let damage = before - after
+        armorBaselineHistory.push(damage)
+        player.setHealth(player.getMaxHealth())
+        player.invulnerableTime = 0
+        console.log('[skull_probe] baseline applied=' + applied + ' hp=' + round4(before) + '->' + round4(after) +
+            ' damage=' + round4(damage) + ' history=' + armorBaselineHistory.map(round4).join(','))
+        tell(player, 'SKULL_PROBE_BASELINE damage=' + round4(damage))
+    }
+
+    function runArmorCheck(player) {
+        let stack = currentStack(player)
+        if (stack == null) {
+            tell(player, 'SKULL_PROBE_CHECK FAIL no-skull-equipped')
+            return
+        }
+        probeSetDebt(stack, 0)
+        player.setHealth(player.getMaxHealth())
+        try { player.setAbsorptionAmount(0) } catch (e) { }
+        player.invulnerableTime = 0
+        let before = player.getHealth()
+        let applied = player.attack(player.damageSources().generic(), 12.55)
+        let after = player.getHealth()
+        let debt = probeGetDebt(stack)
+        let baseline = armorBaselineHistory.length == 0 ? -1 : armorBaselineHistory[armorBaselineHistory.length - 1]
+        let expected = baseline > 0 ? trunc1(baseline) : -1
+        let ok = applied && Math.abs(before - after) < 0.001 && baseline > 0.1 && baseline < 12.0 &&
+            armorBaselineHistory[0] < 12.0 && Math.abs(debt - expected) <= 0.011 && debt > 0
+        if (armorBaselineHistory.length >= 2) {
+            let prev = armorBaselineHistory[armorBaselineHistory.length - 2]
+            if (!(baseline < prev - 0.001)) {
+                ok = false
+                console.log('[skull_probe] defense baseline did not decrease: ' + round4(prev) + ' -> ' + round4(baseline))
+            }
+        }
+        console.log('[skull_probe] armorCheck ' + (ok ? 'PASS' : 'FAIL') + ' baseline=' + round4(baseline) +
+            ' debt=' + round4(debt) + ' expected=' + round4(expected) + ' hp=' + round4(before) + '->' + round4(after))
+        tell(player, 'SKULL_PROBE_CHECK ' + (ok ? 'PASS' : 'FAIL') + ' baseline=' + round4(baseline) +
+            ' debt=' + round4(debt) + ' expected=' + round4(expected) + ' hp=' + round4(before) + '->' + round4(after))
+    }
+
     ServerEvents.commandRegistry(event => {
         const { commands: Commands } = event
-        event.register(Commands.literal('skull_debt_probe').requires(source => source.hasPermission(0)).executes(ctx => {
+        event.register(Commands.literal('skull_debt_probe')
+            .requires(source => source.hasPermission(0))
+            .then(Commands.literal('baseline').executes(ctx => {
+                try {
+                    runBaseline(ctx.source.playerOrException)
+                    return 1
+                } catch (e) {
+                    console.log('[skull_probe] baseline error: ' + e)
+                    return 0
+                }
+            }))
+            .then(Commands.literal('check').executes(ctx => {
+                try {
+                    runArmorCheck(ctx.source.playerOrException)
+                    return 1
+                } catch (e) {
+                    console.log('[skull_probe] check error: ' + e)
+                    return 0
+                }
+            }))
+            .executes(ctx => {
             try {
                 let player = ctx.source.playerOrException
                 let stack = currentStack(player)

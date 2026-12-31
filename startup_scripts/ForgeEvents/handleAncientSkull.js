@@ -3,8 +3,10 @@
 // 古圣头骨（rainbow:ancient_skull） - 伤害转化为延迟债务
 // ==========================================
 // 功能：
-//   1. 佩戴者受到的所有伤害（LivingDamageEvent 的最终伤害）不立即扣血，
-//      按一位小数向下截断后等量存入饰品 NBT 的 AncientSkullDebt。
+//   1. 佩戴者受到的所有伤害经护甲、保护、吸收及整合包全部防御性结算后，
+//      按 LivingDamageEvent 的最终实际伤害（一位小数向下截断）不立即扣血，
+//      而是等量存入饰品 NBT 的 AncientSkullDebt。
+//      监听器注册在 LOWEST 优先级，确保晚于其它脚本与模组的防御性伤害修正。
 //   2. curioTick 每 20 tick（1 秒）以自定义伤害类型 rainbow:ancient_skull
 //      结算“剩余债务的 10%”，结算伤害同样按一位小数向下截断（不足 0.1 点按 0 点结算）；
 //      债务按实际结算的伤害值扣除。
@@ -175,9 +177,8 @@ function ancientSkullDealDebtDamage(player, amount) {
 }
 
 /**
- * 受到伤害时把最终伤害转为债务，并取消本次扣血。
- * 由 startup_scripts/ForgeEvents/main.js 的 LivingDamageEvent 在最后调用，
- * 保证读取的是护甲/保护/圣经/大胃袋等处理后的最终伤害。
+ * 受到伤害时把防御结算后的最终伤害转为债务，并取消本次扣血。
+ * 监听器注册在 LOWEST 优先级，读取护甲/保护/吸收及整合包各防御性结算后的实际伤害。
  * @param {Internal.LivingDamageEvent} event
  * @param {Internal.Entity} victim   受伤实体
  * @param {Internal.DamageSource} source 伤害源
@@ -293,3 +294,19 @@ function ancientSkullCanUnequip(slotContext, stack) {
         return true;
     }
 }
+
+// 古圣头骨债务入口：注册在 LOWEST 优先级且不接收已取消事件，
+// 确保护甲、保护附魔、吸收及整合包全部防御性结算均已生效后再按最终实际伤害增加债务。
+ForgeEvents.eventBus().addListener(EventPriority.LOWEST, false, LivingDamageEvent, event => {
+    try {
+        if (event == null) return;
+        let victim = event.entity;
+        if (victim == null || !victim.isPlayer()) return;
+        if (victim.level.isClientSide()) return;
+        let context = createDamageContext(event);
+        if (context == null) return;
+        handleAncientSkullDamage(event, context.victim, context.source, context);
+    } catch (e) {
+        console.log("[古圣头骨] 最低优先级伤害入口失败: " + e);
+    }
+});

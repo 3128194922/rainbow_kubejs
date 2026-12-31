@@ -146,10 +146,9 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingDamageEvent", 
     let source = context.source;
     if(victim.level.isClientSide()) return;
 
-    // 分摊伤害已完成原受击者的减伤，不再触发装备抵消或攻击派生；仍允许头骨接收债务。
+    // 分摊伤害已完成原受击者的减伤，不再触发装备抵消或攻击派生；头骨债务由 LOWEST 监听器接收。
     let rebalanceFinalHit = rebalanceActiveHit(victim, source);
     if (rebalanceFinalHit != null && rebalanceFinalHit.kind == 'share') {
-        handleAncientSkullDamage(event, victim, source, context);
         return;
     }
 
@@ -187,8 +186,7 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingDamageEvent", 
     // 有限法球链：饮料→吐根→亵渎；神圣两段分别进入这个入口。
     rebalanceProcDamage(event, attacker, victim, source, context);
 
-    // 古圣头骨：佩戴者受到的最终伤害转为债务并取消扣血（逻辑在 handleAncientSkull.js）
-    handleAncientSkullDamage(event, victim, source, context);
+    // 古圣头骨：由 handleAncientSkull.js 注册的 LOWEST 优先级监听器在所有防御结算之后接收债务。
 
     }
     catch(e)

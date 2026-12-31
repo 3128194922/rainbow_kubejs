@@ -66,6 +66,27 @@
         })
     }
 
+    function waitForCheck(attempts) {
+        return page.chat().history(12).then(function (history) {
+            const messages = history.get('messages')
+            let combined = ''
+            for (let index = 0; index < messages.size(); index++) {
+                combined += String(messages.get(index)) + '\n'
+            }
+            if (combined.indexOf('SKULL_PROBE_CHECK') >= 0 || attempts <= 1) {
+                let pass = combined.indexOf('SKULL_PROBE_CHECK PASS') >= 0
+                record('armor-check', combined)
+                if (!pass) {
+                    throw new Error('armor defense debt check failed: ' + combined)
+                }
+                return true
+            }
+            return page.waitForTimeout(300).then(function () {
+                return waitForCheck(attempts - 1)
+            })
+        })
+    }
+
     function settleInitialScreen(attempts) {
         return page.waitForTimeout(1000).then(function () {
             return page.gui().snapshot()
@@ -130,9 +151,55 @@
         }).then(function () {
             return command('curios clear @s', 400)
         }).then(function () {
-            return command('curios set charm @s 1')
+            return command('curios set charm @s 2')
         }).then(function () {
             return command('curios replace charm 0 @s with minecraft:air')
+        }).then(function () {
+            return command('curios replace charm 1 @s with minecraft:air')
+        }).then(function () {
+            stage = 'armor-and-protection'
+            return command('item replace entity @s armor.head with minecraft:diamond_helmet{Enchantments:[{id:"minecraft:protection",lvl:4}]}')
+        }).then(function () {
+            return command('item replace entity @s armor.chest with minecraft:diamond_chestplate{Enchantments:[{id:"minecraft:protection",lvl:4}]}')
+        }).then(function () {
+            return command('item replace entity @s armor.legs with minecraft:diamond_leggings{Enchantments:[{id:"minecraft:protection",lvl:4}]}')
+        }).then(function () {
+            return command('item replace entity @s armor.feet with minecraft:diamond_boots{Enchantments:[{id:"minecraft:protection",lvl:4}]}')
+        }).then(function () {
+            stage = 'armor-baseline'
+            return command('skull_debt_probe baseline', 500)
+        }).then(function () {
+            stage = 'armor-skull-check'
+            return command('curios replace charm 0 @s with rainbow:ancient_skull', 600)
+        }).then(function () {
+            return page.chat().clear()
+        }).then(function () {
+            return command('skull_debt_probe check', 400)
+        }).then(function () {
+            return waitForCheck(12)
+        }).then(function () {
+            stage = 'wafer-baseline'
+            return command('curios replace charm 0 @s with minecraft:air', 400)
+        }).then(function () {
+            return command('curios replace charm 0 @s with rainbow:the_wafer', 400)
+        }).then(function () {
+            return command('skull_debt_probe baseline', 500)
+        }).then(function () {
+            stage = 'wafer-skull-check'
+            return command('curios replace charm 1 @s with rainbow:the_wafer', 400)
+        }).then(function () {
+            return command('curios replace charm 0 @s with rainbow:ancient_skull', 600)
+        }).then(function () {
+            return page.chat().clear()
+        }).then(function () {
+            return command('skull_debt_probe check', 400)
+        }).then(function () {
+            return waitForCheck(12)
+        }).then(function () {
+            stage = 'clear-armor-and-wafer'
+            return command('curios replace charm 0 @s with minecraft:air', 400)
+        }).then(function () {
+            return command('curios replace charm 1 @s with minecraft:air', 400)
         }).then(function () {
             return command('item replace entity @s armor.head with minecraft:air')
         }).then(function () {

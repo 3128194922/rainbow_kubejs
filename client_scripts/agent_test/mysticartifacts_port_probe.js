@@ -7,6 +7,7 @@
  *      下一次空手伤害约为基准的 1.8 倍且效果被消耗，再下一击恢复基准；
  *   3. 重斧：命中写入摔落增伤标记、将目标击飞（水平远离 + 向上抬升），
  *      被命中目标下一次落地摔落伤害明显高于未命中的基准；
+ *      低顶棚挡住上升时，按原版摔落高度修正（-3 格）仍保证落地结算一次摔落伤害；
  *   4. 捕梦网：右键带物品的箱子将其收入网中（保留 BlockState 与容器物品），
  *      物品模型切换为已捕获，右键可原地/邻位放回并恢复内容；基岩等不可捕获方块被拒绝。
  *   5. 捕梦网收容/放置容器时不得产生任何掉落物（防止容器内容复制）：
@@ -31,6 +32,7 @@
     const TAG_AXE = 'ma_axe_target'
     const TAG_FALL_BASE = 'ma_fall_base'
     const TAG_FALL_AMP = 'ma_fall_amp'
+    const TAG_BLOCKED = 'ma_axe_blocked'
     const FALL_TAG = 'mysticartifacts:heavy_axe_fall_until'
     const FIENDISH_ID = 'effect.mysticartifacts.fiendish'
 
@@ -780,6 +782,51 @@
             })
     }
 
+    function runHeavyAxeBlockedFallTest() {
+        stage = 'heavy-axe-blocked-ceiling'
+        let pid = 0
+        let start = null
+        return command('setblock 0 151 2 minecraft:stone replace', 200)
+            .then(function () {
+                return spawnPig(TAG_BLOCKED, 0.5, 150, 2.5, false)
+            }).then(function () {
+                return page.inventory().selectHotbar(1)
+            }).then(function () {
+                return page.waitForTimeout(3200)
+            }).then(function () {
+                let pig = findEntity(TAG_BLOCKED)
+                check(pig != null, 'blocked pig missing')
+                pid = pig.getId()
+                start = entitySnapshot(pig)
+                return page.entity().attack(pid)
+            }).then(function () {
+                return sampleEntity(TAG_BLOCKED, 22, 50)
+            }).then(function (samples) {
+                check(samples.length >= 10, 'too few blocked-fall samples: ' + samples.length)
+                let maxHealthDrop = 0
+                for (let index = 0; index < samples.length; index++) {
+                    let drop = start.health - samples[index].health
+                    if (drop > maxHealthDrop) {
+                        maxHealthDrop = drop
+                    }
+                }
+                results.heavyAxeBlockedFall = {
+                    startY: start.y,
+                    startHealth: start.health,
+                    maxHealthDrop: maxHealthDrop,
+                    sampleCount: samples.length
+                }
+                record('heavy-axe-blocked-fall', JSON.stringify(results.heavyAxeBlockedFall))
+                check(maxHealthDrop >= 9.8,
+                    'blocked launch did not guarantee fall damage: ' + maxHealthDrop)
+                check(maxHealthDrop <= 12.0,
+                    'blocked launch fall damage unexpectedly high: ' + maxHealthDrop)
+                return command('kill @e[type=minecraft:pig,tag=' + TAG_BLOCKED + ']', 250)
+            }).then(function () {
+                return command('setblock 0 151 2 minecraft:air replace', 200)
+            })
+    }
+
     function runDreamCatcherTest() {
         stage = 'dreamcatcher-prepare'
         let captured = null
@@ -1086,6 +1133,8 @@
                 return runHeavyAxeTest()
             }).then(function () {
                 return runFallDamageTest()
+            }).then(function () {
+                return runHeavyAxeBlockedFallTest()
             }).then(function () {
                 return runDreamCatcherTest()
             }).then(function () {

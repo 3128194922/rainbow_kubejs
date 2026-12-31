@@ -471,6 +471,8 @@
             'textures/item/heavy_axe.png',
             'textures/item/dream_catcher.png',
             'textures/item/dream_catcher_full.png',
+            'textures/item/spear.png',
+            'textures/item/spear_in_hand.png',
             'textures/mob_effect/fiendish.png',
             'models/item/fiendish_soda.json',
             'models/item/heavy_axe.json',
@@ -1084,7 +1086,7 @@
             }).then(function () {
                 return command('item replace entity @s hotbar.2 with mysticartifacts:dream_catcher 1', 200)
             }).then(function () {
-                return command('item replace entity @s hotbar.3 with minecraft:air 1', 150)
+                return command('item replace entity @s hotbar.3 with mysticartifacts:spear 1', 200)
             }).then(function () {
                 return command('item replace entity @s hotbar.4 with minecraft:air 1', 150)
             }).then(function () {
@@ -1095,6 +1097,8 @@
                 return page.inventory().waitFor('mysticartifacts:heavy_axe', 5000)
             }).then(function () {
                 return page.inventory().waitFor('mysticartifacts:dream_catcher', 5000)
+            }).then(function () {
+                return page.inventory().waitFor('mysticartifacts:spear', 5000)
             }).then(function () {
                 verifyAssets()
                 stage = 'screenshot-items'
@@ -1115,6 +1119,12 @@
                 return page.waitForTimeout(350)
             }).then(function () {
                 return screenshot('items-catcher')
+            }).then(function () {
+                return page.inventory().selectHotbar(3)
+            }).then(function () {
+                return page.waitForTimeout(350)
+            }).then(function () {
+                return screenshot('items-spear')
             }).then(function () {
                 return page.input().press('inventory')
             }).then(function () {

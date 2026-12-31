@@ -686,7 +686,8 @@
                     sampleCount: samples.length
                 }
                 record('heavy-axe-launch', JSON.stringify(results.heavyAxeLaunch))
-                check(maxHealthDrop > 0.2, 'axe hit dealt no damage: ' + maxHealthDrop)
+                check(maxHealthDrop >= 25.0 && maxHealthDrop <= 29.0,
+                    'heavy axe hit + fixed +10 fall distance should deal ~27 total (9 hit + 18 fall): ' + maxHealthDrop)
                 check(maxY - start.y > 0.7,
                     'target was not lifted upward: rise=' + (maxY - start.y))
                 check(maxDz > 1.0, 'target was not launched away from attacker: dz=' + maxDz)
@@ -776,9 +777,9 @@
                 }
                 record('fall-amplified', JSON.stringify(results.fallAmplified))
                 check(landed === true, 'amplified pig did not land within timeout')
-                check(ampFall >= 10.0,
-                    'amplified fall damage too low (expected ~11): ' + ampFall)
-                check(ampFall > baselineFall * 1.4,
+                check(ampFall >= 24.0 && ampFall <= 28.0,
+                    'amplified fall damage should be ~26 (10-block fall + fixed 10 distance, x1.5): ' + ampFall)
+                check(ampFall > baselineFall * 3.0,
                     'amplified fall damage not clearly higher than baseline: ' +
                     ampFall + ' vs ' + baselineFall)
                 return command('kill @e[type=minecraft:pig,tag=' + TAG_FALL_AMP + ']', 250)
@@ -820,10 +821,8 @@
                     sampleCount: samples.length
                 }
                 record('heavy-axe-blocked-fall', JSON.stringify(results.heavyAxeBlockedFall))
-                check(maxHealthDrop >= 9.8,
-                    'blocked launch did not guarantee fall damage: ' + maxHealthDrop)
-                check(maxHealthDrop <= 12.0,
-                    'blocked launch fall damage unexpectedly high: ' + maxHealthDrop)
+                check(maxHealthDrop >= 18.5 && maxHealthDrop <= 22.0,
+                    'blocked launch should still add fixed +10 fall distance (expected ~20 = 9 hit + 11 fall): ' + maxHealthDrop)
                 return command('kill @e[type=minecraft:pig,tag=' + TAG_BLOCKED + ']', 250)
             }).then(function () {
                 return command('setblock 0 151 2 minecraft:air replace', 200)

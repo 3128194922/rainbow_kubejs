@@ -3532,8 +3532,8 @@ StartupEvents.registry('item', event => {
 })
 
 //古圣头骨
-// 功能：佩戴者受到的最终伤害转为债务（NBT AncientSkullDebt），每 0.5 秒以真实伤害
-// 结算剩余债务的 20%；债务未清零时无法主动卸下，强制卸下立即结算全部债务。
+// 功能：佩戴者受到的最终伤害按一位小数向下截断转为债务（NBT AncientSkullDebt），每 1 秒以法术伤害
+// 结算剩余债务的 10%（结果同样向下截断到一位小数，按实际结算值扣债）；债务未清零时无法主动卸下，强制卸下立即结算全部债务。
 // 伤害转化与持续伤害逻辑位于 startup_scripts/ForgeEvents/handleAncientSkull.js，
 // 由 startup_scripts/ForgeEvents/main.js 的 LivingDamageEvent 末尾调用。
 StartupEvents.registry('item', event => {
@@ -3555,6 +3555,11 @@ StartupEvents.registry('item', event => {
                 })
                 .onUnequip((slotContext, firstStack, secondStack) => {
                     try {
+                        // Curios 会把饰品 NBT 变化（债务写入）误判为卸下再装备，并以两个古圣头骨栈回调；
+                        // 只有真正被非古圣头骨替换时才结算全部债务，避免每次债务变动被立即全额结清。
+                        let firstIsSkull = firstStack != null && String(firstStack.id) == 'rainbow:ancient_skull';
+                        let secondIsSkull = secondStack != null && String(secondStack.id) == 'rainbow:ancient_skull';
+                        if (firstIsSkull && secondIsSkull) return;
                         let player = slotContext.entity();
                         if (player == null || !player.isPlayer()) return;
                         if (player.level.isClientSide()) return;

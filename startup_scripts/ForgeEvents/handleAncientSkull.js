@@ -4,9 +4,10 @@
 // ==========================================
 // 功能：
 //   1. 佩戴者受到的所有伤害（LivingDamageEvent 的最终伤害）不立即扣血，
-//      而是等量存入饰品 NBT 的 AncientSkullDebt。
-//   2. curioTick 每 10 tick（0.5 秒）以自定义伤害类型 rainbow:ancient_skull
-//      结算“剩余债务的 20%”（最少 0.5 点，剩余不足 0.01 时一次结清）。
+//      按一位小数向下截断后等量存入饰品 NBT 的 AncientSkullDebt。
+//   2. curioTick 每 20 tick（1 秒）以自定义伤害类型 rainbow:ancient_skull
+//      结算“剩余债务的 10%”，结算伤害同样按一位小数向下截断（不足 0.1 点按 0 点结算）；
+//      债务按实际结算的伤害值扣除。
 //   3. 该伤害类型只带 bypasses_armor tag，按法术伤害结算：无视护甲，
 //      仍受抗性与保护附魔影响（与原版 magic 及整合包 holy_magic 一致）。
 //   4. 债务未清零时 canUnequip 返回 false；强制卸下时由 onUnequip 立即结算全部债务。
@@ -22,9 +23,8 @@
 
 const ANCIENT_SKULL_ITEM_ID = 'rainbow:ancient_skull';
 const ANCIENT_SKULL_DEBT_TAG = 'AncientSkullDebt';
-const ANCIENT_SKULL_PAY_INTERVAL = 10;
-const ANCIENT_SKULL_PAY_RATIO = 0.2;
-const ANCIENT_SKULL_MIN_PAY = 0.5;
+const ANCIENT_SKULL_PAY_INTERVAL = 20;
+const ANCIENT_SKULL_PAY_RATIO = 0.1;
 const ANCIENT_SKULL_DEBT_EPSILON = 0.01;
 
 let ancientSkullSettlingPlayers = {};
@@ -71,6 +71,16 @@ function ancientSkullPickStack(firstStack, secondStack) {
     if (firstStack != null && String(firstStack.id) == ANCIENT_SKULL_ITEM_ID) return firstStack;
     if (secondStack != null && String(secondStack.id) == ANCIENT_SKULL_ITEM_ID) return secondStack;
     return null;
+}
+
+/**
+ * 将非负数按一位小数向下截断（舍弃第二位小数，不四舍五入），加极小偏移避免浮点误差。
+ * @param {number} value 原始数值
+ * @returns {number} 一位小数的截断结果
+ */
+function ancientSkullTruncateTenth(value) {
+    if (!(value > 0)) return 0;
+    return Math.floor(value * 10 + 1e-6) / 10;
 }
 
 /**
@@ -192,7 +202,8 @@ function handleAncientSkullDamage(event, victim, source, context) {
         let stack = getContextCurioStack(context, 'victim', ANCIENT_SKULL_ITEM_ID);
         if (stack == null) return;
 
-        ancientSkullSetDebt(stack, ancientSkullGetDebt(stack) + amount);
+        let debt = ancientSkullTruncateTenth(ancientSkullGetDebt(stack) + amount);
+        ancientSkullSetDebt(stack, debt);
         event.setCanceled(true);
     } catch (e) {
         console.log("[古圣头骨] 伤害转化失败: " + e);
@@ -200,7 +211,7 @@ function handleAncientSkullDamage(event, victim, source, context) {
 }
 
 /**
- * curioTick：每 10 tick 结算剩余债务的 20%（最少 0.5 点）。
+ * curioTick：每 20 tick 结算剩余债务的 10%，结果按一位小数向下截断。
  * @param {Internal.SlotContext} slotContext
  * @param {Internal.ItemStack} stack
  */
@@ -219,12 +230,15 @@ function ancientSkullCurioTick(slotContext, stack) {
             return;
         }
 
-        let payment = debt * ANCIENT_SKULL_PAY_RATIO;
-        if (payment < ANCIENT_SKULL_MIN_PAY) payment = ANCIENT_SKULL_MIN_PAY;
-        if (payment >= debt - ANCIENT_SKULL_DEBT_EPSILON) payment = debt;
+        // 以“十分之一”为单位做整数运算：债务与结算值都只保留一位小数，
+        // 避免 NBT float 精度（如 10.2f→10.1999998）在扣减时被再次截断损失 0.1。
+        let debtTenths = Math.round(debt * 10);
+        let paymentTenths = Math.floor(debtTenths * ANCIENT_SKULL_PAY_RATIO + 1e-9);
+        if (paymentTenths <= 0) return;
+        let payment = paymentTenths / 10;
 
         if (ancientSkullDealDebtDamage(player, payment)) {
-            ancientSkullSetDebt(stack, Math.max(0, debt - payment));
+            ancientSkullSetDebt(stack, (debtTenths - paymentTenths) / 10);
         }
     } catch (e) {
         console.log("[古圣头骨] 持续伤害结算失败: " + e);

@@ -2,7 +2,7 @@
  * 傻子村民悬赏板（ApricityUI）实机探针。
  * 仅当 Playwright run id 以 pwsp-bounty- 开头时运行（该前缀已在 agent_test/main.js 排除）。
  * 验证：
- *   1. 右键傻子村民打开 ApricityUI 悬赏板，页面铺满可见区域并展示 5 项悬赏；
+ *   1. 右键傻子村民打开 ApricityUI 悬赏板，悬赏板居中且四周留白并展示 5 项悬赏；
  *   2. “换一批”更新服务端悬赏板令牌并刷新页面提示；
  *   3. “接取悬赏”生成 rainbow:bounty_contract、写入进行中状态并更新右侧当前委托；
  *   4. “放弃当前委托”清空状态；再次接取后可用“关闭悬赏板”按钮关闭界面；
@@ -184,6 +184,10 @@
         check(viewportWidth > 0 && viewportHeight > 0, 'invalid AUI viewport')
         check(shell.width >= Math.min(900, viewportWidth * 0.5), 'bounty shell is too narrow: ' + shell.width)
         check(shell.height > 200, 'bounty shell height is too small: ' + shell.height)
+        check(shell.width <= viewportWidth * 0.9 && shell.height <= viewportHeight * 0.9,
+            'bounty shell occupies too much of the viewport')
+        check(Math.abs(shell.left * 2 + shell.width - viewportWidth) <= 4 &&
+            Math.abs(shell.top * 2 + shell.height - viewportHeight) <= 4, 'bounty shell is not centered')
         check(board.width > 0 && board.height > 0, 'bounty board is not laid out')
         check(board.left >= 0 && board.top >= 0, 'bounty board is off-screen: ' + board.left + ',' + board.top)
         check(summary.indexOf('5 项悬赏') >= 0, 'offer summary did not report 5 offers: ' + summary)

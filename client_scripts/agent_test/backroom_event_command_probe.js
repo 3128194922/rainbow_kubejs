@@ -167,6 +167,73 @@
         })
     }
 
+    // 命令反馈是异步到达的聊天消息：轮询最近聊天历史/最后一条消息，直到满足条件或超时。
+    function waitChatHistory(predicate, timeoutMs) {
+        let deadline = Date.now() + timeoutMs
+        function attempt() {
+            return chatHistoryText(12).then(function (text) {
+                if (predicate(text) || Date.now() >= deadline) return text
+                return page.waitForTimeout(300).then(attempt)
+            })
+        }
+        return attempt()
+    }
+
+    function waitLastChat(predicate, timeoutMs) {
+        let deadline = Date.now() + timeoutMs
+        function attempt() {
+            return lastChatText().then(function (text) {
+                if (predicate(text) || Date.now() >= deadline) return text
+                return page.waitForTimeout(300).then(attempt)
+            })
+        }
+        return attempt()
+    }
+
+    function waitUntil(predicate, timeoutMs) {
+        let deadline = Date.now() + timeoutMs
+        function attempt() {
+            let ok = false
+            try {
+                ok = predicate() === true
+            } catch (error) {
+                ok = false
+            }
+            if (ok || Date.now() >= deadline) return page.waitForTimeout(1).then(function () { return ok })
+            return page.waitForTimeout(250).then(attempt)
+        }
+        return attempt()
+    }
+
+    // 聊天窗口刚关闭或界面切换时偶发命令未送出：发送后轮询期望结果，未达成则重发（最多 attempts 次）。
+    function sendUntilChat(command, predicate, perTryMs, attempts) {
+        function tryOnce(left) {
+            if (left <= 0) return page.waitForTimeout(1).then(function () { return '' })
+            return page.chat().command(command).then(function () {
+                return waitChatHistory(predicate, perTryMs)
+            }).then(function (text) {
+                if (predicate(text)) return text
+                console.warn('[PW-CMD] retry chat command (' + left + ' left): ' + command)
+                return page.waitForTimeout(400).then(function () { return tryOnce(left - 1) })
+            })
+        }
+        return tryOnce(attempts)
+    }
+
+    function sendUntilState(command, predicate, perTryMs, attempts) {
+        function tryOnce(left) {
+            if (left <= 0) return page.waitForTimeout(1).then(function () { return false })
+            return page.chat().command(command).then(function () {
+                return waitUntil(predicate, perTryMs)
+            }).then(function (ok) {
+                if (ok) return true
+                console.warn('[PW-CMD] retry state command (' + left + ' left): ' + command)
+                return page.waitForTimeout(400).then(function () { return tryOnce(left - 1) })
+            })
+        }
+        return tryOnce(attempts)
+    }
+
     function clientOverlayPresent() {
         try {
             let player = Minecraft.getInstance().player
@@ -176,6 +243,20 @@
         } catch (error) {
             console.error('[PW-CMD] overlay query error: ' + String(error))
             return false
+        }
+    }
+
+    function clientNoiseFieldSummary() {
+        try {
+            let player = Minecraft.getInstance().player
+            if (player == null) return null
+            let overlays = BackroomDyeingScreenOverlayClient.getAll(BackroomUUIDClient.fromString(String(player.uuid)))
+            if (overlays == null || !overlays.containsKey(CMD_OVERLAY_ID)) return null
+            let field = overlays.get(CMD_OVERLAY_ID).noiseField()
+            return field == null ? null : String(field.summary())
+        } catch (error) {
+            console.error('[PW-CMD] noise field query error: ' + String(error))
+            return null
         }
     }
 
@@ -213,20 +294,18 @@
             return page.waitForTimeout(800)
         }).then(function () {
             stage = 'cmd-list'
-            return page.chat().command('backroomevent list')
-        }).then(function () {
-            return page.waitForTimeout(600)
-        }).then(function () {
-            return chatHistoryText(12)
+            return sendUntilChat('backroomevent list', function (text) {
+                return text.indexOf('power_outage') >= 0 && text.indexOf('mental_pollution') >= 0
+            }, 2500, 4)
         }).then(function (text) {
             summary.listReply = text
             record('cmd-list', text)
             assertProbe(text.indexOf('power_outage') >= 0 && text.indexOf('mental_pollution') >= 0,
                 'list 输出缺少事件 id: ' + text)
             stage = 'cmd-start'
-            return page.chat().command('backroomevent start password_failure')
-        }).then(function () {
-            return page.waitForTimeout(1200)
+            return sendUntilState('backroomevent start password_failure', function () {
+                return activeEventId(backroomServerLevel()) === 'password_failure'
+            }, 2500, 3)
         }).then(function () {
             let serverLevel = backroomServerLevel()
             summary.startActiveId = activeEventId(serverLevel)
@@ -234,38 +313,38 @@
             record('cmd-start', JSON.stringify({ activeId: summary.startActiveId, duration: summary.startDuration }))
             assertProbe(summary.startActiveId === 'password_failure', 'start 未生效: ' + summary.startActiveId)
             assertProbe(summary.startDuration === 1200, '事件时长异常: ' + summary.startDuration)
-            return lastChatText()
+            return waitLastChat(function (text) { return text.indexOf('已触发后室事件') >= 0 }, 4000)
         }).then(function (text) {
             summary.startReply = text
             assertProbe(text.indexOf('已触发后室事件') >= 0, 'start 反馈异常: ' + text)
             stage = 'cmd-start-busy'
-            return page.chat().command('backroomevent start mental_pollution')
-        }).then(function () {
-            return page.waitForTimeout(700)
+            return sendUntilChat('backroomevent start mental_pollution', function (text) {
+                return text.indexOf('当前已有事件进行中') >= 0
+            }, 2500, 3)
         }).then(function () {
             summary.busyActiveId = activeEventId(backroomServerLevel())
             record('cmd-start-busy', JSON.stringify({ activeId: summary.busyActiveId }))
             assertProbe(summary.busyActiveId === 'password_failure', '进行中时应拒绝再次触发: ' + summary.busyActiveId)
-            return lastChatText()
+            return waitLastChat(function (text) { return text.indexOf('当前已有事件进行中') >= 0 }, 4000)
         }).then(function (text) {
             summary.busyReply = text
             assertProbe(text.indexOf('当前已有事件进行中') >= 0, 'busy 反馈异常: ' + text)
             stage = 'cmd-stop'
-            return page.chat().command('backroomevent stop')
-        }).then(function () {
-            return page.waitForTimeout(700)
+            return sendUntilState('backroomevent stop', function () {
+                return activeEventId(backroomServerLevel()) === ''
+            }, 2500, 3)
         }).then(function () {
             summary.stopActiveId = activeEventId(backroomServerLevel())
             record('cmd-stop', JSON.stringify({ activeId: summary.stopActiveId }))
             assertProbe(summary.stopActiveId === '', 'stop 未结束事件: ' + summary.stopActiveId)
-            return lastChatText()
+            return waitLastChat(function (text) { return text.indexOf('已结束后室事件') >= 0 }, 4000)
         }).then(function (text) {
             summary.stopReply = text
             assertProbe(text.indexOf('已结束后室事件') >= 0, 'stop 反馈异常: ' + text)
             stage = 'cmd-random'
-            return page.chat().command('backroomevent random')
-        }).then(function () {
-            return page.waitForTimeout(1200)
+            return sendUntilState('backroomevent random', function () {
+                return activeEventId(backroomServerLevel()) !== ''
+            }, 2500, 3)
         }).then(function () {
             summary.randomActiveId = activeEventId(backroomServerLevel())
             record('cmd-random', JSON.stringify({ activeId: summary.randomActiveId }))
@@ -273,14 +352,14 @@
                 'random 未触发有效事件: ' + summary.randomActiveId)
             assertProbe(summary.randomActiveId !== 'password_failure',
                 'random 不应选中冷却中的事件: ' + summary.randomActiveId)
-            return lastChatText()
+            return waitLastChat(function (text) { return text.indexOf('已随机触发后室事件') >= 0 }, 4000)
         }).then(function (text) {
             summary.randomReply = text
             assertProbe(text.indexOf('已随机触发后室事件') >= 0, 'random 反馈异常: ' + text)
             stage = 'cmd-stop-random'
-            return page.chat().command('backroomevent stop')
-        }).then(function () {
-            return page.waitForTimeout(900)
+            return sendUntilState('backroomevent stop', function () {
+                return activeEventId(backroomServerLevel()) === '' && clientOverlayPresent() === false
+            }, 2500, 3)
         }).then(function () {
             summary.finalActiveId = activeEventId(backroomServerLevel())
             summary.overlayAfterStop = clientOverlayPresent()
@@ -291,6 +370,36 @@
             return page.screenshot().capture(screenshotPath('backroom-cmd'))
         }).then(function () {
             record('screenshot', screenshotPath('backroom-cmd'))
+            stage = 'cmd-mental-start'
+            return sendUntilState('backroomevent start mental_pollution', function () {
+                return activeEventId(backroomServerLevel()) === 'mental_pollution'
+                    && clientOverlayPresent() === true
+                    && clientNoiseFieldSummary() != null
+            }, 3000, 3)
+        }).then(function () {
+            let active = activeEventId(backroomServerLevel())
+            let overlay = clientOverlayPresent()
+            let noiseField = clientNoiseFieldSummary()
+            summary.mentalActiveId = active
+            summary.mentalOverlay = overlay
+            summary.mentalNoiseField = noiseField
+            record('cmd-mental-start', JSON.stringify({ activeId: active, overlay: overlay, noiseField: noiseField }))
+            assertProbe(active === 'mental_pollution', 'start mental_pollution 未生效: ' + active)
+            assertProbe(overlay === true, 'start mental_pollution 后客户端未收到覆盖层')
+            assertProbe(noiseField != null && noiseField.indexOf('mode=mixed') >= 0,
+                '精神污染覆盖层未使用 noise_field 配置: ' + noiseField)
+            stage = 'cmd-mental-stop'
+            return sendUntilState('backroomevent stop', function () {
+                return activeEventId(backroomServerLevel()) === '' && clientOverlayPresent() === false
+            }, 3000, 3)
+        }).then(function () {
+            let active = activeEventId(backroomServerLevel())
+            let overlay = clientOverlayPresent()
+            summary.mentalStoppedActiveId = active
+            summary.mentalStoppedOverlay = overlay
+            record('cmd-mental-stop', JSON.stringify({ activeId: active, overlay: overlay }))
+            assertProbe(active === '', 'stop mental_pollution 后 ActiveId 未清空: ' + active)
+            assertProbe(overlay === false, 'stop mental_pollution 后客户端仍残留噪声场覆盖层')
             stage = 'leave-backroom'
             // 结束前把玩家送回主世界：上次会话停在维度内会导致下一次实机入场区块准备失败（见 Pitfalls）。
             return page.chat().command('execute in minecraft:overworld run tp @s 0 100 0')

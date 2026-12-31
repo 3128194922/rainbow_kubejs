@@ -52,3 +52,5 @@ const BackroomCompoundTagClient = Java.loadClass('net.minecraft.nbt.CompoundTag'
 // 后室精神污染探针：读取 Dyeing 客户端屏幕覆盖层状态（需要把玩家 uuid 转成 java.util.UUID）。
 const BackroomDyeingScreenOverlayClient = Java.loadClass('com.dyeing.client.ClientScreenOverlayManager')
 const BackroomUUIDClient = Java.loadClass('java.util.UUID')
+// 后室精神污染探针：读取 Dyeing 动态噪声场渲染器状态（Shader/降级/区域数/区域签名）。
+const DyeingNoiseFieldRendererClient = Java.loadClass('com.dyeing.client.NoiseFieldRenderer')

@@ -12,7 +12,11 @@
  *      月牙边缘撞墙消散；栅栏（非完整方块）阻挡；
  *   5. 持久化：saveWithoutId 含 Owner/Style/WaveDir/RotationRoll/HitTargets；
  *   6. 性能：1/10/30/100 道剑气同时存在的服务端 tick 耗时；
- *   7. 截图：第一人称、正面、侧面、背面、弹幕、撞墙、穿透、调试轮廓、白天/夜间。
+ *   7. 截图：第一人称、正面、侧面、背面、弹幕、撞墙、穿透、调试轮廓、白天/夜间；
+ *      夜间开放天空在 /time set midnight 后等待一个时间同步周期（20 tick），
+ *      另补 F3+B 外包围盒线框截图；
+ *   8. 区块持久化：区块卸载（hasChunk=false、实体不在 getAllEntities）后再加载，
+ *      剑气方向/滚转/归属保持不变并继续飞行。
  */
 (function () {
     if (typeof PlaywrightTest === 'undefined') {
@@ -234,6 +238,22 @@
 
     function clearWaveLane() {
         return command('fill -4 150 -2 14 165 28 minecraft:air', 150)
+    }
+
+    function waitUntil(predicate, timeoutMs, intervalMs, state) {
+        let s = state
+        if (s == null) {
+            s = { start: Date.now() }
+        }
+        if (predicate()) {
+            return page.waitForTimeout(1).then(function () { return true })
+        }
+        if (Date.now() - s.start > timeoutMs) {
+            return page.waitForTimeout(1).then(function () { return false })
+        }
+        return page.waitForTimeout(intervalMs == null ? 50 : intervalMs).then(function () {
+            return waitUntil(predicate, timeoutMs, intervalMs, s)
+        })
     }
 
     function capture(name, preWaitMs) {
@@ -792,6 +812,31 @@
             .then(function () { return killPigs() })
             .then(function () { return page.waitForTimeout(1400) })
             .then(function () { return clearWavesAsync() })
+            // F3+B 实体外包围盒（原版线框显示剑气动态包围盒）
+            .then(function () {
+                stage = 'shot-hitbox'
+                return setCamera(0.5, 150, 11.5, 180, 0)
+            }).then(function () {
+                try {
+                    mc().getEntityRenderDispatcher().setRenderHitBoxes(true)
+                    results.hitboxRendererAvailable = true
+                } catch (error) {
+                    results.hitboxRendererAvailable = false
+                    results.hitboxRendererError = String(error)
+                }
+                return page.waitForTimeout(80)
+            }).then(function () { return spawnWaveAsync(0.5, 151.62, 3.0, 0.0, 0.0, 1.0, 0.0) })
+            .then(function () { return capture('wave-hitbox-f3b', 0) })
+            .then(function () {
+                try {
+                    mc().getEntityRenderDispatcher().setRenderHitBoxes(false)
+                } catch (error) {
+                    // ignore
+                }
+                check(results.hitboxRendererAvailable,
+                    'failed to enable F3+B hitbox rendering: ' + results.hitboxRendererError)
+                return clearWavesAsync()
+            })
             // 暗室（用于夜间/暗处自发光与调试轮廓截图）
             .then(function () {
                 stage = 'shot-room-build'
@@ -817,24 +862,129 @@
                 renderer.setDebugOutlines(false)
                 return clearWavesAsync()
             })
-            // 夜间（密闭暗室保证无天空光，自发光可见）
+            // 夜间：开放天空 + 密闭暗室。服务端每 20 tick 才广播一次时间包，等待 1400ms 确保客户端已同步。
             .then(function () {
                 stage = 'shot-night'
-                return command('time set midnight', 220)
-            }).then(function () {
+                return command('time set midnight', 100)
+            }).then(function () { return page.waitForTimeout(1400) })
+            .then(function () {
                 try {
-                    results.midnightDayTime = Number(serverLevel().dayTime())
+                    results.midnightServerDayTime = Number(serverLevel().dayTime())
                 } catch (error) {
-                    results.midnightDayTimeError = String(error)
+                    results.midnightServerDayTimeError = String(error)
                 }
-                record('ghost-midnight-daytime', String(results.midnightDayTime))
-                return setCamera(0.5, 150, 27.0, 180, 0)
-            }).then(function () { return spawnWaveAsync(0.5, 151.62, 22.0, 0.0, 0.0, 1.0, 0.0) })
+                try {
+                    results.midnightClientDayTime = Number(mc().level.getDayTime())
+                } catch (error) {
+                    results.midnightClientDayTimeError = String(error)
+                }
+                record('ghost-midnight-daytime', JSON.stringify({
+                    server: results.midnightServerDayTime,
+                    client: results.midnightClientDayTime
+                }))
+                return setCamera(0.5, 150, 11.5, 180, 0)
+            }).then(function () { return spawnWaveAsync(0.5, 151.62, 3.0, 0.0, 0.0, 1.0, 0.0) })
+            .then(function () { return capture('wave-front-night', 0) })
+            .then(function () { return clearWavesAsync() })
+            .then(function () { return setCamera(0.5, 150, 12.0, 180, 0) })
+            .then(function () { return spawnWaveAsync(-2.8, 151.62, 8.0, 1.0, 0.0, 0.0, 0.0) })
+            .then(function () { return capture('wave-side-night', 0) })
+            .then(function () { return clearWavesAsync() })
+            .then(function () { return setCamera(0.5, 150, 27.0, 180, 0) })
+            .then(function () { return spawnWaveAsync(0.5, 151.62, 22.0, 0.0, 0.0, 1.0, 0.0) })
             .then(function () { return capture('wave-night-chamber', 0) })
             .then(function () { return clearWavesAsync() })
-            .then(function () { return command('time set day', 150) })
+            .then(function () { return command('time set day', 100) })
+            .then(function () { return page.waitForTimeout(1400) })
             .then(function () {
                 return command('fill -6 150 20 6 154 30 minecraft:air', 150)
+            })
+    }
+
+    function testChunkReloadPersistence() {
+        stage = 'chunk-reload-persistence'
+        function chunkLoaded() {
+            try {
+                return Boolean(serverLevel().getChunkSource().hasChunk(12, 12))
+            } catch (error) {
+                results.chunkQueryError = String(error)
+                return null
+            }
+        }
+        let before = null
+        let chunkState = null
+        return clearWavesAsync()
+            .then(function () { return killPigs() })
+            .then(function () { return command('tp @s 200.5 170 200.5 0 0', 900) })
+            .then(function () { return clearWavesAsync() })
+            .then(function () {
+                // 在 (200.5, 160.5, 200.5)（区块 12,12，远离出生点常驻区块）生成一道剑气
+                return command('mag_probe spawn 200.5 160.5 200.5 0 0 1 17.5', 80)
+            }).then(function () {
+                let wave = firstWave()
+                check(wave != null, 'chunk-reload wave not spawned')
+                before = waveInfo(wave)
+                // 立刻传送到 2400 格外，等待区块卸载（卸载后实体不再 tick，射程不会耗尽）
+                return command('tp @s 2600.5 170 2600.5 0 0', 120)
+            }).then(function () {
+                return waitUntil(function () {
+                    let loaded = chunkLoaded()
+                    return loaded === false || allWaves().length === 0
+                }, 5000, 100)
+            }).then(function () {
+                chunkState = chunkLoaded()
+                let visibleWhileFar = allWaves().length
+                results.chunkReloadWhileFar = {
+                    hasChunk12_12: chunkState,
+                    visibleWaveCount: visibleWhileFar
+                }
+                record('ghost-chunk-unloaded', JSON.stringify(results.chunkReloadWhileFar))
+                check(chunkState === false || visibleWhileFar === 0,
+                    'chunk (12,12) did not unload after teleporting away: ' + JSON.stringify(results.chunkReloadWhileFar))
+                // 传送回来并尽快轮询，区块加载后实体应从区块数据恢复
+                return command('tp @s 200.5 170 200.5 0 0', 60)
+            }).then(function () {
+                return waitUntil(function () {
+                    return firstWave() != null
+                }, 2500, 15)
+            }).then(function (found) {
+                check(found, 'wave did not come back after chunk reload')
+                let wave = firstWave()
+                let after = waveInfo(wave)
+                let ownerPresent = false
+                try {
+                    ownerPresent = wave.getOwner() != null
+                } catch (error) {
+                    results.chunkReloadOwnerError = String(error)
+                }
+                results.chunkReload = {
+                    before: before,
+                    after: after,
+                    hasChunkAfterReturn: chunkLoaded(),
+                    ownerPresent: ownerPresent
+                }
+                record('ghost-chunk-reload', JSON.stringify({
+                    hasChunkAfterReturn: results.chunkReload.hasChunkAfterReturn,
+                    ownerPresent: ownerPresent,
+                    rollBefore: before.roll, rollAfter: after.roll,
+                    dirBefore: before.dir, dirAfter: after.dir,
+                    zBefore: before.z, zAfter: after.z,
+                    styleBefore: before.style, styleAfter: after.style
+                }))
+                check(after.style === 1, 'style changed after chunk reload: ' + after.style)
+                check(Math.abs(after.roll - before.roll) < 1e-3,
+                    'roll changed after chunk reload: ' + before.roll + ' -> ' + after.roll)
+                check(Math.abs(after.dir[0] - before.dir[0]) < 1e-4
+                    && Math.abs(after.dir[1] - before.dir[1]) < 1e-4
+                    && Math.abs(after.dir[2] - before.dir[2]) < 1e-4,
+                    'direction changed after chunk reload: ' + JSON.stringify(before.dir) + ' -> ' + JSON.stringify(after.dir))
+                check(ownerPresent, 'owner lost after chunk reload')
+                check(after.z >= before.z, 'wave did not resume forward flight after reload')
+                return clearWavesAsync()
+            }).then(function () {
+                return command('tp @s 0.5 150 0.5 0 0', 600)
+            }).then(function () {
+                return clearWaveLane()
             })
     }
 
@@ -972,6 +1122,7 @@
             .then(function () { return testWallPriority() })
             .then(function () { return testCavityAndEdgeWall() })
             .then(function () { return testVerticalWaves() })
+            .then(function () { return testChunkReloadPersistence() })
             .then(function () { return testPerformance() })
             .then(function () {
                 stage = 'cleanup'

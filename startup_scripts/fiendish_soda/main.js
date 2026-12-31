@@ -1,16 +1,16 @@
 // priority: 900
 // ==========================================
-// 🥤 小恶魔苏打（mysticartifacts:fiendish_soda）
+// 🥤 小恶魔苏打（rainbow:fiendish_soda）
 // ==========================================
 // 由整合包 KubeJS 实现（原 MysticArtifacts 内置内容迁出）：
 //   - 物品：可随时饮用的汽水，饥饿 -1、饱和 0，饮用后获得「魔化」效果；
-//   - 效果：mysticartifacts:fiendish（自定义药水效果，图标位于 kubejs/assets/mysticartifacts/textures/mob_effect/fiendish.png）；
+//   - 效果：rainbow:fiendish（自定义药水效果，图标位于 kubejs/assets/rainbow/textures/mob_effect/fiendish.png）；
 //   - 结算：魔化期间持有者造成的下一次伤害 ×1.8，随后消耗效果并播放暴击粒子。
-// 物品与效果 ID 保持不变，旧存档中的物品与效果继续有效。
+// 命名空间为整合包自有命名空间 rainbow（与整合包其他 KubeJS 内容一致）。
 
 global.FIENDISH_SODA = {
-    itemId: 'mysticartifacts:fiendish_soda',
-    effectId: 'mysticartifacts:fiendish',
+    itemId: 'rainbow:fiendish_soda',
+    effectId: 'rainbow:fiendish',
     durationTicks: 300,
     damageMultiplier: 1.8
 }
@@ -18,7 +18,7 @@ global.FIENDISH_SODA = {
 const FIENDISH_SODA_EFFECT_ID = global.FIENDISH_SODA.effectId
 const FIENDISH_SODA_DAMAGE_MULTIPLIER = global.FIENDISH_SODA.damageMultiplier
 
-// 自定义「魔化」效果；颜色 #FF57F9，图标位于 kubejs/assets/mysticartifacts/textures/mob_effect/fiendish.png。
+// 自定义「魔化」效果；颜色 #FF57F9，图标位于 kubejs/assets/rainbow/textures/mob_effect/fiendish.png。
 StartupEvents.registry('mob_effect', event => {
     try {
         event.create(FIENDISH_SODA_EFFECT_ID)
@@ -32,7 +32,7 @@ StartupEvents.registry('mob_effect', event => {
 StartupEvents.registry('item', event => {
     try {
         event.create(global.FIENDISH_SODA.itemId, 'basic')
-            .texture('mysticartifacts:item/fiendish_soda')
+            .texture('rainbow:item/fiendish_soda')
             .useAnimation('drink')
             .food(foodBuilder => {
                 foodBuilder
@@ -41,7 +41,7 @@ StartupEvents.registry('item', event => {
                     .hunger(-1)
                     .saturation(0.0)
             })
-            .tooltip(Text.gray(Text.translatable('tooltip.mysticartifacts.fiendish_soda.desc')))
+            .tooltip(Text.gray(Text.translatable('tooltip.rainbow.fiendish_soda.desc')))
     } catch (error) {
         console.log('[小恶魔苏打] 注册物品失败: ' + error)
     }

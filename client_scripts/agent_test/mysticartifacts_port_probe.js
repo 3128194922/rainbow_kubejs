@@ -34,7 +34,7 @@
     const TAG_FALL_AMP = 'ma_fall_amp'
     const TAG_BLOCKED = 'ma_axe_blocked'
     const FALL_TAG = 'mysticartifacts:heavy_axe_fall_until'
-    const FIENDISH_ID = 'effect.mysticartifacts.fiendish'
+    const FIENDISH_ID = 'effect.rainbow.fiendish'
 
     let page = null
     let stage = 'startup'
@@ -320,9 +320,9 @@
         return out
     }
 
-    function resourceExists(path) {
+    function resourceExists(path, namespace) {
         let manager = mc().getResourceManager()
-        let location = new ResourceLocation('mysticartifacts', path)
+        let location = new ResourceLocation(namespace == null ? 'mysticartifacts' : namespace, path)
         return Boolean(manager.getResource(location).isPresent())
     }
 
@@ -467,25 +467,26 @@
         stage = 'verify-assets'
         let assets = {}
         let required = [
-            'textures/item/fiendish_soda.png',
-            'textures/item/heavy_axe.png',
-            'textures/item/dream_catcher.png',
-            'textures/item/dream_catcher_full.png',
-            'textures/item/spear.png',
-            'textures/item/spear_in_hand.png',
-            'textures/mob_effect/fiendish.png',
-            'models/item/fiendish_soda.json',
-            'models/item/heavy_axe.json',
-            'models/item/dream_catcher.json',
-            'models/item/dream_catcher_full.json'
+            { ns: 'rainbow', path: 'textures/item/fiendish_soda.png' },
+            { ns: 'rainbow', path: 'textures/mob_effect/fiendish.png' },
+            { ns: 'rainbow', path: 'models/item/fiendish_soda.json' },
+            { ns: 'mysticartifacts', path: 'textures/item/heavy_axe.png' },
+            { ns: 'mysticartifacts', path: 'textures/item/dream_catcher.png' },
+            { ns: 'mysticartifacts', path: 'textures/item/dream_catcher_full.png' },
+            { ns: 'mysticartifacts', path: 'textures/item/spear.png' },
+            { ns: 'mysticartifacts', path: 'textures/item/spear_in_hand.png' },
+            { ns: 'mysticartifacts', path: 'models/item/heavy_axe.json' },
+            { ns: 'mysticartifacts', path: 'models/item/dream_catcher.json' },
+            { ns: 'mysticartifacts', path: 'models/item/dream_catcher_full.json' }
         ]
         let missing = []
         for (let index = 0; index < required.length; index++) {
-            let path = required[index]
-            let exists = resourceExists(path)
-            assets[path] = exists
+            let entry = required[index]
+            let key = entry.ns + ':' + entry.path
+            let exists = resourceExists(entry.path, entry.ns)
+            assets[key] = exists
             if (!exists) {
-                missing.push(path)
+                missing.push(key)
             }
         }
         results.assets = assets
@@ -1080,7 +1081,7 @@
             }).then(function () {
                 return command('tp @s 0.5 150 0.5 0 0', 400)
             }).then(function () {
-                return command('item replace entity @s hotbar.0 with mysticartifacts:fiendish_soda 1', 200)
+                return command('item replace entity @s hotbar.0 with rainbow:fiendish_soda 1', 200)
             }).then(function () {
                 return command('item replace entity @s hotbar.1 with mysticartifacts:heavy_axe 1', 200)
             }).then(function () {
@@ -1092,7 +1093,7 @@
             }).then(function () {
                 return command('item replace entity @s hotbar.5 with minecraft:air 1', 150)
             }).then(function () {
-                return page.inventory().waitFor('mysticartifacts:fiendish_soda', 5000)
+                return page.inventory().waitFor('rainbow:fiendish_soda', 5000)
             }).then(function () {
                 return page.inventory().waitFor('mysticartifacts:heavy_axe', 5000)
             }).then(function () {

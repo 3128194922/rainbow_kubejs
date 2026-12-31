@@ -459,5 +459,8 @@
   "attribute.windswept.name.generic.snow_speed": "雪行速度",
   "attribute.windswept.name.generic.snow_speed.desc": "雪地靴在降雪或雪质方块上提供固定 +20% 移速；当前实现未按属性数值缩放该效果。",
   "attribute.windswept.name.generic.sprint_damage": "疾跑伤害",
-  "attribute.windswept.name.generic.sprint_damage.desc": "穿戴鹿角头盔并疾跑时固定提供 +4 攻击伤害；当前实现未按属性数值缩放该效果。"
+  "attribute.windswept.name.generic.sprint_damage.desc": "穿戴鹿角头盔并疾跑时固定提供 +4 攻击伤害；当前实现未按属性数值缩放该效果。",
+  "item.rainbow.fiendish_soda": "小恶魔苏打",
+  "tooltip.rainbow.fiendish_soda.desc": "其实是一罐汽水形状的奇怪果冻。饮用后 15 秒内下一次攻击造成 1.8 倍伤害。",
+  "effect.rainbow.fiendish": "魔化"
 }

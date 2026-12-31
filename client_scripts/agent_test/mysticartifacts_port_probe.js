@@ -25,6 +25,10 @@
     if (probeRunId.indexOf('pwsp-ma-port-') !== 0) {
         return
     }
+    // 1.1.35 专用验收探针（ma115_probe.js）复用 pwsp-ma-port- 前缀以便被 main.js 排除。
+    if (probeRunId.indexOf('pwsp-ma-port-ma115-') === 0) {
+        return
+    }
 
     const TAG_ALL = 'ma_probe'
     const TAG_BASE = 'ma_soda_base'

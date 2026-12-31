@@ -187,6 +187,7 @@
             if (runId.indexOf('pwsp-ma-port-') === 0) return
             if (runId.indexOf('pwsp-ma-ghost-') === 0) return
             if (runId.indexOf('pwsp-ma-sound-') === 0) return
+            if (runId.indexOf('pwsp-fs-') === 0) return
             if (runId.indexOf('pw-ma-ghost-server-') === 0) return
             if (runId.indexOf('pwsp-copper-golem-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {

@@ -20,7 +20,7 @@ class FakeMobEffectInstance {
 const SERVER_SCRIPT = path.join(__dirname, '..', 'server_scripts', 'weather_wetness', 'main.js');
 const STARTUP_SCRIPT = path.join(__dirname, '..', 'startup_scripts', 'weather_wetness', 'main.js');
 
-function createHarness() {
+function createHarness(options = {}) {
     const tickHandlers = [];
     const unloadedHandlers = [];
     const logs = [];
@@ -28,6 +28,21 @@ function createHarness() {
     let currentTick = 0;
     const effect = { id: 'cataclysm:wetness' };
     const state = { levels: [] };
+    const queryMetrics = {
+        queryCalls: 0,
+        waterQueries: 0,
+        rainQueries: 0,
+        flagsSeen: [],
+        references: [],
+        batchSizes: [],
+        createdQueries: 0,
+        batchesCreated: 0,
+        batchAddCalls: 0,
+        batchCopyCalls: 0,
+        batchRemoveCalls: 0,
+        batchClearCalls: 0,
+        lastResult: null
+    };
 
     class ResourceLocation {
         constructor(namespace, pathName) {
@@ -36,6 +51,177 @@ function createHarness() {
         }
     }
 
+    function dimensionsEqual(a, b) {
+        if (a == null || b == null) return false;
+        if (typeof a === 'string' || typeof b === 'string') return String(a) === String(b);
+        try {
+            if (typeof a.equals === 'function') return a.equals(b) === true;
+        } catch (error) {}
+        return String(a) === String(b);
+    }
+
+    class FakeEntityEnvironmentBatch {
+        constructor() {
+            queryMetrics.batchesCreated++;
+            this.entities = [];
+        }
+        clear() {
+            queryMetrics.batchClearCalls++;
+            this.entities = [];
+        }
+        add(entity) {
+            queryMetrics.batchAddCalls++;
+            this.entities.push(entity);
+        }
+        copyFrom(source) {
+            queryMetrics.batchCopyCalls++;
+            this.entities = source == null ? [] : source.entities.slice();
+        }
+        removeAt(index) {
+            queryMetrics.batchRemoveCalls++;
+            if (index < 0 || index >= this.entities.length) {
+                throw new Error('index out of bounds for batch');
+            }
+            this.entities.splice(index, 1);
+        }
+        size() {
+            return this.entities.length;
+        }
+        isEmpty() {
+            return this.entities.length === 0;
+        }
+    }
+
+    class FakeEntityEnvironmentResult {
+        constructor() {
+            this.flags = [];
+            this.sizeValue = 0;
+        }
+        begin(count) {
+            this.sizeValue = count;
+            this.flags = new Array(count);
+        }
+        setFlags(index, value) {
+            this.flags[index] = value;
+        }
+        size() {
+            return this.sizeValue;
+        }
+        isEmpty() {
+            return this.sizeValue === 0;
+        }
+        getFlags(index) {
+            if (index < 0 || index >= this.sizeValue) {
+                throw new Error('index out of bounds for result');
+            }
+            return this.flags[index];
+        }
+    }
+
+    class FakeEntityEnvironmentQuery {
+        constructor() {
+            queryMetrics.createdQueries++;
+            this.result = new FakeEntityEnvironmentResult();
+        }
+        query(batch, referenceLevel, flags) {
+            if (batch == null) throw new Error('batch must not be null');
+            try {
+                if (referenceLevel == null) throw new Error('referenceLevel must not be null');
+                const effectiveFlags = (flags === undefined ? 3 : flags) & 3;
+                const checkWater = (effectiveFlags & 1) !== 0;
+                const checkRain = (effectiveFlags & 2) !== 0;
+                const referenceDimension = referenceLevel.dimension;
+                const rainCache = new Map();
+                const count = batch.size();
+                this.result.begin(count);
+                for (let i = 0; i < count; i++) {
+                    const entity = batch.entities[i];
+                    let valid = entity != null
+                        && entity.isRemoved() !== true
+                        && entity.isAlive() === true;
+                    let sameDimension = false;
+                    if (valid) {
+                        const entityLevel = entity.level;
+                        if (entityLevel == null) {
+                            valid = false;
+                        } else {
+                            sameDimension = dimensionsEqual(entityLevel.dimension, referenceDimension);
+                        }
+                    }
+                    let waterChecked = false;
+                    let inWater = false;
+                    if (valid && checkWater) {
+                        waterChecked = true;
+                        inWater = entity.isInWater() === true;
+                    }
+                    let rainChecked = false;
+                    let rainingAt = false;
+                    if (valid && sameDimension && checkRain) {
+                        const x = entity.getBlockX();
+                        const y = entity.getBlockY();
+                        const z = entity.getBlockZ();
+                        const key = x + ',' + y + ',' + z;
+                        if (rainCache.has(key)) {
+                            rainingAt = rainCache.get(key);
+                        } else {
+                            rainingAt = referenceLevel.isRainingAt({
+                                getX: () => x,
+                                getY: () => y,
+                                getZ: () => z
+                            }) === true;
+                            rainCache.set(key, rainingAt);
+                        }
+                        rainChecked = true;
+                    }
+                    let composed;
+                    if (!valid) {
+                        composed = 2;
+                    } else {
+                        composed = 1;
+                        if (!sameDimension) composed |= 4;
+                        if (waterChecked) {
+                            composed |= 16;
+                            if (inWater) composed |= 8;
+                        }
+                        if (rainChecked && sameDimension) {
+                            composed |= 64;
+                            if (rainingAt) composed |= 32;
+                        }
+                    }
+                    this.result.setFlags(i, composed);
+                }
+                queryMetrics.queryCalls++;
+                queryMetrics.batchSizes.push(count);
+                queryMetrics.flagsSeen.push(effectiveFlags);
+                if (effectiveFlags === 1) queryMetrics.waterQueries++;
+                if (effectiveFlags === 3) queryMetrics.rainQueries++;
+                queryMetrics.references.push(referenceLevel);
+                queryMetrics.lastResult = this.result;
+                return this.result;
+            } finally {
+                batch.clear();
+            }
+        }
+    }
+    FakeEntityEnvironmentQuery.FLAG_NONE = 0;
+    FakeEntityEnvironmentQuery.FLAG_WATER = 1;
+    FakeEntityEnvironmentQuery.FLAG_RAIN = 2;
+    FakeEntityEnvironmentQuery.FLAG_ALL = 3;
+    FakeEntityEnvironmentQuery.RESULT_VALID = 1;
+    FakeEntityEnvironmentQuery.RESULT_INVALID = 2;
+    FakeEntityEnvironmentQuery.RESULT_NON_REFERENCE_DIMENSION = 4;
+    FakeEntityEnvironmentQuery.RESULT_IN_WATER = 8;
+    FakeEntityEnvironmentQuery.RESULT_WATER_CHECKED = 16;
+    FakeEntityEnvironmentQuery.RESULT_RAINING_AT = 32;
+    FakeEntityEnvironmentQuery.RESULT_RAIN_CHECKED = 64;
+
+    const javaClassMap = options.environmentQueryAvailable === false
+        ? {}
+        : {
+            'com.morecallback.EntityEnvironmentQuery': FakeEntityEnvironmentQuery,
+            'com.morecallback.EntityEnvironmentBatch': FakeEntityEnvironmentBatch
+        };
+
     const globalObject = {
         perfTime: (name, fn) => {
             perfNames.push(name);
@@ -43,9 +229,12 @@ function createHarness() {
         }
     };
 
-    const context = vm.createContext({
+    const sandbox = {
         console: { log: value => logs.push(String(value)) },
         global: globalObject,
+        Java: {
+            tryLoadClass: name => javaClassMap[name] || null
+        },
         ServerEvents: {
             tick: handler => {
                 tickHandlers.push(handler);
@@ -62,7 +251,10 @@ function createHarness() {
         },
         ResourceLocation,
         MobEffectInstance: FakeMobEffectInstance
-    });
+    };
+    if (options.MCUtil != null) sandbox.MCUtil = options.MCUtil;
+
+    const context = vm.createContext(sandbox);
 
     vm.runInContext(fs.readFileSync(SERVER_SCRIPT, 'utf8'), context, { filename: SERVER_SCRIPT });
     assert.ok(tickHandlers.length === 1, '未注册 ServerEvents.tick');
@@ -84,6 +276,7 @@ function createHarness() {
         logs,
         perfNames,
         state,
+        queryMetrics,
         get tick() {
             return currentTick;
         },
@@ -151,9 +344,12 @@ function makeEntity(level, options = {}) {
         fluid: 0,
         isInWater: 0,
         blockPosition: 0,
+        coord: 0,
         getEffect: 0,
         headSlot: 0
     };
+    const entityPos = options.pos || blockPos(0, 64, 0);
+    let tideFrozen = options.tideFrozen === true;
     const entity = {
         level,
         applied,
@@ -174,8 +370,14 @@ function makeEntity(level, options = {}) {
         },
         blockPosition: () => {
             counters.blockPosition++;
-            return options.pos || blockPos();
+            return entityPos;
         },
+        getBlockX: () => {
+            counters.coord++;
+            return entityPos.getX();
+        },
+        getBlockY: () => entityPos.getY(),
+        getBlockZ: () => entityPos.getZ(),
         getItemBySlot: slot => {
             counters.headSlot++;
             if (slot !== 'head') return { isEmpty: () => true };
@@ -209,13 +411,24 @@ function makeEntity(level, options = {}) {
             counters.fluid = 0;
             counters.isInWater = 0;
             counters.blockPosition = 0;
+            counters.coord = 0;
             counters.getEffect = 0;
             counters.headSlot = 0;
         }
     };
+    if (options.tide === true) {
+        entity['tide$isFrozen'] = () => tideFrozen;
+        entity['tide$setFrozen'] = value => {
+            tideFrozen = value === true;
+        };
+        entity.setTideFrozen = value => {
+            tideFrozen = value === true;
+        };
+    }
     Object.defineProperty(entity, 'fluidCalls', { get: () => counters.fluid });
     Object.defineProperty(entity, 'isInWaterCalls', { get: () => counters.isInWater });
     Object.defineProperty(entity, 'blockPositionCalls', { get: () => counters.blockPosition });
+    Object.defineProperty(entity, 'coordCalls', { get: () => counters.coord });
     Object.defineProperty(entity, 'getEffectCalls', { get: () => counters.getEffect });
     Object.defineProperty(entity, 'headSlotCalls', { get: () => counters.headSlot });
     return entity;
@@ -322,7 +535,7 @@ test('刷新阈值 40：剩余超过 40 tick 跳过，等于或低于 40 刷新'
     assert.equal(target.applied.length, 2);
 });
 
-test('雨天露天实体附着潮湿，并按同 tick 方块坐标复用 isRainingAt 缓存', () => {
+test('雨天露天实体附着潮湿：雨槽批量 FLAG_ALL 一次查询并按同坐标缓存 isRainingAt', () => {
     const h = createHarness();
     const level = makeLevel({ raining: true, rainAt: true });
     const first = makeEntity(level, { id: 5, pos: blockPos(0, 64, 0) });
@@ -339,8 +552,16 @@ test('雨天露天实体附着潮湿，并按同 tick 方块坐标复用 isRaini
     assert.equal(second.applied.length, 1);
     assert.equal(first.applied[0].duration, 60);
     assert.equal(level.rainAtCalls, 1);
+    assert.equal(first.blockPositionCalls, 0);
+    assert.equal(second.blockPositionCalls, 0);
+    assert.equal(first.coordCalls, 1);
+    assert.equal(second.coordCalls, 1);
     assert.equal(first.fluidCalls, 0);
     assert.equal(second.fluidCalls, 0);
+    assert.equal(h.queryMetrics.queryCalls, 1);
+    assert.deepEqual(h.queryMetrics.batchSizes, [2]);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [3]);
+    assert.equal(h.queryMetrics.batchCopyCalls, 1);
 });
 
 test('雨天但头顶有遮挡时不附着潮湿', () => {
@@ -836,6 +1057,7 @@ test('入水后移出雨轮，不在雨槽重复检测；离水后回到雨轮�
     assert.equal(target.applied.length, 1);
     assert.equal(target.blockPositionCalls, 0);
     assert.equal(level.rainAtCalls, 0);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [1]);
 
     // 离水后回到雨轮：不立即附着，雨中下一次槽位按 isRainingAt 续期。
     target.setWater(false);
@@ -846,7 +1068,9 @@ test('入水后移出雨轮，不在雨槽重复检测；离水后回到雨轮�
     h.runTicks(40, 41);
     assert.equal(target.applied.length, 1);
     assert.equal(level.rainAtCalls, 1);
-    assert.equal(target.blockPositionCalls, 1);
+    assert.equal(target.blockPositionCalls, 0);
+    assert.equal(target.coordCalls, 1);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [1, 3]);
 });
 
 test('雨天漏掉入水事件时雨槽自愈转入水轮，之后不再按雨检测', () => {
@@ -862,16 +1086,19 @@ test('雨天漏掉入水事件时雨槽自愈转入水轮，之后不再按雨�
     h.runTicks(40, 1);
 
     assert.equal(target.applied.length, 1);
-    assert.equal(level.rainAtCalls, 0);
+    assert.equal(level.rainAtCalls, 1);
     assert.equal(target.blockPositionCalls, 0);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [3]);
 
     target.applied.length = 0;
     target.resetCounters();
     h.runTicks(40, 41);
 
     assert.equal(target.applied.length, 1);
-    assert.equal(level.rainAtCalls, 0);
+    assert.equal(level.rainAtCalls, 1);
     assert.equal(target.blockPositionCalls, 0);
+    assert.equal(target.coordCalls, 0);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [3, 1]);
 });
 
 test('同槽水中与干燥实体互不干扰：水中不查雨，干燥照常查雨续期', () => {
@@ -894,7 +1121,9 @@ test('同槽水中与干燥实体互不干扰：水中不查雨，干燥照常�
     assert.equal(wet.applied.length, 1);
     assert.equal(dry.applied.length, 1);
     assert.equal(wet.blockPositionCalls, 0);
-    assert.equal(dry.blockPositionCalls, 1);
+    assert.equal(dry.blockPositionCalls, 0);
+    assert.equal(dry.coordCalls, 1);
+    assert.equal(wet.coordCalls, 0);
     assert.equal(level.rainAtCalls, 1);
 });
 
@@ -921,6 +1150,228 @@ test('非玩家雨天不读取头盔槽，玩家才判定头盔遮雨', () => {
     assert.equal(player.headSlotCalls, 1);
 });
 
+test('雨轮维度校验使用 ResourceKey.equals，不重复调用维度字符串转换', () => {
+    const h = createHarness();
+    const overworld = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(overworld, { id: 5 });
+    overworld.entities.push(target);
+    h.state.levels.push(overworld);
+    h.runTick(0);
+    assert.equal(target.applied.length, 0);
+
+    let toStringCalls = 0;
+    const overworldDim = {
+        equals: other => other === overworldDim,
+        toString: () => {
+            toStringCalls++;
+            return 'minecraft:overworld';
+        }
+    };
+    const netherDim = {
+        equals: other => other === netherDim,
+        toString: () => {
+            toStringCalls++;
+            return 'minecraft:the_nether';
+        }
+    };
+    const otherLevel = makeLevel({ dimension: netherDim, raining: true, rainAt: true });
+    overworld.dimension = overworldDim;
+    target.level = overworld;
+    h.runTick(5);
+    assert.equal(target.applied.length, 1);
+    assert.equal(overworld.rainAtCalls, 1);
+    assert.equal(toStringCalls, 0);
+
+    target.applied.length = 0;
+    target.level = otherLevel;
+    h.runTick(45);
+    assert.equal(target.applied.length, 0);
+    assert.equal(otherLevel.rainAtCalls, 0);
+    assert.equal(toStringCalls, 0);
+});
+
+test('冻结能力入桶缓存：生产冻结接口下热循环不重复探测且解冻恢复', () => {
+    const h = createHarness();
+    let capabilityCalls = 0;
+    let isFrozenCalls = 0;
+    h.global.isFreezableEntity = entity => {
+        capabilityCalls++;
+        return typeof entity['tide$isFrozen'] === 'function' && typeof entity['tide$setFrozen'] === 'function';
+    };
+    h.global.isFrozen = entity => {
+        isFrozenCalls++;
+        if (typeof entity['tide$isFrozen'] === 'function') return entity['tide$isFrozen']() === true;
+        return entity.frozen === true;
+    };
+    const level = makeLevel({ raining: true, rainAt: true });
+    const frozenEntity = makeEntity(level, { id: 5, tide: true, tideFrozen: true });
+    const frozenNoCapability = makeEntity(level, { id: 45, frozen: true });
+    level.entities.push(frozenEntity, frozenNoCapability);
+    h.state.levels.push(level);
+    h.runTick(0);
+    assert.equal(capabilityCalls, 2);
+
+    h.runTick(5);
+    assert.equal(frozenEntity.applied.length, 0);
+    assert.equal(frozenNoCapability.applied.length, 1);
+    assert.equal(isFrozenCalls, 0);
+    assert.equal(capabilityCalls, 2);
+
+    frozenEntity.setTideFrozen(false);
+    h.runTick(45);
+    assert.equal(frozenEntity.applied.length, 1);
+    assert.equal(isFrozenCalls, 0);
+    assert.equal(capabilityCalls, 2);
+});
+
+test('独立分段诊断默认关闭零计时，开启后按采样统计各段成本且不改埋点边界', () => {
+    let clockCalls = 0;
+    const h = createHarness({
+        MCUtil: {
+            getNanos: () => {
+                clockCalls++;
+                return clockCalls * 100;
+            }
+        }
+    });
+    h.global.isFrozen = () => false;
+    const level = makeLevel({ raining: true, rainAt: true });
+    for (let i = 0; i < 8; i++) {
+        level.entities.push(makeEntity(level, { id: 5 + i * 40 }));
+        level.entities.push(makeEntity(level, { id: 325 + i * 40, water: true }));
+    }
+    h.state.levels.push(level);
+    h.runTick(0);
+    assert.equal(clockCalls, 0);
+    h.runTick(5);
+    assert.equal(clockCalls, 0);
+    assert.ok(h.perfNames.includes('weather-wetness-serverTick'));
+
+    h.global.wetnessDiagReset();
+    assert.equal(h.global.wetnessDiagSetEnabled(true), true);
+    h.perfNames.length = 0;
+    h.runTick(45);
+    assert.ok(clockCalls > 0);
+    assert.ok(h.perfNames.includes('weather-wetness-water-slot'));
+    assert.ok(h.perfNames.includes('weather-wetness-rain-slot'));
+    const report = h.global.wetnessDiagReport();
+    assert.equal(report.enabled, true);
+    assert.equal(report.records, 16);
+    assert.equal(report.samples, 2);
+    assert.equal(report.stride, 8);
+    assert.ok(report.segments.envQuery.hits > 0);
+    assert.ok(report.segments.envQuery.totalNs > 0);
+    assert.ok(report.segments.resultRead.hits > 0);
+    assert.ok(report.segments.freeze.hits > 0);
+    assert.ok(report.segments.effectRead.hits > 0);
+    assert.ok(report.segments.attach.hits > 0);
+    assert.ok(report.segments.attach.totalNs > 0);
+
+    h.global.wetnessDiagSetEnabled(false);
+    const callsAfterDisable = clockCalls;
+    h.runTick(85);
+    assert.equal(clockCalls, callsAfterDisable);
+    assert.equal(h.global.wetnessDiagReport().enabled, false);
+    assert.equal(h.global.wetnessDiagIsEnabled(), false);
+    h.global.wetnessDiagReset();
+    assert.equal(h.global.wetnessDiagReport().records, 0);
+});
+
+test('热路径批量查询证明：水槽 FLAG_WATER 与雨槽 FLAG_ALL 每槽一次查询，一次性日志与计数可查', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: true, rainAt: true });
+    const water = makeEntity(level, { id: 5, water: true });
+    const dry = makeEntity(level, { id: 45 });
+    level.entities.push(water, dry);
+    h.state.levels.push(level);
+
+    h.runTick(0);
+    const addCallsAfterRebuild = h.queryMetrics.batchAddCalls;
+    water.resetCounters();
+    dry.resetCounters();
+
+    h.runTick(5);
+
+    assert.equal(water.applied.length, 2);
+    assert.equal(dry.applied.length, 1);
+    assert.equal(water.isInWaterCalls, 1);
+    assert.equal(dry.isInWaterCalls, 1);
+    assert.equal(h.queryMetrics.queryCalls, 2);
+    assert.equal(h.queryMetrics.waterQueries, 1);
+    assert.equal(h.queryMetrics.rainQueries, 1);
+    assert.deepEqual(h.queryMetrics.flagsSeen, [1, 3]);
+    assert.deepEqual(h.queryMetrics.batchSizes, [1, 1]);
+    assert.equal(h.queryMetrics.batchCopyCalls, 2);
+    assert.equal(h.queryMetrics.batchAddCalls, addCallsAfterRebuild);
+    assert.equal(h.logs.filter(line => line.includes('批量环境查询已生效(water)')).length, 1);
+    assert.equal(h.logs.filter(line => line.includes('批量环境查询已生效(rain)')).length, 1);
+    assert.ok(h.logs.some(line => line.includes('flags=1 entities=1')));
+    assert.ok(h.logs.some(line => line.includes('flags=3 entities=1')));
+
+    water.resetCounters();
+    dry.resetCounters();
+    h.runTick(45);
+
+    assert.equal(h.queryMetrics.queryCalls, 4);
+    assert.equal(h.queryMetrics.batchCopyCalls, 4);
+    assert.equal(h.queryMetrics.batchAddCalls, addCallsAfterRebuild);
+    assert.equal(h.logs.filter(line => line.includes('批量环境查询已生效(')).length, 2);
+    const report = h.global.wetnessBatchReport();
+    assert.equal(report.ready, true);
+    assert.equal(report.waterQueries, 2);
+    assert.equal(report.rainQueries, 2);
+    assert.equal(report.entitiesQueried, 4);
+    assert.equal(report.failures, 0);
+    assert.equal(report.unavailableEvents, 0);
+});
+
+test('批量环境查询类不可用时失败关闭：明确记录且热路径不退回逐实体检测', () => {
+    const h = createHarness({ environmentQueryAvailable: false });
+    const level = makeLevel({ raining: true, rainAt: true });
+    const target = makeEntity(level, { id: 5 });
+    level.entities.push(target);
+    h.state.levels.push(level);
+    assert.ok(h.logs.some(line => line.includes('批量环境查询类不可用')));
+
+    h.runTick(0);
+    target.resetCounters();
+    h.runTicks(40, 1);
+
+    assert.equal(target.applied.length, 0);
+    assert.equal(target.isInWaterCalls, 0);
+    assert.equal(target.coordCalls, 0);
+    assert.equal(level.rainAtCalls, 0);
+    assert.equal(h.logs.filter(line => line.includes('热路径停止处理')).length, 1);
+    const report = h.global.wetnessBatchReport();
+    assert.equal(report.ready, false);
+    assert.equal(report.waterQueries, 0);
+    assert.equal(report.rainQueries, 0);
+    assert.equal(report.unavailableEvents, 1);
+});
+
+test('查询结果复用与卸载重建：源批次保持、重载后重建新查询并清零计数', () => {
+    const h = createHarness();
+    const level = makeLevel({ raining: false });
+    const wet = makeEntity(level, { id: 4, water: true });
+    level.entities.push(wet);
+    h.state.levels.push(level);
+
+    h.runTick(0);
+    const queriesAtLoad = h.queryMetrics.createdQueries;
+    h.runTicks(80, 1);
+    assert.equal(h.global.wetnessBatchReport().waterQueries, 2);
+    const firstResult = h.queryMetrics.lastResult;
+    h.runTick(84);
+    assert.equal(h.global.wetnessBatchReport().waterQueries, 3);
+    assert.equal(h.queryMetrics.lastResult, firstResult);
+
+    h.unloaded();
+    assert.equal(h.global.wetnessBatchReport().waterQueries, 0);
+    h.runTick(100);
+    assert.ok(h.queryMetrics.createdQueries > queriesAtLoad);
+    assert.equal(h.global.wetnessBatchReport().waterQueries, 0);
+});
+
 test('脚本静态契约：无 LivingTick、无自定义流体判定、无 Java.loadClass 与可选链', () => {
     const serverText = fs.readFileSync(SERVER_SCRIPT, 'utf8');
     const startupText = fs.readFileSync(STARTUP_SCRIPT, 'utf8');
@@ -931,6 +1382,27 @@ test('脚本静态契约：无 LivingTick、无自定义流体判定、无 Java.
     assert.ok(!serverText.includes('?.'));
     assert.ok(!startupText.includes('?.'));
     assert.ok(serverText.includes('weather-wetness-serverTick'));
+    assert.ok(serverText.includes('const WETNESS_DIAG_DEFAULT_ENABLED = false'));
+    assert.ok(serverText.includes('wetnessDiagSetEnabled'));
+    assert.ok(!serverText.includes('cacheX'));
     assert.ok(startupText.includes('com.morecallback.event.LivingEnterWaterEvent'));
     assert.ok(startupText.includes('com.morecallback.event.LivingLeaveWaterEvent'));
+    assert.ok(serverText.includes("const WETNESS_QUERY_CLASS_ID = 'com.morecallback.EntityEnvironmentQuery'"));
+    assert.ok(serverText.includes("const WETNESS_BATCH_CLASS_ID = 'com.morecallback.EntityEnvironmentBatch'"));
+    assert.ok(serverText.includes('Java.tryLoadClass(WETNESS_QUERY_CLASS_ID)'));
+    assert.ok(serverText.includes('Java.tryLoadClass(WETNESS_BATCH_CLASS_ID)'));
+    assert.ok(serverText.includes('wetnessFlagWater'));
+    assert.ok(serverText.includes('wetnessFlagAll'));
+    assert.ok(serverText.includes('copyFrom'));
+    assert.ok(serverText.includes('wetnessBatchReport'));
+    assert.ok(serverText.includes('不静默退回逐实体检测'));
+
+    const fastWaterStart = serverText.indexOf('function wetnessProcessWaterSlot(');
+    const fastRainStart = serverText.indexOf('function wetnessProcessRainSlot(', fastWaterStart);
+    const fastDiagStart = serverText.indexOf('function wetnessProcessWaterSlotDiag(', fastRainStart);
+    const fastWaterText = serverText.slice(fastWaterStart, fastRainStart);
+    const fastRainText = serverText.slice(fastRainStart, fastDiagStart);
+    assert.ok(fastWaterStart >= 0 && fastRainStart > fastWaterStart && fastDiagStart > fastRainStart);
+    assert.ok(!fastWaterText.includes('wetnessDiag'));
+    assert.ok(!fastRainText.includes('wetnessDiag'));
 });

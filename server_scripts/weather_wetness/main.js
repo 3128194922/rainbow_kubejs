@@ -3,7 +3,7 @@
 // 潮湿效果：雨天暴露或处于水中的生物获得 3 秒 cataclysm:wetness。
 // 玩家雨天戴着头部装备（头盔槽非空）时视为遮雨，不附着潮湿；
 // 入水分支优先判断，因此玩家在水中仍会湿润，不受头盔影响。
-// 方案 B 结构（WetBTuned 性能优化版）：
+// 方案 B + 批量环境查询（WetAD1448 阶段 D）：
 // 1. 入水/离水由 startup_scripts/weather_wetness/main.js 转发的 MoreCallback
 //    LivingEnterWaterEvent / LivingLeaveWaterEvent 驱动：入水立即附着，离水只取消续期，让效果自然衰减。
 // 2. 40 槽时间轮：水中实体按实体 id 稳定分桶，每 40 tick 仅在水中续期；
@@ -11,12 +11,19 @@
 //    其他维度完全不查雨，晴天不遍历干燥生物。
 // 3. 水中轮与雨轮互斥：水中实体只留在水轮续期，不再同时留在雨轮被重复检测；
 //    入水/离水事件与槽位自愈负责在两轮之间迁移，离水后主世界实体回到雨轮等待按雨续期。
-// 4. 性能：槽位循环内联判定与附着（减少 Rhino 逐实体 JS 函数调用），
-//    桶内记录缓存实体 id/轮位/是否玩家（避免重复跨语言读取），
-//    雨坐标缓存改为相邻实体数值比较（去掉逐实体维度字符串拼接与缓存对象分配）。
-// 5. 实体加入/离开世界、死亡、跨维度、维度卸载与一次性重载重建负责生命周期与引用清理。
-// 6. 保留冻结中禁止重湿、解冻后由时间轮下一次槽位及时恢复，以及 global.isWet / removeWetness。
-// 7. 保留总耗时埋点 weather-wetness-serverTick，便于与旧版对比。
+// 4. 热路径环境检测走 MoreCallback 通用批量查询：水槽 FLAG_WATER（有效性 + 跨维度水状态），
+//    雨槽 FLAG_ALL（有效性 + 维度 + 水状态 + 实际 isRainingAt，兼顾漏事件迁移）。
+//    每槽一次 copyFrom + query，避免逐实体 JS 到 Java 的环境查询往返；
+//    查询容器复用会清空输入并覆盖旧结果，脚本使用独立源批次并按索引立即读取结果，不跨查询保存结果对象。
+//    未找到查询类或查询失败时明确记录并停止热路径处理，不静默退回逐实体检测。
+// 5. 性能：槽位循环内联业务判定（冻结/头盔/效果读取/附着），保留 A 低开销思路，
+//    不再在热循环里做逐实体有效性/维度/水雨环境读取与重复检查。
+// 6. 实体加入/离开世界、死亡、跨维度、维度卸载与一次性重载重建负责生命周期与引用清理；
+//    多维度水槽使用主世界（缺失时回退首个服务端维度）作为查询参考维度，雨槽只使用主世界。
+// 7. 保留冻结中禁止重湿、解冻后由时间轮下一次槽位及时恢复，以及 global.isWet / removeWetness。
+// 8. 保留总耗时埋点 weather-wetness-serverTick 及子埋点；首次真正执行批量查询时输出一次日志，
+//    并提供 global.wetnessBatchReport() 计数。
+// 9. 独立分段诊断默认关闭；禁用态热循环不含任何分段判断/计时，开启后走独立诊断路径。
 // ==========================================
 
 const WETNESS_EFFECT_ID = 'cataclysm:wetness';
@@ -25,19 +32,211 @@ const WETNESS_INTERVAL_TICKS = 40;
 const WETNESS_SLOT_COUNT = WETNESS_INTERVAL_TICKS;
 const WETNESS_REFRESH_THRESHOLD_TICKS = WETNESS_INTERVAL_TICKS;
 const WETNESS_OVERWORLD_ID = 'minecraft:overworld';
+const WETNESS_QUERY_CLASS_ID = 'com.morecallback.EntityEnvironmentQuery';
+const WETNESS_BATCH_CLASS_ID = 'com.morecallback.EntityEnvironmentBatch';
+
+// 独立分段诊断默认关闭；基准复测保持关闭，开启/复原方法见 README 潮湿系统一节。
+const WETNESS_DIAG_DEFAULT_ENABLED = false;
+const WETNESS_DIAG_SAMPLE_STRIDE = 8;
+const WETNESS_DIAG_SEGMENTS = [
+    'envQuery',
+    'resultRead',
+    'helmet',
+    'freeze',
+    'effectRead',
+    'attach',
+    'maintenance'
+];
+
+// MoreCallback 通用批量环境查询类与位标志。
+let wetnessQueryClass = null;
+let wetnessBatchClass = null;
+let wetnessFlagWater = 1;
+let wetnessFlagAll = 3;
+let wetnessResultInvalid = 2;
+let wetnessResultNonReferenceDimension = 4;
+let wetnessResultInWater = 8;
+let wetnessResultRainingAt = 32;
+
+try {
+    if (typeof Java !== 'undefined' && Java != null && typeof Java.tryLoadClass === 'function') {
+        wetnessQueryClass = Java.tryLoadClass(WETNESS_QUERY_CLASS_ID);
+        wetnessBatchClass = Java.tryLoadClass(WETNESS_BATCH_CLASS_ID);
+    }
+} catch (error) {
+    wetnessQueryClass = null;
+    wetnessBatchClass = null;
+    console.log('[潮湿] 加载批量环境查询类失败: ' + error);
+}
+
+if (wetnessQueryClass == null || wetnessBatchClass == null) {
+    console.log('[潮湿] 批量环境查询类不可用(' + WETNESS_QUERY_CLASS_ID + ', ' + WETNESS_BATCH_CLASS_ID + ')；热路径将停止处理且不退回逐实体检测');
+} else {
+    try {
+        let flagWater = wetnessQueryClass.FLAG_WATER;
+        let flagAll = wetnessQueryClass.FLAG_ALL;
+        let resultInvalid = wetnessQueryClass.RESULT_INVALID;
+        let resultNonReference = wetnessQueryClass.RESULT_NON_REFERENCE_DIMENSION;
+        let resultInWater = wetnessQueryClass.RESULT_IN_WATER;
+        let resultRainingAt = wetnessQueryClass.RESULT_RAINING_AT;
+        if (typeof flagWater === 'number') wetnessFlagWater = flagWater;
+        if (typeof flagAll === 'number') wetnessFlagAll = flagAll;
+        if (typeof resultInvalid === 'number') wetnessResultInvalid = resultInvalid;
+        if (typeof resultNonReference === 'number') wetnessResultNonReferenceDimension = resultNonReference;
+        if (typeof resultInWater === 'number') wetnessResultInWater = resultInWater;
+        if (typeof resultRainingAt === 'number') wetnessResultRainingAt = resultRainingAt;
+    } catch (error) {
+        console.log('[潮湿] 读取批量查询位标志失败: ' + error);
+    }
+}
 
 // 效果对象只在首次访问时查询，避免反复访问注册表。
 let wetnessEffectCache = null;
 let wetnessEffectResolved = false;
 
 // 40 槽时间轮：water 只保存水中续期实体（任意维度），rain 只保存主世界且不在水中的雨水检测候选。
-// 桶内条目为记录对象 { e: 实体, k: 键, s: 槽位, p: 是否玩家 }，两个轮互斥不重复收录。
+// 桶内条目为记录对象 { e: 实体, k: 键, s: 槽位, p: 是否玩家, f: 冻结能力 }，两个轮互斥不重复收录。
+// f 取值：1 可冻结（使用 tide$isFrozen 快路径）、0 不可冻结、-1 未探测到冻结接口（回退 global.isFrozen）。
+// 每槽另有独立 MoreCallback EntityEnvironmentBatch 作为批量查询源，与记录数组严格同序。
 let wetnessWaterBuckets = [];
 let wetnessRainBuckets = [];
 let wetnessWaterSlots = {};
 let wetnessRainSlots = {};
+let wetnessWaterEntityBatches = [];
+let wetnessRainEntityBatches = [];
+let wetnessEnvQuery = null;
+let wetnessQueryBatch = null;
+let wetnessQueryReady = false;
+let wetnessQueryState = wetnessNewQueryState();
 let wetnessOverworldLevel = null;
+let wetnessFallbackLevel = null;
 let wetnessInitialized = false;
+
+// 诊断状态与开关；默认关闭时热路径不读取、不调用任何诊断函数。
+let wetnessDiagEnabled = WETNESS_DIAG_DEFAULT_ENABLED;
+let wetnessDiagState = wetnessDiagCreateState();
+
+function wetnessNewQueryState() {
+    return {
+        queryClass: WETNESS_QUERY_CLASS_ID,
+        waterQueries: 0,
+        rainQueries: 0,
+        entitiesQueried: 0,
+        failures: 0,
+        unavailableEvents: 0,
+        loggedWater: false,
+        loggedRain: false,
+        loggedUnavailable: false,
+        loggedFailure: false
+    };
+}
+
+global.wetnessBatchReport = function () {
+    let state = wetnessQueryState;
+    return {
+        ready: wetnessQueryReady,
+        queryClass: state.queryClass,
+        waterQueries: state.waterQueries,
+        rainQueries: state.rainQueries,
+        entitiesQueried: state.entitiesQueried,
+        failures: state.failures,
+        unavailableEvents: state.unavailableEvents,
+        loggedWater: state.loggedWater,
+        loggedRain: state.loggedRain
+    };
+};
+
+function wetnessDiagCreateState() {
+    let segments = {};
+    for (let i = 0; i < WETNESS_DIAG_SEGMENTS.length; i++) {
+        segments[WETNESS_DIAG_SEGMENTS[i]] = { hits: 0, totalNs: 0, maxNs: 0 };
+    }
+    return { samples: 0, records: 0, cursor: 0, segments: segments };
+}
+
+function wetnessDiagNow() {
+    try {
+        if (typeof MCUtil !== 'undefined' && MCUtil != null && typeof MCUtil.getNanos === 'function') {
+            return MCUtil.getNanos();
+        }
+    } catch (error) {}
+    return Date.now() * 1000000;
+}
+
+// 记录采样命中的分段耗时并返回当前时间戳，供下一段继续计时。
+function wetnessDiagRecord(state, segment, startNs) {
+    let now = wetnessDiagNow();
+    let seg = state.segments[segment];
+    let elapsed = now - startNs;
+    if (elapsed < 0) elapsed = 0;
+    seg.hits++;
+    seg.totalNs += elapsed;
+    if (elapsed > seg.maxNs) seg.maxNs = elapsed;
+    return now;
+}
+
+function wetnessDiagAddElapsed(state, segment, startNs) {
+    let now = wetnessDiagNow();
+    let seg = state.segments[segment];
+    let elapsed = now - startNs;
+    if (elapsed < 0) elapsed = 0;
+    seg.hits++;
+    seg.totalNs += elapsed;
+    if (elapsed > seg.maxNs) seg.maxNs = elapsed;
+}
+
+global.wetnessDiagSetEnabled = function (enabled) {
+    wetnessDiagEnabled = enabled === true;
+    if (wetnessDiagEnabled && wetnessDiagState == null) {
+        wetnessDiagState = wetnessDiagCreateState();
+    }
+    return wetnessDiagEnabled;
+};
+
+global.wetnessDiagIsEnabled = function () {
+    return wetnessDiagEnabled;
+};
+
+global.wetnessDiagReset = function () {
+    wetnessDiagState = wetnessDiagCreateState();
+    return true;
+};
+
+global.wetnessDiagReport = function () {
+    let state = wetnessDiagState;
+    let scale = state.samples > 0 ? state.records / state.samples : 0;
+    let segments = {};
+    for (let i = 0; i < WETNESS_DIAG_SEGMENTS.length; i++) {
+        let name = WETNESS_DIAG_SEGMENTS[i];
+        let seg = state.segments[name];
+        segments[name] = {
+            hits: seg.hits,
+            totalNs: seg.totalNs,
+            totalMs: seg.totalNs / 1000000,
+            avgNs: seg.hits > 0 ? seg.totalNs / seg.hits : 0,
+            maxNs: seg.maxNs,
+            estTotalMs: seg.totalNs * scale / 1000000
+        };
+    }
+    return {
+        enabled: wetnessDiagEnabled,
+        records: state.records,
+        samples: state.samples,
+        stride: WETNESS_DIAG_SAMPLE_STRIDE,
+        segments: segments
+    };
+};
+
+global.wetnessDiagLog = function () {
+    let report = global.wetnessDiagReport();
+    console.log('[潮湿诊断] enabled=' + report.enabled + ' records=' + report.records + ' samples=' + report.samples + ' stride=' + report.stride);
+    for (let i = 0; i < WETNESS_DIAG_SEGMENTS.length; i++) {
+        let name = WETNESS_DIAG_SEGMENTS[i];
+        let seg = report.segments[name];
+        console.log('[潮湿诊断] ' + name + ' hits=' + seg.hits + ' avgUs=' + (seg.avgNs / 1000).toFixed(2) + ' maxMs=' + (seg.maxNs / 1000000).toFixed(3) + ' estTotalMs=' + seg.estTotalMs.toFixed(3));
+    }
+    return report;
+};
 
 function wetnessGetEffect() {
     if (wetnessEffectResolved) return wetnessEffectCache;
@@ -78,17 +277,67 @@ global.removeWetness = function (entity) {
     }
 };
 
+function wetnessClearBatchArray(batches) {
+    if (batches == null) return;
+    for (let i = 0; i < batches.length; i++) {
+        let batch = batches[i];
+        if (batch == null) continue;
+        try {
+            batch.clear();
+        } catch (error) {}
+    }
+}
+
 function wetnessResetState() {
+    // 重建/重载前先清掉源批次和查询批次持有的实体引用，避免旧维度/旧世界对象残留。
+    wetnessClearBatchArray(wetnessWaterEntityBatches);
+    wetnessClearBatchArray(wetnessRainEntityBatches);
+    if (wetnessQueryBatch != null) {
+        try {
+            wetnessQueryBatch.clear();
+        } catch (error) {}
+    }
     wetnessWaterBuckets = [];
     wetnessRainBuckets = [];
+    wetnessWaterEntityBatches = [];
+    wetnessRainEntityBatches = [];
     for (let i = 0; i < WETNESS_SLOT_COUNT; i++) {
         wetnessWaterBuckets.push([]);
         wetnessRainBuckets.push([]);
+        if (wetnessBatchClass != null) {
+            try {
+                wetnessWaterEntityBatches.push(new wetnessBatchClass());
+                wetnessRainEntityBatches.push(new wetnessBatchClass());
+            } catch (error) {
+                wetnessWaterEntityBatches.push(null);
+                wetnessRainEntityBatches.push(null);
+            }
+        } else {
+            wetnessWaterEntityBatches.push(null);
+            wetnessRainEntityBatches.push(null);
+        }
     }
     wetnessWaterSlots = {};
     wetnessRainSlots = {};
     wetnessOverworldLevel = null;
+    wetnessFallbackLevel = null;
     wetnessInitialized = false;
+    wetnessQueryReady = false;
+    wetnessEnvQuery = null;
+    wetnessQueryBatch = null;
+    if (wetnessQueryClass != null && wetnessBatchClass != null) {
+        try {
+            wetnessEnvQuery = new wetnessQueryClass();
+            wetnessQueryBatch = new wetnessBatchClass();
+            wetnessQueryReady = true;
+        } catch (error) {
+            wetnessQueryReady = false;
+            wetnessEnvQuery = null;
+            wetnessQueryBatch = null;
+            console.log('[潮湿] 批量环境查询初始化失败: ' + error);
+        }
+    }
+    wetnessQueryState = wetnessNewQueryState();
 }
 
 // 实体 id 为服务端唯一且生命周期内不变，用它做桶键，避免 getUuid()/字符串化开销。
@@ -108,18 +357,39 @@ function wetnessSlotForId(id) {
     return slot;
 }
 
-// 轮内记录：缓存实体、桶键、槽位与是否玩家，热点循环只做 JS 属性读取。
-function wetnessAddRecord(buckets, slotMap, entity, id, isPlayer) {
+// 冻结能力只在入桶时探测一次；生产环境提供 global.isFreezableEntity，测试/自定义环境回退。
+function wetnessFreezeCapability(entity) {
+    let check = global.isFreezableEntity;
+    if (typeof check !== 'function') return -1;
+    try {
+        return check(entity) === true ? 1 : 0;
+    } catch (error) {
+        return -1;
+    }
+}
+
+// 轮内记录：缓存实体、桶键、槽位、是否玩家与冻结能力，热点循环只做 JS 属性读取。
+function wetnessAddRecord(buckets, slotMap, entityBatches, entity, id, isPlayer) {
     let key = 'i' + id;
     if (slotMap[key] !== undefined) return false;
     let slot = wetnessSlotForId(id);
-    let record = { e: entity, k: key, s: slot, p: isPlayer };
+    let record = { e: entity, k: key, s: slot, p: isPlayer, f: wetnessFreezeCapability(entity) };
     buckets[slot].push(record);
+    let batch = entityBatches != null ? entityBatches[slot] : null;
+    if (batch != null) {
+        try {
+            batch.add(entity);
+        } catch (error) {
+            buckets[slot].pop();
+            console.log('[潮湿] 批量容器加入实体失败: ' + error);
+            return false;
+        }
+    }
     slotMap[key] = record;
     return true;
 }
 
-function wetnessRemoveRecord(buckets, slotMap, entity) {
+function wetnessRemoveRecord(buckets, slotMap, entityBatches, entity) {
     let id = wetnessEntityId(entity);
     if (id == null) return false;
     let key = 'i' + id;
@@ -131,6 +401,14 @@ function wetnessRemoveRecord(buckets, slotMap, entity) {
         for (let i = 0; i < list.length; i++) {
             if (list[i] === record) {
                 list.splice(i, 1);
+                let batch = entityBatches != null ? entityBatches[record.s] : null;
+                if (batch != null) {
+                    try {
+                        batch.removeAt(i);
+                    } catch (error) {
+                        console.log('[潮湿] 批量容器移除实体失败: ' + error);
+                    }
+                }
                 break;
             }
         }
@@ -138,10 +416,14 @@ function wetnessRemoveRecord(buckets, slotMap, entity) {
     return true;
 }
 
-function wetnessDropRecord(buckets, slotMap, slot, index, record) {
+function wetnessDropRecord(buckets, slotMap, entityBatches, slot, index, record) {
     let list = buckets[slot];
     if (list == null) return;
     list.splice(index, 1);
+    let batch = entityBatches != null ? entityBatches[slot] : null;
+    if (batch != null) {
+        batch.removeAt(index);
+    }
     if (record != null && slotMap[record.k] === record) delete slotMap[record.k];
 }
 
@@ -198,10 +480,29 @@ function wetnessIsServerEntity(entity) {
     }
 }
 
+// 维度比较：生产环境用 ResourceKey.equals 避免逐次 String 转换；测试/字符串维度直接比较。
+function wetnessDimensionsEqual(a, b) {
+    if (a == null || b == null) return false;
+    if (typeof a === 'string' || typeof b === 'string') return String(a) === String(b);
+    try {
+        if (typeof a.equals === 'function') return a.equals(b) === true;
+    } catch (error) {}
+    return String(a) === String(b);
+}
+
 function wetnessIsOverworldLevel(level) {
     if (level == null) return false;
     try {
-        return String(level.dimension) === WETNESS_OVERWORLD_ID;
+        let dim = level.dimension;
+        if (typeof dim === 'string') return dim === WETNESS_OVERWORLD_ID;
+        if (wetnessOverworldLevel != null) {
+            let overworldDim = wetnessOverworldLevel.dimension;
+            if (overworldDim != null && typeof overworldDim.equals === 'function'
+                    && dim != null && typeof dim.equals === 'function') {
+                return dim.equals(overworldDim) === true;
+            }
+        }
+        return String(dim) === WETNESS_OVERWORLD_ID;
     } catch (error) {
         return false;
     }
@@ -245,7 +546,7 @@ function wetnessAddToRainWheelIfOverworld(entity) {
         if (!wetnessIsAliveEntity(entity) || wetnessIsRemovedEntity(entity)) return false;
         let id = wetnessEntityId(entity);
         if (id == null) return false;
-        return wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, entity, id, wetnessEntityIsPlayer(entity));
+        return wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity, id, wetnessEntityIsPlayer(entity));
     } catch (error) {
         return false;
     }
@@ -275,24 +576,24 @@ function wetnessAttachEntity(entity, levelOverride) {
 
     let id = wetnessEntityId(entity);
     if (id == null) return;
-    wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, entity);
-    wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, entity);
+    wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity);
+    wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity);
 
     if (wetnessEntityIsInWater(entity)) {
         // 水中实体只进水中轮（任意维度都续期），不再同时进入雨轮。
-        wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, entity, id, false);
+        wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, id, false);
         let effect = wetnessGetEffect();
         if (effect != null) wetnessApplyEntity(entity, effect, global.isFrozen);
     } else if (wetnessIsOverworldLevel(level)) {
         // 干燥的主世界实体只进雨轮，雨天由雨槽检查 isRainingAt。
-        wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, entity, id, wetnessEntityIsPlayer(entity));
+        wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity, id, wetnessEntityIsPlayer(entity));
     }
 }
 
 function wetnessDetachEntity(entity) {
     if (entity == null) return;
-    wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, entity);
-    wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, entity);
+    wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity);
+    wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity);
 }
 
 // ---- startup_scripts 转发的全局生命周期钩子 ----
@@ -306,8 +607,8 @@ global.wetnessOnEnterWater = function (entity) {
         if (!wetnessEntityIsInWater(entity)) return;
         let id = wetnessEntityId(entity);
         if (id == null) return;
-        wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, entity);
-        wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, entity, id, false);
+        wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity);
+        wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, id, false);
         let effect = wetnessGetEffect();
         if (effect != null) wetnessApplyEntity(entity, effect, global.isFrozen);
     } catch (error) {
@@ -319,7 +620,7 @@ global.wetnessOnEnterWater = function (entity) {
 global.wetnessOnLeaveWater = function (entity) {
     try {
         if (entity == null) return;
-        wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, entity);
+        wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity);
         wetnessAddToRainWheelIfOverworld(entity);
     } catch (error) {
         console.log('[潮湿] 离水处理失败: ' + error);
@@ -361,65 +662,107 @@ global.wetnessOnEntityDeath = function (entity) {
 global.wetnessOnLevelUnload = function (level) {
     try {
         if (level == null) return;
-        let dimensionId = '';
+        let unloadDim = null;
         try {
-            dimensionId = String(level.dimension);
+            unloadDim = level.dimension;
         } catch (error) {
-            dimensionId = '';
+            unloadDim = null;
         }
-        wetnessPruneWheelDimension(wetnessWaterBuckets, wetnessWaterSlots, dimensionId);
-        wetnessPruneWheelDimension(wetnessRainBuckets, wetnessRainSlots, dimensionId);
+        wetnessPruneWheelDimension(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, unloadDim);
+        wetnessPruneWheelDimension(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, unloadDim);
         if (wetnessOverworldLevel != null) {
-            let cachedId = '';
+            let cachedDim = null;
             try {
-                cachedId = String(wetnessOverworldLevel.dimension);
+                cachedDim = wetnessOverworldLevel.dimension;
             } catch (error) {
-                cachedId = '';
+                cachedDim = null;
             }
-            if (cachedId === dimensionId) wetnessOverworldLevel = null;
+            if (wetnessDimensionsEqual(cachedDim, unloadDim) || (cachedDim == null && unloadDim == null)) {
+                wetnessOverworldLevel = null;
+            }
+        }
+        if (wetnessFallbackLevel != null) {
+            let fallbackDim = null;
+            try {
+                fallbackDim = wetnessFallbackLevel.dimension;
+            } catch (error) {
+                fallbackDim = null;
+            }
+            if (wetnessDimensionsEqual(fallbackDim, unloadDim) || (fallbackDim == null && unloadDim == null)) {
+                wetnessFallbackLevel = null;
+            }
         }
     } catch (error) {
         console.log('[潮湿] 维度卸载清理失败: ' + error);
     }
 };
 
-function wetnessPruneWheelDimension(buckets, slotMap, dimensionId) {
-    let kept = [];
+function wetnessPruneWheelDimension(buckets, slotMap, entityBatches, unloadDim) {
+    let hasUnloadDim = unloadDim != null && unloadDim !== '';
+    let unloadDimIsString = typeof unloadDim === 'string';
+    let unloadDimHasEquals = !unloadDimIsString && hasUnloadDim && typeof unloadDim.equals === 'function';
     for (let slot = 0; slot < WETNESS_SLOT_COUNT; slot++) {
         let list = buckets[slot];
+        let batch = entityBatches != null ? entityBatches[slot] : null;
         if (list == null) {
             buckets[slot] = [];
+            if (batch != null) {
+                try {
+                    batch.clear();
+                } catch (error) {}
+            }
             continue;
         }
-        let remaining = [];
-        for (let i = 0; i < list.length; i++) {
+        for (let i = list.length - 1; i >= 0; i--) {
             let record = list[i];
-            if (record == null || record.e == null) continue;
-            let entity = record.e;
-            if (wetnessIsRemovedEntity(entity) || !wetnessIsAliveEntity(entity)) continue;
-            let entityLevel = null;
-            try {
-                entityLevel = entity.level;
-            } catch (error) {
-                entityLevel = null;
+            let drop = false;
+            if (record == null || record.e == null) {
+                drop = true;
+            } else {
+                let entity = record.e;
+                if (wetnessIsRemovedEntity(entity) || !wetnessIsAliveEntity(entity)) {
+                    drop = true;
+                } else {
+                    let entityLevel = null;
+                    try {
+                        entityLevel = entity.level;
+                    } catch (error) {
+                        entityLevel = null;
+                    }
+                    if (entityLevel == null) {
+                        drop = true;
+                    } else {
+                        let sameDimension = false;
+                        if (hasUnloadDim) {
+                            let entityDim = null;
+                            try {
+                                entityDim = entityLevel.dimension;
+                            } catch (error) {
+                                entityDim = null;
+                            }
+                            if (unloadDimIsString) {
+                                sameDimension = entityDim === unloadDim;
+                            } else if (entityDim != null && typeof entityDim !== 'string' && unloadDimHasEquals) {
+                                sameDimension = entityDim.equals(unloadDim) === true;
+                            } else {
+                                sameDimension = wetnessDimensionsEqual(entityDim, unloadDim);
+                            }
+                        }
+                        if (sameDimension) drop = true;
+                    }
+                }
             }
-            if (entityLevel == null) continue;
-            let entityDimension = '';
-            try {
-                entityDimension = String(entityLevel.dimension);
-            } catch (error) {
-                entityDimension = '';
+            if (!drop) continue;
+            list.splice(i, 1);
+            if (batch != null) {
+                try {
+                    batch.removeAt(i);
+                } catch (error) {
+                    console.log('[潮湿] 维度卸载批量容器移除失败: ' + error);
+                }
             }
-            if (dimensionId !== '' && entityDimension === dimensionId) continue;
-            remaining.push(record);
-            kept.push(record);
+            if (record != null && slotMap[record.k] === record) delete slotMap[record.k];
         }
-        buckets[slot] = remaining;
-    }
-    for (let key of Object.keys(slotMap)) delete slotMap[key];
-    for (let i = 0; i < kept.length; i++) {
-        let record = kept[i];
-        slotMap[record.k] = record;
     }
 }
 
@@ -447,7 +790,11 @@ function wetnessRebuild(server, effect, frozenCheck) {
             }
             if (!serverSide) continue;
             let isOverworld = wetnessIsOverworldLevel(level);
-            if (isOverworld) wetnessOverworldLevel = level;
+            if (isOverworld) {
+                wetnessOverworldLevel = level;
+            } else if (wetnessFallbackLevel == null) {
+                wetnessFallbackLevel = level;
+            }
             let entities = null;
             try {
                 entities = level.getAllEntities();
@@ -463,10 +810,10 @@ function wetnessRebuild(server, effect, frozenCheck) {
                 if (id == null) continue;
                 if (wetnessEntityIsInWater(entity)) {
                     // 水中实体只进水轮；与雨轮互斥。
-                    wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, entity, id, false);
+                    wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, id, false);
                     wetnessApplyEntity(entity, effect, frozenCheck);
                 } else if (isOverworld) {
-                    wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, entity, id, wetnessEntityIsPlayer(entity));
+                    wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity, id, wetnessEntityIsPlayer(entity));
                 }
             }
         }
@@ -474,90 +821,164 @@ function wetnessRebuild(server, effect, frozenCheck) {
     wetnessInitialized = true;
 }
 
-// 水中续期：每 tick 只处理一个槽位；循环内联判定与附着，减少逐实体 JS 调用。
+function wetnessReportBatchUnavailable(kind, reason) {
+    let state = wetnessQueryState;
+    state.unavailableEvents++;
+    if (!state.loggedUnavailable) {
+        state.loggedUnavailable = true;
+        console.log('[潮湿] 批量环境查询不可用(' + kind + '): ' + reason + '；热路径停止处理，不静默退回逐实体检测');
+    }
+}
+
+function wetnessReportBatchFailure(kind, message) {
+    let state = wetnessQueryState;
+    state.failures++;
+    if (!state.loggedFailure) {
+        state.loggedFailure = true;
+        console.log('[潮湿] 批量环境查询失败(' + kind + '): ' + message);
+    }
+}
+
+function wetnessRunEnvironmentQuery(sourceBatch, referenceLevel, flags, kind) {
+    if (!wetnessQueryReady || sourceBatch == null || referenceLevel == null
+            || wetnessEnvQuery == null || wetnessQueryBatch == null) {
+        wetnessReportBatchUnavailable(kind, referenceLevel == null ? '缺少参考维度' : '查询器未就绪');
+        return null;
+    }
+    try {
+        wetnessQueryBatch.copyFrom(sourceBatch);
+        let result = wetnessEnvQuery.query(wetnessQueryBatch, referenceLevel, flags);
+        let state = wetnessQueryState;
+        let count = result.size();
+        state.entitiesQueried += count;
+        if (kind === 'water') {
+            state.waterQueries++;
+            if (!state.loggedWater) {
+                state.loggedWater = true;
+                console.log('[潮湿] 批量环境查询已生效(water): flags=' + flags + ' entities=' + count + ' queries=' + state.waterQueries);
+            }
+        } else {
+            state.rainQueries++;
+            if (!state.loggedRain) {
+                state.loggedRain = true;
+                console.log('[潮湿] 批量环境查询已生效(rain): flags=' + flags + ' entities=' + count + ' queries=' + state.rainQueries);
+            }
+        }
+        return result;
+    } catch (error) {
+        wetnessReportBatchFailure(kind, String(error));
+        try {
+            if (wetnessQueryBatch != null) wetnessQueryBatch.clear();
+        } catch (clearError) {}
+        return null;
+    }
+}
+
+function wetnessResolveWaterReference(bucket) {
+    if (wetnessOverworldLevel != null) return wetnessOverworldLevel;
+    if (wetnessFallbackLevel != null) return wetnessFallbackLevel;
+    if (bucket != null) {
+        for (let i = 0; i < bucket.length; i++) {
+            let record = bucket[i];
+            if (record == null || record.e == null) continue;
+            try {
+                let level = record.e.level;
+                if (level != null) return level;
+            } catch (error) {}
+        }
+    }
+    return null;
+}
+
+// 水中续期快路径：每 tick 只处理一个槽位；环境检测一次批量完成，循环内联冻结/效果/附着。
 function wetnessProcessWaterSlot(slot, effect, frozenCheck) {
     let bucket = wetnessWaterBuckets[slot];
     if (bucket == null || bucket.length === 0) return;
+    let referenceLevel = wetnessResolveWaterReference(bucket);
+    let result = wetnessRunEnvironmentQuery(
+        wetnessWaterEntityBatches[slot], referenceLevel, wetnessFlagWater, 'water');
+    if (result == null) return;
+    if (result.size() !== bucket.length) {
+        wetnessReportBatchFailure('water', '结果长度不一致 ' + result.size() + ' != ' + bucket.length);
+        return;
+    }
+    let referenceIsOverworld = wetnessOverworldLevel != null;
+    if (!referenceIsOverworld) referenceIsOverworld = wetnessIsOverworldLevel(referenceLevel);
     for (let i = bucket.length - 1; i >= 0; i--) {
         let record = bucket[i];
+        let flags = result.getFlags(i);
+        if ((flags & wetnessResultInvalid) !== 0) {
+            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, slot, i, record);
+            continue;
+        }
         let entity = record.e;
-        if (entity == null) {
-            bucket.splice(i, 1);
+        // 水槽只认水状态；跨维度（NON_REFERENCE_DIMENSION）仍可续期，主世界判定仅用于漏离水事件回落雨轮。
+        if ((flags & wetnessResultInWater) === 0) {
+            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, slot, i, record);
+            if (referenceIsOverworld) {
+                if ((flags & wetnessResultNonReferenceDimension) === 0) {
+                    let movedId = wetnessEntityId(entity);
+                    if (movedId != null) {
+                        wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches,
+                            entity, movedId, wetnessEntityIsPlayer(entity));
+                    }
+                }
+            } else {
+                wetnessAddToRainWheelIfOverworld(entity);
+            }
             continue;
         }
-        if (entity.isAlive() !== true) {
-            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, slot, i, record);
-            continue;
+        // 冻结判定：入桶时已缓存能力，生产快路径直接读取 tide$isFrozen；其他环境回退 global.isFrozen。
+        let frozen = false;
+        if (record.f === 1) {
+            frozen = entity.tide$isFrozen() === true;
+        } else if (record.f !== 0 && frozenCheck != null) {
+            frozen = frozenCheck(entity) ? true : false;
         }
-        // 兜底自愈：漏掉离水事件时移除续期让效果自然衰减，主世界实体回到雨轮。
-        if (entity.isInWater() !== true) {
-            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, slot, i, record);
-            wetnessAddToRainWheelIfOverworld(entity);
-            continue;
-        }
-        if (frozenCheck != null) {
-            if (frozenCheck(entity)) continue;
-        }
+        if (frozen) continue;
         let existing = entity.getEffect(effect);
         if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) continue;
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
     }
 }
 
-// 雨天错峰：每 tick 只处理一个槽位；雨轮只含主世界且不在水中的生物。
+// 雨天错峰快路径：每 tick 只处理一个槽位；雨轮只含主世界且不在水中的生物。
+// FLAG_ALL 一次批量得到有效性、维度、水状态与实际 isRainingAt；漏掉入水事件的实体由水状态标记迁移回水轮。
 function wetnessProcessRainSlot(slot, level, effect, frozenCheck) {
     if (level == null) return;
     let bucket = wetnessRainBuckets[slot];
     if (bucket == null || bucket.length === 0) return;
-    // 相邻实体数值坐标缓存：同坐标共享 isRainingAt 结果，不再按实体拼接字符串键。
-    let cacheValid = false;
-    let cacheX = 0;
-    let cacheY = 0;
-    let cacheZ = 0;
-    let cacheRain = false;
+    let result = wetnessRunEnvironmentQuery(
+        wetnessRainEntityBatches[slot], level, wetnessFlagAll, 'rain');
+    if (result == null) return;
+    if (result.size() !== bucket.length) {
+        wetnessReportBatchFailure('rain', '结果长度不一致 ' + result.size() + ' != ' + bucket.length);
+        return;
+    }
     for (let i = bucket.length - 1; i >= 0; i--) {
         let record = bucket[i];
-        let entity = record.e;
-        if (entity == null) {
-            bucket.splice(i, 1);
-            continue;
-        }
-        if (entity.isAlive() !== true) {
-            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, slot, i, record);
+        let flags = result.getFlags(i);
+        if ((flags & wetnessResultInvalid) !== 0) {
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
             continue;
         }
         // 跨维度兜底：漏掉跨维度事件时在此剔除，其他维度完全不查雨。
-        let entityLevel = entity.level;
-        if (entityLevel == null || String(entityLevel.dimension) !== WETNESS_OVERWORLD_ID) {
-            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, slot, i, record);
+        if ((flags & wetnessResultNonReferenceDimension) !== 0) {
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
             continue;
         }
+        let entity = record.e;
         // 兜底自愈：漏掉入水事件时转入水轮并立即附着，不再在雨轮重复检测。
-        if (entity.isInWater() === true) {
-            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, slot, i, record);
+        if ((flags & wetnessResultInWater) !== 0) {
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
             let movedId = wetnessEntityId(entity);
             if (movedId != null) {
-                wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, entity, movedId, false);
+                wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, movedId, false);
                 wetnessApplyEntity(entity, effect, frozenCheck);
             }
             continue;
         }
-        let pos = entity.blockPosition();
-        let px = pos.getX();
-        let py = pos.getY();
-        let pz = pos.getZ();
-        let rainingAt = false;
-        if (cacheValid && px === cacheX && py === cacheY && pz === cacheZ) {
-            rainingAt = cacheRain;
-        } else {
-            rainingAt = entityLevel.isRainingAt(pos) === true;
-            cacheX = px;
-            cacheY = py;
-            cacheZ = pz;
-            cacheRain = rainingAt;
-            cacheValid = true;
-        }
-        if (!rainingAt) continue;
+        if ((flags & wetnessResultRainingAt) === 0) continue;
         // 玩家头部装备栏非空时视为戴头盔遮雨；非玩家生物不查头盔槽。
         if (record.p) {
             let helmeted = false;
@@ -570,12 +991,174 @@ function wetnessProcessRainSlot(slot, level, effect, frozenCheck) {
             }
             if (helmeted) continue;
         }
-        if (frozenCheck != null) {
-            if (frozenCheck(entity)) continue;
+        // 冻结判定：与水中轮一致，生产快路径直接读取 tide$isFrozen。
+        let frozen = false;
+        if (record.f === 1) {
+            frozen = entity.tide$isFrozen() === true;
+        } else if (record.f !== 0 && frozenCheck != null) {
+            frozen = frozenCheck(entity) ? true : false;
         }
+        if (frozen) continue;
         let existing = entity.getEffect(effect);
         if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) continue;
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+    }
+}
+
+// 诊断路径（默认关闭时才不会进入）：沿用相同批量查询与业务判定，按采样记录各段耗时。
+function wetnessProcessWaterSlotDiag(slot, effect, frozenCheck) {
+    let bucket = wetnessWaterBuckets[slot];
+    if (bucket == null || bucket.length === 0) return;
+    let referenceLevel = wetnessResolveWaterReference(bucket);
+    let diag = wetnessDiagState;
+    let queryStart = wetnessDiagNow();
+    let result = wetnessRunEnvironmentQuery(
+        wetnessWaterEntityBatches[slot], referenceLevel, wetnessFlagWater, 'water');
+    wetnessDiagAddElapsed(diag, 'envQuery', queryStart);
+    if (result == null) return;
+    if (result.size() !== bucket.length) {
+        wetnessReportBatchFailure('water', '结果长度不一致 ' + result.size() + ' != ' + bucket.length);
+        return;
+    }
+    let referenceIsOverworld = wetnessOverworldLevel != null;
+    if (!referenceIsOverworld) referenceIsOverworld = wetnessIsOverworldLevel(referenceLevel);
+    for (let i = bucket.length - 1; i >= 0; i--) {
+        let diagHit = false;
+        let diagStart = 0;
+        diag.records++;
+        if ((diag.cursor++ % WETNESS_DIAG_SAMPLE_STRIDE) === 0) {
+            diagHit = true;
+            diag.samples++;
+            diagStart = wetnessDiagNow();
+        }
+        let record = bucket[i];
+        let flags = result.getFlags(i);
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'resultRead', diagStart);
+        if ((flags & wetnessResultInvalid) !== 0) {
+            let maintenanceStart = diagHit ? wetnessDiagNow() : 0;
+            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, slot, i, record);
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'maintenance', maintenanceStart);
+            continue;
+        }
+        let entity = record.e;
+        if ((flags & wetnessResultInWater) === 0) {
+            let maintenanceStart = diagHit ? wetnessDiagNow() : 0;
+            wetnessDropRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, slot, i, record);
+            if (referenceIsOverworld) {
+                if ((flags & wetnessResultNonReferenceDimension) === 0) {
+                    let movedId = wetnessEntityId(entity);
+                    if (movedId != null) {
+                        wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches,
+                            entity, movedId, wetnessEntityIsPlayer(entity));
+                    }
+                }
+            } else {
+                wetnessAddToRainWheelIfOverworld(entity);
+            }
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'maintenance', maintenanceStart);
+            continue;
+        }
+        let freezeStart = diagHit ? wetnessDiagNow() : 0;
+        let frozen = false;
+        if (record.f === 1) {
+            frozen = entity.tide$isFrozen() === true;
+        } else if (record.f !== 0 && frozenCheck != null) {
+            frozen = frozenCheck(entity) ? true : false;
+        }
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'freeze', freezeStart);
+        if (frozen) continue;
+        let effectStart = diagHit ? wetnessDiagNow() : 0;
+        let existing = entity.getEffect(effect);
+        let skipEffect = existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS;
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'effectRead', effectStart);
+        if (skipEffect) continue;
+        let attachStart = diagHit ? wetnessDiagNow() : 0;
+        entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'attach', attachStart);
+    }
+}
+
+function wetnessProcessRainSlotDiag(slot, level, effect, frozenCheck) {
+    if (level == null) return;
+    let bucket = wetnessRainBuckets[slot];
+    if (bucket == null || bucket.length === 0) return;
+    let diag = wetnessDiagState;
+    let queryStart = wetnessDiagNow();
+    let result = wetnessRunEnvironmentQuery(
+        wetnessRainEntityBatches[slot], level, wetnessFlagAll, 'rain');
+    wetnessDiagAddElapsed(diag, 'envQuery', queryStart);
+    if (result == null) return;
+    if (result.size() !== bucket.length) {
+        wetnessReportBatchFailure('rain', '结果长度不一致 ' + result.size() + ' != ' + bucket.length);
+        return;
+    }
+    for (let i = bucket.length - 1; i >= 0; i--) {
+        let diagHit = false;
+        let diagStart = 0;
+        diag.records++;
+        if ((diag.cursor++ % WETNESS_DIAG_SAMPLE_STRIDE) === 0) {
+            diagHit = true;
+            diag.samples++;
+            diagStart = wetnessDiagNow();
+        }
+        let record = bucket[i];
+        let flags = result.getFlags(i);
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'resultRead', diagStart);
+        if ((flags & wetnessResultInvalid) !== 0) {
+            let maintenanceStart = diagHit ? wetnessDiagNow() : 0;
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'maintenance', maintenanceStart);
+            continue;
+        }
+        if ((flags & wetnessResultNonReferenceDimension) !== 0) {
+            let maintenanceStart = diagHit ? wetnessDiagNow() : 0;
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'maintenance', maintenanceStart);
+            continue;
+        }
+        let entity = record.e;
+        if ((flags & wetnessResultInWater) !== 0) {
+            let maintenanceStart = diagHit ? wetnessDiagNow() : 0;
+            wetnessDropRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, slot, i, record);
+            let movedId = wetnessEntityId(entity);
+            if (movedId != null) {
+                wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, movedId, false);
+                wetnessApplyEntity(entity, effect, frozenCheck);
+            }
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'maintenance', maintenanceStart);
+            continue;
+        }
+        if ((flags & wetnessResultRainingAt) === 0) continue;
+        if (record.p) {
+            let helmetStart = diagHit ? wetnessDiagNow() : 0;
+            let helmeted = false;
+            try {
+                let helmet = entity.getItemBySlot('head');
+                helmeted = helmet != null && !helmet.isEmpty();
+            } catch (error) {
+                console.log('[潮湿] 读取玩家头盔失败: ' + error);
+                helmeted = false;
+            }
+            if (diagHit) diagStart = wetnessDiagRecord(diag, 'helmet', helmetStart);
+            if (helmeted) continue;
+        }
+        let freezeStart = diagHit ? wetnessDiagNow() : 0;
+        let frozen = false;
+        if (record.f === 1) {
+            frozen = entity.tide$isFrozen() === true;
+        } else if (record.f !== 0 && frozenCheck != null) {
+            frozen = frozenCheck(entity) ? true : false;
+        }
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'freeze', freezeStart);
+        if (frozen) continue;
+        let effectStart = diagHit ? wetnessDiagNow() : 0;
+        let existing = entity.getEffect(effect);
+        let skipEffect = existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS;
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'effectRead', effectStart);
+        if (skipEffect) continue;
+        let attachStart = diagHit ? wetnessDiagNow() : 0;
+        entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        if (diagHit) diagStart = wetnessDiagRecord(diag, 'attach', attachStart);
     }
 }
 
@@ -622,12 +1205,20 @@ ServerEvents.tick(event => {
             }
             if (waterBucket != null && waterBucket.length > 0) {
                 global.perfTime('weather-wetness-water-slot', () => {
-                    wetnessProcessWaterSlot(slot, effect, frozenCheck);
+                    if (wetnessDiagEnabled) {
+                        wetnessProcessWaterSlotDiag(slot, effect, frozenCheck);
+                    } else {
+                        wetnessProcessWaterSlot(slot, effect, frozenCheck);
+                    }
                 });
             }
             if (rainActive && rainBucket != null && rainBucket.length > 0) {
                 global.perfTime('weather-wetness-rain-slot', () => {
-                    wetnessProcessRainSlot(slot, wetnessOverworldLevel, effect, frozenCheck);
+                    if (wetnessDiagEnabled) {
+                        wetnessProcessRainSlotDiag(slot, wetnessOverworldLevel, effect, frozenCheck);
+                    } else {
+                        wetnessProcessRainSlot(slot, wetnessOverworldLevel, effect, frozenCheck);
+                    }
                 });
             }
         });

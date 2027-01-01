@@ -351,18 +351,19 @@ function spawnHealIndicator(entity, amount) {
     try {
         if (entity == null || entity.level == null || amount == null) return false;
         let healed = Number(amount);
-        if (!isFinite(healed) || healed <= 0) return false;
+        // 小于 1.0 的零碎恢复（自然恢复、再生等高频小量）不生成粒子，避免刷屏。
+        if (!isFinite(healed) || healed < 1.0) return false;
 
         let x = entity.getRandomX(0.5);
         let y = entity.getEyeY();
         let z = entity.getRandomZ(0.5);
-        // 治疗数字使用绿色并带加号，恢复量按实际生效值保留一位小数。
+        // 治疗数字使用绿色，恢复量按实际生效值保留一位小数，不带加号前缀。
         return sendTextParticle(
             entity.level,
             x,
             y,
             z,
-            '+' + formatDamageIndicatorAmount(healed),
+            formatDamageIndicatorAmount(healed),
             0x55FF55,
             true,
             0x003300

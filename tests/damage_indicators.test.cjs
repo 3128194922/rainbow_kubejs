@@ -201,7 +201,7 @@ test('治疗事件显示实际恢复量，不把溢出治疗算进飘字', () =>
     const h = harness(), target = h.entity('victim', 20, 10, 12);
     h.heal(target, 4.26);
     assert.equal(h.particles.length, 1);
-    assert.equal(h.particles[0].text, '+2.0');
+    assert.equal(h.particles[0].text, '2.0');
     assert.equal(h.particles[0].textColor, 0x55FF55);
     assert.equal(h.particles[0].textOutlineColor, 0x003300);
     assert.deepEqual([h.particles[0].x, h.particles[0].y, h.particles[0].z], [20, 65.6, 30]);
@@ -210,17 +210,35 @@ test('治疗事件显示实际恢复量，不把溢出治疗算进飘字', () =>
 test('治疗数字保留一位小数并使用普通文本粒子', () => {
     const h = harness(), target = h.entity('victim', 20, 0, 20);
     h.heal(target, 7.04);
-    assert.equal(h.particles[0].text, '+7.0');
+    assert.equal(h.particles[0].text, '7.0');
     assert.equal(h.particles[0].id, 'rainbow:damage_indicator_text');
 });
 
-test('满血、零值、负值和客户端治疗不生成治疗粒子', () => {
+test('满血、零值、负值、小于 1.0 和客户端治疗不生成治疗粒子', () => {
     const h = harness();
     h.heal(h.entity('full', 20, 20, 20), 4);
     h.heal(h.entity('zero', 20, 10, 20), 0);
     h.heal(h.entity('negative', 20, 10, 20), -3);
+    h.heal(h.entity('tiny', 20, 10, 20), 0.99);
+    h.heal(h.entity('tiny-half', 20, 10, 20), 0.5);
+    h.heal(h.entity('tiny-float', 20, 10, 20), 0.05);
     const clientTarget = h.entity('client', 20, 10, 20);
     h.level.isClientSide = () => true;
     h.heal(clientTarget, 4);
+    assert.equal(h.particles.length, 0);
+});
+
+test('恰好 1.0 的恢复仍生成不带加号的绿色治疗粒子', () => {
+    const h = harness(), target = h.entity('exact', 20, 10, 20);
+    h.heal(target, 1.0);
+    assert.equal(h.particles.length, 1);
+    assert.equal(h.particles[0].text, '1.0');
+    assert.equal(h.particles[0].textColor, 0x55FF55);
+    assert.equal(h.particles[0].text.startsWith('+'), false);
+});
+
+test('溢出后的实际恢复量小于 1.0 时不生成治疗粒子', () => {
+    const h = harness(), target = h.entity('near-full', 20, 19.5, 20);
+    h.heal(target, 4);
     assert.equal(h.particles.length, 0);
 });

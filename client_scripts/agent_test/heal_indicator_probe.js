@@ -109,6 +109,27 @@
         }).then(function () {
             return screenshot('heal-restore')
         }).then(function () {
+            // 实际恢复量小于 1.0（缺失 0.5 时瞬间治疗被截断）不应生成绿色治疗粒子
+            return command('kill @e[type=minecraft:cow,tag=heal_probe]')
+        }).then(function () {
+            return page.waitForTimeout(800)
+        }).then(function () {
+            return command('summon minecraft:cow ^ ^0.32 ^3 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Silent:1b,Tags:["heal_probe"]}')
+        }).then(function () {
+            return page.waitForTimeout(600)
+        }).then(function () {
+            stage = 'damage-probe-cow-small'
+            return command('damage ' + cowSelector + ' 0.5 minecraft:generic')
+        }).then(function () {
+            return page.waitForTimeout(2600)
+        }).then(function () {
+            stage = 'heal-probe-cow-small'
+            return command('effect give ' + cowSelector + ' minecraft:instant_health 1 0')
+        }).then(function () {
+            return page.waitForTimeout(250)
+        }).then(function () {
+            return screenshot('heal-small-ignored')
+        }).then(function () {
             return command('kill @e[type=minecraft:cow,tag=heal_probe]')
         }).then(function () {
             return command('gamerule sendCommandFeedback true')

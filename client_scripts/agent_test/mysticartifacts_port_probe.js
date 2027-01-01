@@ -36,6 +36,9 @@
     if (probeRunId.indexOf('pwsp-ma-port-m138-') === 0) {
         return
     }
+    if (probeRunId.indexOf('pwsp-ma-port-m139-') === 0) {
+        return
+    }
 
     const TAG_ALL = 'ma_probe'
     const TAG_BASE = 'ma_soda_base'

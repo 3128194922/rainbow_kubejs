@@ -62,7 +62,7 @@ StartupEvents.registry('particle_type', event => {
             ["text(java.lang.String)"]('')
             .renderType('text')
             .lifetime(35)
-            .scale(1.7)
+            .scale(0.85)
             // 参照 DuMmmMmmy 假人伤害数字：无下坠重力，缓慢向上漂浮并淡出。
             .gravity(0)
             .friction(0.9)
@@ -76,7 +76,7 @@ StartupEvents.registry('particle_type', event => {
             ["text(java.lang.String)"]('')
             .renderType('text')
             .lifetime(35)
-            .scale(2.4)
+            .scale(1.2)
             .gravity(0)
             .friction(0.9)
             .velocity(0, 0.1, 0)

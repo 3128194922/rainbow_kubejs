@@ -197,6 +197,14 @@ test('客户端事件不生成文本或暴击标记', () => {
     assert.deepEqual(h.particles.map(p => p.text), ['12.3']);
 });
 
+test('伤害数字粒子缩放为原先的一半（普通 0.85 / 暴击 1.2）', () => {
+    const file = path.join(__dirname, '..', 'startup_scripts', 'damage_indicators', 'main.js');
+    const source = fs.readFileSync(file, 'utf8');
+    assert.match(source, /\.scale\(0\.85\)/);
+    assert.match(source, /\.scale\(1\.2\)/);
+    assert.doesNotMatch(source, /\.scale\(1\.7\)|\.scale\(2\.4\)/);
+});
+
 test('治疗事件显示实际恢复量，不把溢出治疗算进飘字', () => {
     const h = harness(), target = h.entity('victim', 20, 10, 12);
     h.heal(target, 4.26);

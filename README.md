@@ -72,6 +72,7 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
   - [副本/悬赏实例系统](#副本悬赏实例系统)
   - [蜂群系统](#蜂群系统)
   - [温度系统](#温度系统)
+  - [潮湿系统](#潮湿系统)
   - [弓箭系统](#弓箭系统)
   - [潜行系统 (StealthAPI)](#潜行系统-stealthapi)
   - [伤害系统](#伤害系统)
@@ -642,6 +643,20 @@ node --test "tests/*.test.cjs"                  # 事件替身逻辑测试（当
 - **`global.getTideTemperatureCelsius(pos, level)`** - 用原始温度计算摄氏度，不读取客户端华氏配置
 - **`global.getTideTemperature(player, level)`** - 获取格式化后的 Tide 气候计摄氏温度
 - **`global.getOreganizedHeatLevel(player)`** - 获取 Oreganized 温度计热度等级 (0-8)，使用 `ThermometerItem.ambientMeasurement()`
+
+### 潮湿系统
+
+> 启动端事件入口：[startup_scripts/weather_wetness/main.js](startup_scripts/weather_wetness/main.js)
+> 服务端时间轮：[server_scripts/weather_wetness/main.js](server_scripts/weather_wetness/main.js)
+
+雨淋或入水使生物获得 3 秒 `cataclysm:wetness`（时长 60 tick、等级 0、隐藏粒子但保留 HUD 图标），已有剩余超过 40 tick 时不重复附着。
+
+- **入水/离水（事件驱动）：** 启动端监听 MoreCallback `LivingEnterWaterEvent` / `LivingLeaveWaterEvent`（服务端 `LivingEvent`，只传 entity）并转发到 `global.wetnessOnEnterWater` / `wetnessOnLeaveWater`；入水立即附着并转入 40 槽水中续期轮（同时移出雨轮），离水只取消续期、不主动移除效果，让已有潮湿自然衰减（主世界实体回到雨轮，雨中仍可由雨水续期）。仅 `isInWater()` 触发，排除岩浆与 Forge 自定义流体。
+- **雨天（40 槽稳定错峰）：** 主世界干燥生物按实体 id 稳定分 40 桶，仅在主世界 `isRaining()` 时逐 tick 处理一个槽位并调用真实 `isRainingAt`（同 tick 同坐标共享缓存）；其他维度完全不查雨，晴天不遍历干燥生物。玩家头部装备槽非空时遮雨，但水中仍会湿润；非玩家头饰不遮雨。
+- **双轮互斥（WetBTuned）：** 水中轮只收水中实体（任意维度续期），雨轮只收主世界且不在水中的实体；水中实体不会同时留在雨轮被重复检测。入水/离水事件负责在两轮间迁移，槽位处理兜底自愈（漏掉离水事件→移出水中轮并回雨轮；漏掉入水事件→转入水中轮并立即附着）。
+- **生命周期与重建：** 启动端监听 `EntityJoinLevelEvent`、`EntityLeaveLevelEvent`、`LivingDeathEvent`、`PlayerEvent$PlayerChangedDimensionEvent`、`LevelEvent$Unload` 并转发；覆盖水中出生、跨维度、卸载/死亡与维度卸载清理。脚本加载或 `/reload` 后首次 tick 一次性扫描当前世界重建时间轮，`ServerEvents.unloaded` 清空引用；时间轮处理时兜底移除死亡/失效/已离水/非主世界条目，避免引用泄漏。
+- **冻结与兼容：** `global.isWet` / `global.removeWetness` 保持原接口，冻结消耗潮湿；冻结中禁止重新附着，解冻后由时间轮下一次槽位及时恢复。所有元素反应与冻结潮湿系数逻辑不变。
+- **性能埋点与热点写法：** 保留 `weather-wetness-serverTick` 总耗时埋点，含 `weather-wetness-rebuild`、`weather-wetness-water-slot`、`weather-wetness-rain-slot` 子埋点；无水中实体且无雨天工作时提前返回。槽位循环内联判定/附着减少逐实体 Rhino 函数调用，桶内记录用实体 id 缓存键/槽位/是否玩家，雨坐标缓存改用相邻实体数值比较（去掉逐实体维度字符串拼接和缓存对象分配）；冻结判定每 tick 只取一次 `global.isFrozen` 引用。专项测试：`tests/weather_wetness.test.cjs`。
 
 ### 弓箭系统
 

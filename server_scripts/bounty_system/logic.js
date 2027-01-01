@@ -1,6 +1,23 @@
 // priority: 400
 // 悬赏传送门 ID、随机选项、坐标筛选与权限判定：独立于事件，便于离线验证。
 const RAINBOW_BOUNTY_PI = 3.141592653589793;
+// 不安全的落脚/占位方块：岩浆、火焰、岩浆块、仙人掌、甜浆果、细雪、凋灵玫瑰、营火、滴水石锥等。
+const RAINBOW_BOUNTY_UNSAFE_BLOCKS = {
+    'minecraft:lava': true,
+    'minecraft:fire': true,
+    'minecraft:soul_fire': true,
+    'minecraft:magma_block': true,
+    'minecraft:cactus': true,
+    'minecraft:sweet_berry_bush': true,
+    'minecraft:powder_snow': true,
+    'minecraft:wither_rose': true,
+    'minecraft:campfire': true,
+    'minecraft:soul_campfire': true,
+    'minecraft:pointed_dripstone': true,
+    'minecraft:big_dripleaf': true,
+    'minecraft:small_dripleaf': true,
+    'minecraft:scaffolding': true
+};
 
 // gateway 对象在本系统注册，字符串则引用已经存在的复杂传送门。
 function rainbowBountyGatewayId(bounty) {
@@ -71,17 +88,47 @@ function rainbowBountyBiomeAllowed(level, x, y, z, blacklist) {
     return true;
 }
 
+function rainbowBountyBlockId(state) {
+    try {
+        let block = state.getBlock();
+        if (block == null) return '';
+        let key = ForgeRegistries.BLOCKS.getKey(block);
+        return key == null ? '' : String(key);
+    } catch (error) {
+        return '';
+    }
+}
+
+function rainbowBountyBlockSafe(state) {
+    if (state == null) return false;
+    if (!state.getFluidState().isEmpty()) return false;
+    return RAINBOW_BOUNTY_UNSAFE_BLOCKS[rainbowBountyBlockId(state)] !== true;
+}
+
+// 玩家与坐标点之间的实际距离（双方都有 y 时按三维坐标计算，否则退化为水平坐标距离）。
+function rainbowBountyDistance(from, to) {
+    let dx = Number(from.x) - Number(to.x);
+    let dz = Number(from.z) - Number(to.z);
+    let dy = 0;
+    if (from.y != null && to.y != null) {
+        dy = Number(from.y) - Number(to.y);
+    }
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
 function rainbowBountyCanStand(level, x, y, z) {
     if (y <= level.getMinBuildHeight() + 1 || y >= level.getMaxBuildHeight() - 3) return false;
-    // 传送门周围留出 3x3 的实心地面与三格高的空气，避免水面、树冠和悬空点。
+    // 传送门周围留出 3x3 的实心安全地面与三格高的安全空间，避开液体、火焰、仙人掌、甜浆果、细雪等危险方块。
     for (let dx = -1; dx <= 1; dx++) {
         for (let dz = -1; dz <= 1; dz++) {
             let floor = level.getBlockState(new BlockPos(x + dx, y - 1, z + dz));
             if (floor.isAir() || !floor.getFluidState().isEmpty() || !floor.blocksMotion()) return false;
+            if (!rainbowBountyBlockSafe(floor)) return false;
             for (let dy = 0; dy <= 2; dy++) {
                 let pos = new BlockPos(x + dx, y + dy, z + dz);
                 let space = level.getBlockState(pos);
                 if (!space.getFluidState().isEmpty() || !space.getCollisionShape(level, pos).isEmpty()) return false;
+                if (!rainbowBountyBlockSafe(space)) return false;
             }
         }
     }
@@ -104,18 +151,28 @@ function rainbowBountySurface(level, x, z, blacklist) {
 }
 
 function rainbowBountyFindTarget(level, player, config, random) {
+    let minDistance = Number(config.minDistance);
+    let maxDistance = Number(config.maxDistance);
+    if (!Number.isFinite(minDistance) || !Number.isFinite(maxDistance)
+        || minDistance < 0 || maxDistance < minDistance || maxDistance <= 0) return null;
+    // 候选点中心先避开边界：安全位置会在中心附近 ±3 格偏移，附近偏移后仍需由坐标距离复核。
+    let margin = Math.min(8, (maxDistance - minDistance) / 4);
+    let sampleMin = minDistance + margin;
+    let sampleMax = maxDistance - margin;
     for (let attempt = 0; attempt < config.maxAttempts; attempt++) {
-        let distance = config.minDistance + random() * (config.maxDistance - config.minDistance);
+        let distance = sampleMin + random() * (sampleMax - sampleMin);
         let angle = random() * 2 * RAINBOW_BOUNTY_PI;
         let x = Math.round(player.x + Math.cos(angle) * distance);
         let z = Math.round(player.z + Math.sin(angle) * distance);
         let y = rainbowBountySurfaceHeight(level, x, z);
         if (!rainbowBountyBiomeAllowed(level, x, y, z, config.biomeBlacklist)) continue;
         let surface = rainbowBountyFindSpawn(level, { x: x, y: y, z: z }, config.biomeBlacklist, 3);
-        if (surface != null) {
-            surface.dimension = rainbowBountyDimension(level);
-            return surface;
-        }
+        if (surface == null) continue;
+        // 按最终坐标点计算实际距离并限制在配置范围内，避免出生点偏移或高度差导致越界。
+        let actualDistance = rainbowBountyDistance(player, surface);
+        if (actualDistance < minDistance || actualDistance > maxDistance) continue;
+        surface.dimension = rainbowBountyDimension(level);
+        return surface;
     }
     return null;
 }

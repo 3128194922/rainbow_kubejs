@@ -10,6 +10,8 @@ const AIR = { isAir: () => true, getFluidState: () => ({ isEmpty: () => true }),
 const STONE = { isAir: () => false, blocksMotion: () => true, getFluidState: () => ({ isEmpty: () => true }), getCollisionShape: () => ({ isEmpty: () => false }) };
 const WATER = { isAir: () => false, blocksMotion: () => false, getFluidState: () => ({ isEmpty: () => false }), getCollisionShape: () => ({ isEmpty: () => true }) };
 const FLOWER = { isAir: () => false, getFluidState: () => ({ isEmpty: () => true }), getCollisionShape: () => ({ isEmpty: () => true }) };
+const MAGMA = { isAir: () => false, blocksMotion: () => true, getFluidState: () => ({ isEmpty: () => true }), getCollisionShape: () => ({ isEmpty: () => false }), getBlock: () => ({ id: 'minecraft:magma_block' }) };
+const FIRE = { isAir: () => false, blocksMotion: () => false, getFluidState: () => ({ isEmpty: () => true }), getCollisionShape: () => ({ isEmpty: () => true }), getBlock: () => ({ id: 'minecraft:fire' }) };
 
 class Pos {
   constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
@@ -32,12 +34,13 @@ function logicHarness() {
     TagKey: { create: (_registry, id) => `#${id}` },
     Registries: { BIOME: 'biome' },
     ResourceLocation: class { constructor(id) { this.id = id; } toString() { return this.id; } },
+    ForgeRegistries: { BLOCKS: { getKey: block => block == null || block.id == null ? null : block.id } },
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'server_scripts/bounty_system/logic.js'), 'utf8'), context, { filename: 'logic.js' });
   return context;
 }
 
-function level({ ocean = [], water = [], blocked = [], flowers = [], heights = {}, surfaceY = 65 } = {}) {
+function level({ ocean = [], water = [], blocked = [], flowers = [], magma = [], fire = [], heights = {}, surfaceY = 65 } = {}) {
   const key = (x, z) => `${x},${z}`;
   return {
     dimension: { location: () => 'minecraft:overworld' },
@@ -61,7 +64,9 @@ function level({ ocean = [], water = [], blocked = [], flowers = [], heights = {
     },
     getBlockState(pos) {
       if (water.includes(key(pos.x, pos.z))) return WATER;
+      if (pos.y === surfaceY && fire.includes(key(pos.x, pos.z))) return FIRE;
       if (pos.y === surfaceY && flowers.includes(key(pos.x, pos.z))) return FLOWER;
+      if (pos.y === surfaceY - 1 && magma.includes(key(pos.x, pos.z))) return MAGMA;
       if (pos.y === surfaceY - 1 && !blocked.includes(key(pos.x, pos.z))) return STONE;
       if (pos.y === surfaceY && blocked.includes(key(pos.x, pos.z))) return STONE;
       return AIR;
@@ -175,6 +180,9 @@ test('悬赏配置启用 ApricityUI 悬赏板并保留委托书物品 ID', () =>
   assert.ok(config);
   assert.equal(config.contractItem, 'rainbow:bounty_contract');
   assert.equal(config.offerCount, 5);
+  assert.equal(config.minDistance, 500);
+  assert.equal(config.maxDistance, 2000);
+  assert.equal(config.maxAttempts, 12);
   assert.equal(config.bounties.length, 5);
   assert.ok(config.bounties.every(bounty => bounty.category === '巨龙讨伐'));
   assert.ok(config.bounties.every(bounty => typeof bounty.gateway === 'object' && bounty.gateway.waves.length > 0));
@@ -257,11 +265,13 @@ test('群系黑名单兼容标签和直接 ID，未定义标签不误拦截', ()
 
 test('候选中心不能站立时改用同一片区域附近的安全位置', () => {
   const ctx = logicHarness();
-  const config = { minDistance: 10, maxDistance: 10, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] };
-  const target = ctx.rainbowBountyFindTarget(level({ blocked: ['10,0'] }), { x: 0, z: 0 }, config, () => 0);
+  const config = { minDistance: 8, maxDistance: 12, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] };
+  const target = ctx.rainbowBountyFindTarget(level({ blocked: ['10,0'] }), { x: 0, y: 65, z: 0 }, config, () => 0);
   assert.ok(target);
   assert.ok(Math.abs(target.x - 10) <= 3 && Math.abs(target.z) <= 3);
   assert.ok(!(target.x === 10 && target.z === 0));
+  const distance = ctx.rainbowBountyDistance({ x: 0, y: 65, z: 0 }, target);
+  assert.ok(distance >= 8 && distance <= 12);
 });
 
 test('悬赏凭证只能由接取者在原维度且距目标16格内触发一次', () => {
@@ -564,4 +574,54 @@ test('悬赏猎人进度已恢复且无停用归档', () => {
   assert.equal(json.display.title.text, '悬赏猎人');
   assert.equal(json.display.icon.item, 'rainbow:bounty_contract');
   assert.equal(fs.existsSync(path.join(root, 'tools/advancements/bounty.json.disabled')), false);
+});
+
+test('悬赏距离按实际坐标点计算并限制在配置范围内（含高度差与出生偏移复核）', () => {
+  const ctx = logicHarness();
+  assert.equal(ctx.rainbowBountyDistance({ x: 0, y: 65, z: 0 }, { x: 3, y: 69, z: 0 }), 5);
+  assert.equal(ctx.rainbowBountyDistance({ x: 0, z: 0 }, { x: 0, z: 10 }), 10);
+
+  // 配置 500~2000：坐标距离落在区间内才返回
+  const config = { minDistance: 500, maxDistance: 2000, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] };
+  const world = level();
+  const target = ctx.rainbowBountyFindTarget(world, { x: 0, y: 65, z: 0 }, config, () => 0);
+  assert.ok(target);
+  const distance = ctx.rainbowBountyDistance({ x: 0, y: 65, z: 0 }, target);
+  assert.ok(distance >= 500 && distance <= 2000, 'distance out of range: ' + distance);
+
+  // 出生点向附近偏移后超出上限：maxAttempts=1 时必须拒绝该候选
+  const strict = ctx.rainbowBountyFindTarget(level({ blocked: ['500,0'] }), { x: 0, y: 65, z: 0 },
+    { minDistance: 500, maxDistance: 500, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] }, () => 0);
+  assert.equal(strict, null);
+  const tolerant = ctx.rainbowBountyFindTarget(level({ blocked: ['505,0'] }), { x: 0, y: 65, z: 0 },
+    { minDistance: 500, maxDistance: 520, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] }, () => 0);
+  assert.ok(tolerant);
+  const shifted = ctx.rainbowBountyDistance({ x: 0, y: 65, z: 0 }, tolerant);
+  assert.ok(shifted >= 500 && shifted <= 520, 'shifted distance out of range: ' + shifted);
+
+  // 高度差计入坐标距离：水平 500 但三维超过 500 时被拒绝
+  const verticalReject = ctx.rainbowBountyFindTarget(level({ surfaceY: 165 }), { x: 0, y: 65, z: 0 },
+    { minDistance: 500, maxDistance: 500, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] }, () => 0);
+  assert.equal(verticalReject, null);
+  const verticalAccept = ctx.rainbowBountyFindTarget(level({ surfaceY: 165 }), { x: 0, y: 65, z: 0 },
+    { minDistance: 500, maxDistance: 520, maxAttempts: 1, biomeBlacklist: ['#minecraft:is_ocean'] }, () => 0);
+  assert.ok(verticalAccept);
+  const verticalDistance = ctx.rainbowBountyDistance({ x: 0, y: 65, z: 0 }, verticalAccept);
+  assert.ok(verticalDistance >= 500 && verticalDistance <= 520, 'vertical distance out of range: ' + verticalDistance);
+});
+
+test('悬赏随机地点拒绝岩浆块/火焰等危险方块，只返回安全落脚点', () => {
+  const ctx = logicHarness();
+  assert.equal(ctx.rainbowBountyCanStand(level({ magma: ['0,0'] }), 0, 65, 0), false);
+  assert.equal(ctx.rainbowBountyCanStand(level({ fire: ['0,0'] }), 0, 65, 0), false);
+  assert.equal(ctx.rainbowBountyCanStand(level(), 0, 65, 0), true);
+
+  const config = { minDistance: 10, maxDistance: 10, maxAttempts: 4, biomeBlacklist: ['#minecraft:is_ocean'] };
+  const world = level({ magma: ['10,0'], fire: ['0,10'], blocked: ['-10,0'] });
+  const samples = [0, 0, 0, 0.25, 0, 0.5, 0, 0.75];
+  let next = 0;
+  const target = ctx.rainbowBountyFindTarget(world, { x: 0, y: 65, z: 0 }, config, () => samples[next++]);
+  assert.ok(target);
+  assert.ok(target.x === 0 && target.z === -10, 'expected the only safe direction, got ' + target.x + ',' + target.z);
+  assert.equal(ctx.rainbowBountyCanStand(world, target.x, target.y, target.z), true);
 });

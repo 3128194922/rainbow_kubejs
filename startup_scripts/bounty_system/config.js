@@ -74,8 +74,9 @@ global.RAINBOW_BOUNTY_CONFIG = {
     contractItem: 'rainbow:bounty_contract',
     // ApricityUI 悬赏板最多同时展示 5 项；不足 5 项时全部展示，超过时无重复随机抽取。
     offerCount: 5,
-    minDistance: 1000,
-    maxDistance: 10000,
+    // 悬赏目标与玩家坐标点之间的实际距离限制在 500~2000 格。
+    minDistance: 500,
+    maxDistance: 2000,
     maxAttempts: 12,
     triggerRadius: 16,
     spawnSearchRadius: 4,

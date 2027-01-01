@@ -140,6 +140,9 @@ Assert-TomlLine $hoarfrost 'particleRain' 'true' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'livingWind' 'true' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'footprints' 'true' 'hoarfrost-client.toml'
 Assert-TomlLine $hoarfrost 'powder' 'true' 'hoarfrost-client.toml'
+Assert-TomlLine $hoarfrost 'cover' 'false' 'hoarfrost-client.toml'
+Assert-TomlLine $hoarfrost 'distant' 'false' 'hoarfrost-client.toml'
+Assert-TomlLine $hoarfrost 'snowyLeaves' 'false' 'hoarfrost-client.toml'
 
 $explosive = Get-Content -Raw -LiteralPath (Join-Path $root 'config-manager/explosiveenhancement.toml')
 Assert-TomlLine $explosive 'modEnabled' 'true' 'explosiveenhancement.toml'

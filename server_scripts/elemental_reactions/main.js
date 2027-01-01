@@ -86,21 +86,21 @@ function reactionNowTick(entity) {
   return 0
 }
 
-function reactionTryLock(entity, key, lockTicks) {
-  if (reactionIsLocked(entity, key, lockTicks)) return false
-  reactionMarkLock(entity, key)
+function reactionTryLock(entity, key, lockTicks, now) {
+  if (reactionIsLocked(entity, key, lockTicks, now)) return false
+  reactionMarkLock(entity, key, now)
   return true
 }
 
-function reactionIsLocked(entity, key, lockTicks) {
-  let now = reactionNowTick(entity)
+function reactionIsLocked(entity, key, lockTicks, now) {
+  let nowTick = now == null ? reactionNowTick(entity) : now
   let last = reactionReadLong(entity, key)
-  return last > 0 && now - last < lockTicks
+  return last > 0 && nowTick - last < lockTicks
 }
 
-function reactionMarkLock(entity, key) {
-  let now = reactionNowTick(entity)
-  reactionWriteLong(entity, key, now)
+function reactionMarkLock(entity, key, now) {
+  let nowTick = now == null ? reactionNowTick(entity) : now
+  reactionWriteLong(entity, key, nowTick)
 }
 
 function reactionIsDirectAttacker(victim, source) {
@@ -125,10 +125,9 @@ function reactionHasElectrified(entity) {
   }
 }
 
-function reactionHadElectrifiedBeforeHit(victim, source) {
-  if (reactionHasElectrified(victim)) return true
+// 只读命中前快照；当前感电位由调用方先检查，避免同 tick 重复 hasEffect。
+function reactionHadElectrifiedSnapshot(victim, source, now) {
   try {
-    let now = reactionNowTick(victim)
     let recordedTick = reactionReadLong(victim, ELEMENTAL_REACTION_KEYS.preAttackTick)
     if (recordedTick <= 0 || recordedTick !== now) return false
     if (source == null) return false
@@ -221,7 +220,7 @@ function reactionPlaySuperconductionFeedback(source, targets) {
 }
 
 // 融化易伤只在未生效时施加；生效期间再次融化只解除硬控，不刷新不改层数。
-global.applyMeltingVulnerability = function (victim, attacker) {
+global.applyMeltingVulnerability = function (victim, attacker, now) {
   try {
     if (victim == null || victim.isDeadOrDying()) return false
     if (TheBuff.getInstance(victim, ELEMENTAL_REACTION_MELT_BUFF_ID) != null) return false
@@ -252,7 +251,11 @@ global.applyMeltingVulnerability = function (victim, attacker) {
         console.log('[元素反应] 写入融化易伤来源失败: ' + sourceError)
       }
     }
-    reactionWriteLong(victim, ELEMENTAL_REACTION_KEYS.meltAppliedTick, reactionNowTick(victim))
+    reactionWriteLong(
+      victim,
+      ELEMENTAL_REACTION_KEYS.meltAppliedTick,
+      now == null ? reactionNowTick(victim) : now
+    )
     return true
   } catch (e) {
     console.log('[元素反应] 施加融化易伤失败: ' + e)
@@ -268,26 +271,29 @@ global.handleElementalFireReaction = function (victim, source) {
 
     // 命中前已有感电时由原版/MoreFire 路径触发超载；即使第三方监听器已先清除感电，
     // 仍按快照阻止本次火伤同时触发融化，避免一次命中双反应。
-    if (reactionHadElectrifiedBeforeHit(victim, source)) return false
+    if (reactionHasElectrified(victim)) return false
+    let now = reactionNowTick(victim)
+    if (reactionHadElectrifiedSnapshot(victim, source, now)) return false
 
     // 环境火（火焰方块、燃烧等）没有直接攻击者，也允许触发融化和融化易伤。
     if (wasFrozen) {
       let canReact = reactionTryLock(
         victim,
         ELEMENTAL_REACTION_KEYS.meltLastTick,
-        ELEMENTAL_REACTION_MELT_LOCK_TICKS
+        ELEMENTAL_REACTION_MELT_LOCK_TICKS,
+        now
       )
-      if (global.meltFreeze == null || !global.meltFreeze(victim)) return false
+      if (global.meltFreeze == null || !global.meltFreeze(victim, wasFrozen)) return false
 
       if (canReact) {
         let attacker = source != null ? source.getActual() : null
-        global.applyMeltingVulnerability(victim, attacker)
+        global.applyMeltingVulnerability(victim, attacker, now)
         reactionPlayMeltFeedback(victim)
       }
       return true
     }
 
-    return global.meltFreeze != null ? global.meltFreeze(victim) : false
+    return global.meltFreeze != null ? global.meltFreeze(victim, wasFrozen) : false
   } catch (e) {
     console.log('[元素反应] 处理火冰融化失败: ' + e)
     return false
@@ -314,19 +320,23 @@ function reactionCollectSuperconductionTargets(source, radius) {
     let sy = source.getY() + source.getBbHeight() * 0.5
     let sz = source.getZ()
     let radiusSquared = radius * radius
+    let sourceId = source.getId()
     let nearby = source.level.getEntitiesWithin(source.getBoundingBox().inflate(radius))
     for (let entity of nearby) {
-      if (entity == null || entity.isDeadOrDying()) continue
-      if (entity.getId() === source.getId()) continue
-      if (entity.isPlayer() || entity.isSpectator()) continue
-      if (global.canFreezeEntity == null || !global.canFreezeEntity(entity)) continue
-      if (global.isFreezableEntity == null || !global.isFreezableEntity(entity)) continue
+      if (entity == null) continue
 
       let dx = entity.getX() - sx
       let dy = entity.getY() + entity.getBbHeight() * 0.5 - sy
       let dz = entity.getZ() - sz
       let distanceSquared = dx * dx + dy * dy + dz * dz
       if (distanceSquared > radiusSquared) continue
+      // 掉落物等非生物包装没有 LivingEntity 方法，需先按几何距离筛选再查存活/玩家状态。
+      if (typeof entity.isDeadOrDying !== 'function'
+          || typeof entity.isPlayer !== 'function'
+          || typeof entity.isSpectator !== 'function') continue
+      if (entity.isDeadOrDying()) continue
+      if (entity.getId() === sourceId) continue
+      if (entity.isPlayer() || entity.isSpectator()) continue
       targets.push({ entity: entity, distanceSquared: distanceSquared })
     }
   } catch (e) {
@@ -337,10 +347,7 @@ function reactionCollectSuperconductionTargets(source, radius) {
   targets.sort(function (left, right) {
     return left.distanceSquared - right.distanceSquared
   })
-  let result = []
-  let limit = Math.min(targets.length, ELEMENTAL_REACTION_SUPERCONDUCTION_MAX_TARGETS)
-  for (let index = 0; index < limit; index++) result.push(targets[index].entity)
-  return result
+  return targets
 }
 
 // 超导只传播实际硬控剩余时间，不复制霜冻积累值；新冻结目标不会自动触发下一跳。
@@ -351,13 +358,15 @@ global.handleElementalSuperconduction = function (victim, source) {
     if (global.isFrozen == null || !global.isFrozen(victim)) return false
     if (global.getRemainingHardFreezeTicks == null || global.applyHardFreezeForTicks == null) return false
 
-    let remaining = global.getRemainingHardFreezeTicks(victim)
+    let now = reactionNowTick(victim)
+    let remaining = global.getRemainingHardFreezeTicks(victim, true, now)
     if (remaining <= 0) return false
 
     if (reactionIsLocked(
       victim,
       ELEMENTAL_REACTION_KEYS.superconductionLastTick,
-      ELEMENTAL_REACTION_SUPERCONDUCTION_LOCK_TICKS
+      ELEMENTAL_REACTION_SUPERCONDUCTION_LOCK_TICKS,
+      now
     )) return false
 
     let candidates = reactionCollectSuperconductionTargets(
@@ -365,12 +374,26 @@ global.handleElementalSuperconduction = function (victim, source) {
       ELEMENTAL_REACTION_SUPERCONDUCTION_RADIUS
     )
     if (candidates.length <= 0) return false
-    reactionMarkLock(victim, ELEMENTAL_REACTION_KEYS.superconductionLastTick)
 
     let affected = []
+    let eligibleCount = 0
+    let locked = false
     for (let candidate of candidates) {
-      if (global.applyHardFreezeForTicks(candidate, remaining)) affected.push(candidate)
+      let entity = candidate.entity
+      // 按距离依次做实时准入；最多取 6 个合格目标，不合格目标不占名额。
+      if (global.canFreezeEntity == null || !global.canFreezeEntity(entity)) continue
+      if (global.isFreezableEntity == null || !global.isFreezableEntity(entity)) continue
+      if (!locked) {
+        reactionMarkLock(victim, ELEMENTAL_REACTION_KEYS.superconductionLastTick, now)
+        locked = true
+      }
+      eligibleCount++
+      if (global.applyHardFreezeForTicks(entity, remaining, true, now, candidate)) {
+        affected.push(entity)
+      }
+      if (eligibleCount >= ELEMENTAL_REACTION_SUPERCONDUCTION_MAX_TARGETS) break
     }
+    if (eligibleCount <= 0) return false
     if (affected.length > 0) reactionPlaySuperconductionFeedback(victim, affected)
     return affected.length > 0
   } catch (e) {

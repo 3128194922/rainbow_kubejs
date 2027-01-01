@@ -47,7 +47,9 @@ function freezeWriteLong(entity, key, value) {
   }
 }
 
-function freezeNowTick(entity) {
+// 同一次同步结算内世界时间不会前进；调用方可传入已读取的本 tick 值。
+function freezeNowTick(entity, now) {
+  if (now != null) return now
   try {
     if (entity.level != null && typeof entity.level.getTime === 'function') {
       return entity.level.getTime()
@@ -187,6 +189,17 @@ global.freezeThreshold = function (entity) {
   return Math.max(1, Math.round(base * factor * wetFactor))
 }
 
+// 仅在同一次 applyHardFreezeForTicks 内把已算出的阈值暂存在调用方记录上。
+// 冻结/解冻写入不改变温度与潮湿阈值，因此不需要用实体对象作缓存键。
+function freezeThresholdCached(entity, cache) {
+  if (cache != null && cache.freezeThresholdValue != null) {
+    return cache.freezeThresholdValue
+  }
+  let threshold = global.freezeThreshold(entity)
+  if (cache != null) cache.freezeThresholdValue = threshold
+  return threshold
+}
+
 // 硬控时长与阈值成正比，保持原有 1/6 比例。
 global.freezeStunTicks = function (threshold) {
   return Math.max(1, Math.floor(threshold / FREEZE_STUN_DIVISOR))
@@ -233,28 +246,34 @@ global.isFrozen = function (entity) {
 }
 
 // 供元素反应读取已经生效的硬控剩余时间；0 表示当前没有可传播的硬控。
-global.getRemainingHardFreezeTicks = function (entity) {
-  if (entity == null || !global.isFrozen(entity)) return 0
-  let now = freezeNowTick(entity)
+// knownFrozen/now 仅用于同一同步调用链已读取的值，避免重复查询；默认仍按原签名自行读取。
+global.getRemainingHardFreezeTicks = function (entity, knownFrozen, now, cache) {
+  if (entity == null) return 0
+  if (knownFrozen == null) {
+    if (!global.isFrozen(entity)) return 0
+  } else if (knownFrozen !== true) {
+    return 0
+  }
+  let nowTick = freezeNowTick(entity, now)
   let endTick = freezeReadLong(entity, FREEZE_END_TICK_TAG)
   if (endTick > 0) {
-    let remaining = endTick - now
+    let remaining = endTick - nowTick
     return remaining > 0 ? Math.floor(remaining) : 0
   }
 
   // 外部来源只置了 Tide 冻结位而没有 KJS 结束时间：首次观测按该实体标准硬控时长估算，
   // 定时器只清理估算值，不会解除外部硬控。
   let externalEnd = freezeReadLong(entity, FREEZE_EXTERNAL_END_TICK_TAG)
-  if (externalEnd > now) return Math.floor(externalEnd - now)
+  if (externalEnd > nowTick) return Math.floor(externalEnd - nowTick)
 
-  let estimate = global.freezeStunTicks(global.freezeThreshold(entity))
+  let estimate = global.freezeStunTicks(freezeThresholdCached(entity, cache))
   let externalGen = 0
   try {
     if (entity.persistentData != null && typeof entity.persistentData.getInt === 'function'
         && typeof entity.persistentData.putInt === 'function') {
       externalGen = entity.persistentData.getInt(FREEZE_EXTERNAL_GEN_TAG) + 1
       entity.persistentData.putInt(FREEZE_EXTERNAL_GEN_TAG, externalGen)
-      freezeWriteLong(entity, FREEZE_EXTERNAL_END_TICK_TAG, now + estimate)
+      freezeWriteLong(entity, FREEZE_EXTERNAL_END_TICK_TAG, nowTick + estimate)
       let server = entity.level != null ? entity.level.server : null
       if (server != null) {
         server.scheduleInTicks(estimate, function () {
@@ -270,16 +289,25 @@ global.getRemainingHardFreezeTicks = function (entity) {
 }
 
 // 元素反应只能延长硬控，不能覆盖成更短时长；同时补足霜冻积累和蓝冰视觉。
-global.applyHardFreezeForTicks = function (entity, ticks) {
-  if (entity == null || !global.canFreezeEntity(entity)) return false
+// knownCanFreeze/now 为同一调用点已确认的准入和本 tick 时间，默认保持原读取流程。
+global.applyHardFreezeForTicks = function (entity, ticks, knownCanFreeze, now, cache) {
+  if (entity == null) return false
+  if (knownCanFreeze !== true && !global.canFreezeEntity(entity)) return false
   if (!freezeHasTideControl(entity)) return false
   let duration = Math.max(1, Math.floor(ticks))
-  if (global.getRemainingHardFreezeTicks(entity) >= duration) return false
+  let nowTick = freezeNowTick(entity, now)
+  if (global.getRemainingHardFreezeTicks(entity, null, nowTick, cache) >= duration) return false
 
   let currentFrozen = entity.getTicksFrozen()
-  let threshold = global.freezeThreshold(entity)
+  let threshold = freezeThresholdCached(entity, cache)
   if (currentFrozen < threshold) entity.setTicksFrozen(threshold)
-  if (!global.freezeEntityForTicks(entity, duration, FREEZE_PAINT_ID)) return false
+  if (!global.freezeEntityForTicks(
+    entity,
+    duration,
+    FREEZE_PAINT_ID,
+    true,
+    nowTick
+  )) return false
   global.applyIceUV(entity)
   return true
 }
@@ -296,8 +324,9 @@ global.freezeEntity = function (entity) {
 
 // 冻结实体指定时间（tick），带 generation token：
 // 旧定时器不会解冻新冻结，也不会误删新 UV。
-global.freezeEntityForTicks = function (entity, ticks, paintId) {
-  if (!global.canFreezeEntity(entity)) return false
+// knownCanFreeze/now 仅复用紧邻调用已确认的准入和本 tick 时间，默认仍重新读取。
+global.freezeEntityForTicks = function (entity, ticks, paintId, knownCanFreeze, now) {
+  if (knownCanFreeze !== true && !global.canFreezeEntity(entity)) return false
   if (!freezeHasTideControl(entity)) return false
   if (entity.level == null || entity.level.server == null) return false
 
@@ -305,7 +334,7 @@ global.freezeEntityForTicks = function (entity, ticks, paintId) {
   let gen = entity.persistentData.getInt(FREEZE_GEN_TAG) + 1
   entity.persistentData.putInt(FREEZE_GEN_TAG, gen)
   freezeClearExternalEstimate(entity)
-  freezeSetEndTick(entity, freezeNowTick(entity) + duration)
+  freezeSetEndTick(entity, freezeNowTick(entity, now) + duration)
   entity.tide$setFrozen(true)
 
   let server = entity.level.server
@@ -417,10 +446,13 @@ global.tryTriggerFreeze = function (entity) {
 
 // 火焰融冰：未冻结时当前积累 ×0.5；已冻结时解冻 + 当前积累 ×0.5，无额外伤害。
 // 玩家也走这里（玩家不是 FreezableMob，只处理 TicksFrozen）。
-global.meltFreeze = function (entity) {
+// knownFrozen 仅复用紧邻火焰入口刚读取的 Tide 冻结位，默认保持原判定。
+global.meltFreeze = function (entity, knownFrozen) {
   if (entity == null || entity.isDeadOrDying()) return false
 
-  let wasFrozen = freezeHasTideControl(entity) && entity.tide$isFrozen()
+  let wasFrozen = typeof knownFrozen === 'boolean'
+    ? knownFrozen
+    : freezeHasTideControl(entity) && entity.tide$isFrozen()
   let current = entity.getTicksFrozen()
 
   if (wasFrozen) {

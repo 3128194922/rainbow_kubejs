@@ -1,4 +1,6 @@
 // priority: 10000
+// 元素反应的三个收尾复用主伤害监听；priority 10000 先于元素模块 6000 加载。
+global.__rainbowElementalReactionHooksMerged = true;
 // 远程伤害类型集合：伤害类型 ID 为键，成员查询为平均 O(1)。
 const range_damage = {
     'atmospheric.passionFruitSeed': true,
@@ -24,6 +26,16 @@ const boom_damage = {
     "explosion.player": true,
     "explosion": true
 };
+
+// 主入口照常执行；元素收尾只在其后运行，并隔离收尾异常，避免覆盖主入口结果。
+function runElementalReactionHook(name, event) {
+    try {
+        let hook = global[name];
+        if (hook != null) hook(event);
+    } catch (e) {
+        console.log('[元素反应] 主伤害入口收尾失败(' + name + '): ' + e);
+    }
+}
 
 // CombatRoll 翻滚回传：葵花宝典佩戴者被动获得下一次伤害免疫。
 ForgeEvents.onEvent("net.combatroll.forge.event.CombatRollEvent", event => {
@@ -108,6 +120,10 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingHurtEvent", ev
         console.log('LivingHurtEvent报错:')
         console.log(e)
     }
+    finally
+    {
+        runElementalReactionHook('applyElementalReactionVulnerability', event);
+    }
 })
 //玩家 受伤前 主入口
 ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingAttackEvent", event => {
@@ -133,6 +149,10 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingAttackEvent", 
     {
         console.log('LivingAttackEvent报错:')
         console.log(e)
+    }
+    finally
+    {
+        runElementalReactionHook('captureElementalReactionPreAttackState', event);
     }
 })
 //玩家 受伤后 主入口
@@ -193,6 +213,10 @@ ForgeEvents.onEvent("net.minecraftforge.event.entity.living.LivingDamageEvent", 
     {
         console.log('LivingDamageEvent报错:')
         console.log(e)
+    }
+    finally
+    {
+        runElementalReactionHook('showElementalReactionOverloadFromDamage', event);
     }
 })
 

@@ -77,16 +77,16 @@ StartupEvents.registry('thebuff:buff', event => {
     .showInHud(true)
 })
 
-ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', event => {
+global.captureElementalReactionPreAttackState = function (event) {
   try {
     if (event == null || event.isCanceled()) return
     elementalReactionCapturePreAttackState(event.getEntity(), event.getSource())
   } catch (e) {
     console.log('[元素反应] LivingAttackEvent 快照失败: ' + e)
   }
-})
+}
 
-ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', event => {
+global.applyElementalReactionVulnerability = function (event) {
   try {
     if (event == null || event.isCanceled() || !(event.getAmount() > 0)) return
     let victim = event.getEntity()
@@ -118,9 +118,9 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', ev
   } catch (e) {
     console.log('[元素反应] 加法易伤结算失败: ' + e)
   }
-})
+}
 
-ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDamageEvent', event => {
+global.showElementalReactionOverloadFromDamage = function (event) {
   try {
     if (event == null || event.isCanceled() || !(event.getAmount() > 0)) return
     let victim = event.getEntity()
@@ -132,4 +132,17 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDamageEvent', 
   } catch (e) {
     console.log('[元素反应] 超载提示监听失败: ' + e)
   }
-})
+}
+
+// 正式启动由 priority 10000 的 ForgeEvents/main.js 统一分发；单独加载本模块时保留原三监听。
+if (global.__rainbowElementalReactionHooksMerged !== true) {
+  ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', event => {
+    global.captureElementalReactionPreAttackState(event)
+  })
+  ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', event => {
+    global.applyElementalReactionVulnerability(event)
+  })
+  ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingDamageEvent', event => {
+    global.showElementalReactionOverloadFromDamage(event)
+  })
+}

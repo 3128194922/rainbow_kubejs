@@ -30,13 +30,14 @@ configureFire('minecraft:fire', fire => {
   fire.setUseVanillaEntityFireAnimation(true)
 })
 
+// 灵魂火：方块与实体火焰均不受水、雨影响（水无法冲灭，雨无法浇灭）
 configureFire('minecraft:soul_fire', fire => {
   fire.setDefinitionColor(0x4CFFF2)
     .setAutoEntityFireColor(true)
     .setBlockRainExtinguish(false)
-    .setBlockWaterExtinguish(true)
+    .setBlockWaterExtinguish(false)
     .setEntityRainExtinguish(false)
-    .setEntityWaterExtinguish(true)
+    .setEntityWaterExtinguish(false)
     .setDamage(2.0)
     .setFireTicks(160)
 })
@@ -85,13 +86,13 @@ configureFire('caverns_and_chasms:cupric_fire', fire => {
 })
 
 // 本项目自定义魂火方块（startup_scripts/soul_flamethrower/main.js 注册）：
-// 魂火喷火器（soul_burner 附魔）喷出的火附着该方块，规则对齐原版灵魂火。
+// 魂火喷火器（soul_burner 附魔）喷出的火附着该方块，规则对齐原版灵魂火（水雨均不灭）。
 configureFire('rainbow:soul_flame', fire => {
   fire.setAutoEntityFireColor(true)
     .setBlockRainExtinguish(false)
-    .setBlockWaterExtinguish(true)
+    .setBlockWaterExtinguish(false)
     .setEntityRainExtinguish(false)
-    .setEntityWaterExtinguish(true)
+    .setEntityWaterExtinguish(false)
     .setDamage(2.0)
     .setFireTicks(160)
 })

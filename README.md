@@ -1166,7 +1166,7 @@ TNT、核弹、TNT 桶、破片炸弹、孢子炸弹、末地烛、精灵（`mys
 > 配置：[data/soul_fire_d/fires/](data/soul_fire_d/fires/)
 > 火焰定义兼容：[server_scripts/morefire_compat.js](server_scripts/morefire_compat.js)
 
-自定义灵魂火配方与火焰伤害定义，覆盖原版、下界扩展、末地扩展、地下城美食；MoreFire 兼容脚本统一配置原版火/灵魂火/dungeonsdelight 活体火/endergetic 末影火/netherexp 远古火/caverns_and_chasms 铜火的颜色、伤害与雨中熄灭规则。
+自定义灵魂火配方与火焰伤害定义，覆盖原版、下界扩展、末地扩展、地下城美食；MoreFire 兼容脚本统一配置原版火/灵魂火/dungeonsdelight 活体火/endergetic 末影火/netherexp 远古火/caverns_and_chasms 铜火的颜色、伤害与雨中熄灭规则。其中灵魂火（`minecraft:soul_fire`）方块与实体火焰均不受水、雨影响（`setBlockWaterExtinguish(false)` / `setBlockRainExtinguish(false)` / `setEntityWaterExtinguish(false)` / `setEntityRainExtinguish(false)`）。
 
 末影之握、生灵之触的攻击附火通过 `MoreFire.ignite(entity, fireId, ticks)` 实现，分别使用本项目设定的 `endergetic:ender_fire`（末影火）与 `dungeonsdelight:living_fire`（生灵火）火焰定义。
 
@@ -1174,7 +1174,7 @@ TNT、核弹、TNT 桶、破片炸弹、孢子炸弹、末地烛、精灵（`mys
 
 > 实现：[startup_scripts/soul_flamethrower/](startup_scripts/soul_flamethrower/)
 
-ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clanginghowl:soul_burner`）时接入本项目 MoreFire 自定义魂火 `rainbow:soul_flame`（MoreFire 类型方块，可在任意地面存活，接触/持续燃烧伤害 2.0、青色火焰、雨不灭水灭）：
+ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clanginghowl:soul_burner`）时接入本项目 MoreFire 自定义魂火 `rainbow:soul_flame`（MoreFire 类型方块，可在任意地面存活，接触/持续燃烧伤害 2.0、青色火焰、水雨均不灭）：
 
 - 实体灼烧：`clanginghowl:fire_stream` 伤害命中时通过 `MoreFire.ignite` 为目标附着 `rainbow:soul_flame`（青色火焰动画 + 持续伤害接管），入口 `LivingHurtEvent`；
 - 地面附着：喷火 raycast 放置的 `minecraft:fire` / `minecraft:soul_fire` 替换为 `rainbow:soul_flame` 方块（`NeighborNotifyEvent`，替换前校验 canSurvive，悬空位置保留原版火）。

@@ -24,6 +24,10 @@
 // 8. 保留总耗时埋点 weather-wetness-serverTick 及子埋点；首次真正执行批量查询时输出一次日志，
 //    并提供 global.wetnessBatchReport() 计数。
 // 9. 独立分段诊断默认关闭；禁用态热循环不含任何分段判断/计时，开启后走独立诊断路径。
+// 10. 潮湿↔着火抵消：带潮湿的实体每 tick 由独立的小集合（wetnessFireWatch）检查一次；
+//     同时存在潮湿与着火时按剩余时长做减法 c = min(潮湿剩余, 着火剩余)，两侧各减 c，
+//     先耗尽的一侧立即失效：潮湿归零移除效果，着火归零清理原版剩余火 tick 与 MoreFire 火焰。
+//     集合只记录已附着潮湿的实体，无潮湿时零开销；潮湿自然到期按记录 tick 惰性清理。
 // ==========================================
 
 const WETNESS_EFFECT_ID = 'cataclysm:wetness';
@@ -111,6 +115,12 @@ let wetnessQueryState = wetnessNewQueryState();
 let wetnessOverworldLevel = null;
 let wetnessFallbackLevel = null;
 let wetnessInitialized = false;
+
+// 潮湿↔着火抵消监视集合：键为 'i' + 实体 id，值 { e: 实体, k: 键, t: 预计失效服务端 tick }。
+// 只在实体带潮湿期间存在，避免每 tick 遍历全服生物；wetnessNowTick 由 ServerEvents.tick 每 tick 刷新。
+let wetnessFireWatch = {};
+let wetnessFireWatchCount = 0;
+let wetnessNowTick = 0;
 
 // 诊断状态与开关；默认关闭时热路径不读取、不调用任何诊断函数。
 let wetnessDiagEnabled = WETNESS_DIAG_DEFAULT_ENABLED;
@@ -270,11 +280,14 @@ global.removeWetness = function (entity) {
     if (entity == null) return false;
     let effect = wetnessGetEffect();
     if (effect == null) return false;
+    let removed = false;
     try {
-        return entity.removeEffect(effect);
+        removed = entity.removeEffect(effect);
     } catch (error) {
-        return false;
+        removed = false;
     }
+    wetnessFireWatchRemove(entity);
+    return removed;
 };
 
 function wetnessClearBatchArray(batches) {
@@ -322,6 +335,8 @@ function wetnessResetState() {
     wetnessOverworldLevel = null;
     wetnessFallbackLevel = null;
     wetnessInitialized = false;
+    wetnessFireWatch = {};
+    wetnessFireWatchCount = 0;
     wetnessQueryReady = false;
     wetnessEnvQuery = null;
     wetnessQueryBatch = null;
@@ -355,6 +370,175 @@ function wetnessSlotForId(id) {
     let slot = id % WETNESS_SLOT_COUNT;
     if (slot < 0) slot += WETNESS_SLOT_COUNT;
     return slot;
+}
+
+// ---- 潮湿与实体着火互相抵消 ----
+
+// 登记/刷新带潮湿实体；t 为预计自然失效的服务端 tick，用于惰性清理过期条目。
+function wetnessFireWatchAdd(entity, durationTicks) {
+    if (entity == null) return false;
+    let id = wetnessEntityId(entity);
+    if (id == null) return false;
+    let duration = typeof durationTicks === 'number' && durationTicks > 0
+        ? durationTicks
+        : WETNESS_DURATION_TICKS;
+    let key = 'i' + id;
+    let expireTick = wetnessNowTick + duration;
+    let record = wetnessFireWatch[key];
+    if (record === undefined) {
+        wetnessFireWatch[key] = { e: entity, k: key, t: expireTick };
+        wetnessFireWatchCount++;
+        return true;
+    }
+    record.e = entity;
+    record.k = key;
+    record.t = expireTick;
+    return true;
+}
+
+function wetnessFireWatchRemove(entity) {
+    if (entity == null) return false;
+    let id = wetnessEntityId(entity);
+    if (id == null) return false;
+    let key = 'i' + id;
+    if (wetnessFireWatch[key] === undefined) return false;
+    delete wetnessFireWatch[key];
+    wetnessFireWatchCount--;
+    if (wetnessFireWatchCount < 0) wetnessFireWatchCount = 0;
+    return true;
+}
+
+// 维度卸载时清掉该维度实体的监视条目，避免持有已卸载世界的实体引用。
+function wetnessFireWatchPruneLevel(unloadDim) {
+    if (unloadDim == null) return;
+    for (let key in wetnessFireWatch) {
+        let record = wetnessFireWatch[key];
+        if (record == null) continue;
+        let dim = null;
+        try {
+            if (record.e != null && record.e.level != null) dim = record.e.level.dimension;
+        } catch (error) {
+            dim = null;
+        }
+        if (dim == null || wetnessDimensionsEqual(dim, unloadDim)) {
+            delete wetnessFireWatch[key];
+            wetnessFireWatchCount--;
+        }
+    }
+    if (wetnessFireWatchCount < 0) wetnessFireWatchCount = 0;
+}
+
+// 着火被完全抵消时清理原版剩余火 tick；冻结系统提供的熄火入口同时清理 MoreFire 自定义火焰。
+function wetnessExtinguishFire(entity) {
+    let extinguish = global.extinguishEntityFire;
+    if (typeof extinguish === 'function') {
+        try {
+            if (extinguish(entity) === true) return true;
+        } catch (error) {
+            console.log('[潮湿] 调用熄火接口失败: ' + error);
+        }
+    }
+    try {
+        entity.setRemainingFireTicks(0);
+        return true;
+    } catch (error) {
+        console.log('[潮湿] 清除原版火焰失败: ' + error);
+        return false;
+    }
+}
+
+// 潮湿只被削短时保留原效果的等级/环境/可见性与图标参数，移除后按缩短时长重新附着。
+function wetnessSetEffectDuration(entity, effect, instance, newDuration) {
+    try {
+        let amplifier = instance.getAmplifier();
+        let ambient = instance.isAmbient() === true;
+        let visible = instance.isVisible() === true;
+        let showIcon = instance.showIcon() === true;
+        entity.removeEffect(effect);
+        entity.addEffect(new MobEffectInstance(effect, newDuration, amplifier, ambient, visible, showIcon));
+        return true;
+    } catch (error) {
+        console.log('[潮湿] 回写缩短后的潮湿时长失败: ' + error);
+        return false;
+    }
+}
+
+// 减法抵消：c = min(着火剩余 tick, 潮湿剩余 tick)，两侧各减 c；先耗尽的一侧立即失效。
+function wetnessCancelFire(entity, effect, instance) {
+    try {
+        let fire = entity.getRemainingFireTicks();
+        if (fire == null || !(fire > 0)) return false;
+        let wet = instance.getDuration();
+        if (wet == null || !(wet > 0)) return false;
+        let cancel = fire < wet ? fire : wet;
+        let newFire = fire - cancel;
+        let newWet = wet - cancel;
+
+        if (newFire <= 0) {
+            wetnessExtinguishFire(entity);
+        } else {
+            try {
+                entity.setRemainingFireTicks(newFire);
+            } catch (error) {
+                console.log('[潮湿] 回写缩短后的着火时长失败: ' + error);
+            }
+        }
+
+        if (newWet <= 0) {
+            try {
+                entity.removeEffect(effect);
+            } catch (error) {
+                console.log('[潮湿] 移除耗尽潮湿失败: ' + error);
+            }
+            wetnessFireWatchRemove(entity);
+        } else if (wetnessSetEffectDuration(entity, effect, instance, newWet)) {
+            wetnessFireWatchAdd(entity, newWet);
+        }
+        return true;
+    } catch (error) {
+        console.log('[潮湿] 潮湿与着火抵消失败: ' + error);
+        return false;
+    }
+}
+
+// 每 tick 只遍历当前带潮湿的小集合；未着火时只读一次剩余火 tick，不查效果详情。
+function wetnessTickFireCancel(effect, now) {
+    if (wetnessFireWatchCount <= 0) return;
+    for (let key in wetnessFireWatch) {
+        let record = wetnessFireWatch[key];
+        if (record == null) continue;
+        if (record.t <= now) {
+            delete wetnessFireWatch[key];
+            wetnessFireWatchCount--;
+            continue;
+        }
+        let entity = record.e;
+        if (entity == null) {
+            delete wetnessFireWatch[key];
+            wetnessFireWatchCount--;
+            continue;
+        }
+        let fire = 0;
+        try {
+            fire = entity.getRemainingFireTicks();
+        } catch (error) {
+            continue;
+        }
+        if (fire == null || !(fire > 0)) continue;
+        let instance = null;
+        try {
+            instance = entity.getEffect(effect);
+        } catch (error) {
+            instance = null;
+        }
+        if (instance == null) {
+            delete wetnessFireWatch[key];
+            wetnessFireWatchCount--;
+            continue;
+        }
+        wetnessCancelFire(entity, effect, instance);
+    }
+    if (wetnessFireWatchCount < 0) wetnessFireWatchCount = 0;
 }
 
 // 冻结能力只在入桶时探测一次；生产环境提供 global.isFreezableEntity，测试/自定义环境回退。
@@ -530,9 +714,13 @@ function wetnessApplyEntity(entity, effect, frozenCheck) {
         } catch (error) {}
     }
     let existing = entity.getEffect(effect);
-    if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) return false;
+    if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) {
+        wetnessFireWatchAdd(entity, existing.getDuration());
+        return false;
+    }
     // 隐藏粒子避免雨天全场景生物持续产生效果粒子；HUD 图标仍显示。
     entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+    wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
     return true;
 }
 
@@ -594,6 +782,7 @@ function wetnessDetachEntity(entity) {
     if (entity == null) return;
     wetnessRemoveRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity);
     wetnessRemoveRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity);
+    wetnessFireWatchRemove(entity);
 }
 
 // ---- startup_scripts 转发的全局生命周期钩子 ----
@@ -670,6 +859,7 @@ global.wetnessOnLevelUnload = function (level) {
         }
         wetnessPruneWheelDimension(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, unloadDim);
         wetnessPruneWheelDimension(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, unloadDim);
+        wetnessFireWatchPruneLevel(unloadDim);
         if (wetnessOverworldLevel != null) {
             let cachedDim = null;
             try {
@@ -812,8 +1002,12 @@ function wetnessRebuild(server, effect, frozenCheck) {
                     // 水中实体只进水轮；与雨轮互斥。
                     wetnessAddRecord(wetnessWaterBuckets, wetnessWaterSlots, wetnessWaterEntityBatches, entity, id, false);
                     wetnessApplyEntity(entity, effect, frozenCheck);
-                } else if (isOverworld) {
-                    wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity, id, wetnessEntityIsPlayer(entity));
+                } else {
+                    if (isOverworld) {
+                        wetnessAddRecord(wetnessRainBuckets, wetnessRainSlots, wetnessRainEntityBatches, entity, id, wetnessEntityIsPlayer(entity));
+                    }
+                    // 重载前已带潮湿（含外部来源）的实体补登记，供着火抵消监视。
+                    if (entity.hasEffect(effect)) wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
                 }
             }
         }
@@ -937,8 +1131,12 @@ function wetnessProcessWaterSlot(slot, effect, frozenCheck) {
         }
         if (frozen) continue;
         let existing = entity.getEffect(effect);
-        if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) continue;
+        if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) {
+            wetnessFireWatchAdd(entity, existing.getDuration());
+            continue;
+        }
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
     }
 }
 
@@ -1000,8 +1198,12 @@ function wetnessProcessRainSlot(slot, level, effect, frozenCheck) {
         }
         if (frozen) continue;
         let existing = entity.getEffect(effect);
-        if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) continue;
+        if (existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS) {
+            wetnessFireWatchAdd(entity, existing.getDuration());
+            continue;
+        }
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
     }
 }
 
@@ -1071,9 +1273,13 @@ function wetnessProcessWaterSlotDiag(slot, effect, frozenCheck) {
         let existing = entity.getEffect(effect);
         let skipEffect = existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS;
         if (diagHit) diagStart = wetnessDiagRecord(diag, 'effectRead', effectStart);
-        if (skipEffect) continue;
+        if (skipEffect) {
+            wetnessFireWatchAdd(entity, existing.getDuration());
+            continue;
+        }
         let attachStart = diagHit ? wetnessDiagNow() : 0;
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
         if (diagHit) diagStart = wetnessDiagRecord(diag, 'attach', attachStart);
     }
 }
@@ -1155,9 +1361,13 @@ function wetnessProcessRainSlotDiag(slot, level, effect, frozenCheck) {
         let existing = entity.getEffect(effect);
         let skipEffect = existing != null && existing.getDuration() > WETNESS_REFRESH_THRESHOLD_TICKS;
         if (diagHit) diagStart = wetnessDiagRecord(diag, 'effectRead', effectStart);
-        if (skipEffect) continue;
+        if (skipEffect) {
+            wetnessFireWatchAdd(entity, existing.getDuration());
+            continue;
+        }
         let attachStart = diagHit ? wetnessDiagNow() : 0;
         entity.addEffect(new MobEffectInstance(effect, WETNESS_DURATION_TICKS, 0, false, false, true));
+        wetnessFireWatchAdd(entity, WETNESS_DURATION_TICKS);
         if (diagHit) diagStart = wetnessDiagRecord(diag, 'attach', attachStart);
     }
 }
@@ -1173,6 +1383,7 @@ ServerEvents.tick(event => {
         if (effect == null) return;
 
         let tick = server.getTickCount();
+        wetnessNowTick = tick;
         let isRebuild = !wetnessInitialized;
         let slot = tick % WETNESS_SLOT_COUNT;
         if (slot < 0) slot += WETNESS_SLOT_COUNT;
@@ -1181,7 +1392,6 @@ ServerEvents.tick(event => {
         let rainBucket = wetnessRainBuckets[slot];
         let hasWater = waterBucket != null && waterBucket.length > 0;
         let hasRainCandidates = rainBucket != null && rainBucket.length > 0;
-        if (!isRebuild && !hasWater && !hasRainCandidates) return;
 
         let rainActive = false;
         if (!isRebuild && hasRainCandidates && wetnessOverworldLevel != null) {
@@ -1191,37 +1401,46 @@ ServerEvents.tick(event => {
                 rainActive = false;
             }
         }
-        if (!isRebuild && !hasWater && !rainActive) return;
+        let runWheel = isRebuild || hasWater || (hasRainCandidates && rainActive);
 
-        // 冻结判定每 tick 取一次全局函数引用，热点内不再逐实体查找 global。
-        let frozenCheck = global.isFrozen;
+        if (runWheel) {
+            // 冻结判定每 tick 取一次全局函数引用，热点内不再逐实体查找 global。
+            let frozenCheck = global.isFrozen;
 
-        global.perfTime('weather-wetness-serverTick', () => {
-            if (isRebuild) {
-                global.perfTime('weather-wetness-rebuild', () => {
-                    wetnessRebuild(server, effect, frozenCheck);
-                });
-                return;
-            }
-            if (waterBucket != null && waterBucket.length > 0) {
-                global.perfTime('weather-wetness-water-slot', () => {
-                    if (wetnessDiagEnabled) {
-                        wetnessProcessWaterSlotDiag(slot, effect, frozenCheck);
-                    } else {
-                        wetnessProcessWaterSlot(slot, effect, frozenCheck);
-                    }
-                });
-            }
-            if (rainActive && rainBucket != null && rainBucket.length > 0) {
-                global.perfTime('weather-wetness-rain-slot', () => {
-                    if (wetnessDiagEnabled) {
-                        wetnessProcessRainSlotDiag(slot, wetnessOverworldLevel, effect, frozenCheck);
-                    } else {
-                        wetnessProcessRainSlot(slot, wetnessOverworldLevel, effect, frozenCheck);
-                    }
-                });
-            }
-        });
+            global.perfTime('weather-wetness-serverTick', () => {
+                if (isRebuild) {
+                    global.perfTime('weather-wetness-rebuild', () => {
+                        wetnessRebuild(server, effect, frozenCheck);
+                    });
+                    return;
+                }
+                if (waterBucket != null && waterBucket.length > 0) {
+                    global.perfTime('weather-wetness-water-slot', () => {
+                        if (wetnessDiagEnabled) {
+                            wetnessProcessWaterSlotDiag(slot, effect, frozenCheck);
+                        } else {
+                            wetnessProcessWaterSlot(slot, effect, frozenCheck);
+                        }
+                    });
+                }
+                if (rainActive && rainBucket != null && rainBucket.length > 0) {
+                    global.perfTime('weather-wetness-rain-slot', () => {
+                        if (wetnessDiagEnabled) {
+                            wetnessProcessRainSlotDiag(slot, wetnessOverworldLevel, effect, frozenCheck);
+                        } else {
+                            wetnessProcessRainSlot(slot, wetnessOverworldLevel, effect, frozenCheck);
+                        }
+                    });
+                }
+            });
+        }
+
+        // 潮湿与着火抵消独立于 40 槽刷新；只在存在带潮湿实体时遍历小集合。
+        if (wetnessFireWatchCount > 0) {
+            global.perfTime('weather-wetness-fireCancel', () => {
+                wetnessTickFireCancel(effect, tick);
+            });
+        }
     } catch (error) {
         console.log('[潮湿] 本轮刷新失败: ' + error);
     }

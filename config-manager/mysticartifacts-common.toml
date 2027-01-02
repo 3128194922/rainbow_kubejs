@@ -187,12 +187,12 @@ SpearMobGrieferChance = 0.25
 #Quantum Key expiration time (ticks)
 #Range: 0 ~ 100000
 QuantumKeyExpiration = 1200
-#Heavy Axe: horizontal launch speed away from the attacker. Default 1.2.
+#Heavy Axe: horizontal scale applied to the reference look-based launch direction. Default 1.6 (CreatureFeature reference).
 #Range: 0.0 ~ 10.0
-HeavyAxeLaunchHorizontal = 1.2
-#Heavy Axe: vertical launch speed. Default 0.9.
+HeavyAxeLaunchHorizontal = 1.6
+#Heavy Axe: upward velocity added after scaling the reference launch direction. Default 1.0 (CreatureFeature reference).
 #Range: 0.0 ~ 10.0
-HeavyAxeLaunchVertical = 0.9
+HeavyAxeLaunchVertical = 1.0
 #Heavy Axe: ticks after a hit during which the target's impact damage is armed. Default 100 = 5s.
 #Range: 1 ~ 1200
 HeavyAxeFallAmpDurationTicks = 100

@@ -179,6 +179,7 @@
             if (runId.indexOf('pwsp-swayperf-') === 0) return
             if (runId.indexOf('pwsp-effperf-') === 0) return
             if (runId.indexOf('pwsp-efffunc-') === 0) return
+            if (runId.indexOf('pwsp-srvperf-') === 0) return
             if (runId.indexOf('pwsp-dismas-scarf-') === 0) return
             if (runId.indexOf('pwsp-blood-demon-heart-') === 0) return
             if (runId.indexOf('pwsp-blood-demon-sword-') === 0) return

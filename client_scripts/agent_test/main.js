@@ -168,6 +168,7 @@
             page = Playwright.client().page()
             PlaywrightTest.record('script-started', 'PASS', 'playwright-agent smoke driver')
             let runId = String(PlaywrightTest.runId())
+            if (runId.indexOf('pwsp-soulflame-') === 0) return
             if (runId.indexOf('pw-voidquiver-') === 0) return
             if (runId.indexOf('pwsp-family-') === 0) return
             if (runId.indexOf('pwsp-heal-') === 0) return

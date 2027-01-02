@@ -196,9 +196,6 @@ const MemoryModuleType = Java.loadClass('net.minecraft.world.entity.ai.memory.Me
 // MineTeam死亡Clone完整复制与自带同步入口。
 const MineTeamCapability = Java.tryLoadClass('com.xiaohunao.mine_team.common.capability.TeamCapability');
 
-// 魂火喷火器：NeighborNotifyEvent 的 getLevel() 返回 LevelAccessor，需用 ServerLevel 判定后取玩家列表。
-const ServerLevel = Java.loadClass('net.minecraft.server.level.ServerLevel')
-
 // 古圣头骨：在 LivingDamageEvent 最低优先级结算债务，确保晚于护甲、保护与整合包全部防御性结算。
 const EventPriority = Java.loadClass('net.minecraftforge.eventbus.api.EventPriority')
 const LivingDamageEvent = Java.loadClass('net.minecraftforge.event.entity.living.LivingDamageEvent')

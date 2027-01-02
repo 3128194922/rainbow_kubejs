@@ -1172,14 +1172,17 @@ TNT、核弹、TNT 桶、破片炸弹、孢子炸弹、末地烛、精灵（`mys
 
 ### 魂火喷火器
 
-> 实现：[startup_scripts/soul_flamethrower/](startup_scripts/soul_flamethrower/)
+> 方块注册：[startup_scripts/soul_flamethrower/main.js](startup_scripts/soul_flamethrower/main.js)
+> 火焰属性：[server_scripts/morefire_compat.js](server_scripts/morefire_compat.js)
+> 喷火器兼容：[MyMods/morefire](../../../MyMods/morefire)（原生 Mixin，说明见 [Docs/SoulFlamethrowerMoreFire.md](../../../Docs/SoulFlamethrowerMoreFire.md)）
 
 ClangingHowl 喷火器（`clanginghowl:flamethrower`）带魂火附魔（`clanginghowl:soul_burner`）时接入本项目 MoreFire 自定义魂火 `rainbow:soul_flame`（MoreFire 类型方块，可在任意地面存活，接触/持续燃烧伤害 2.0、青色火焰、水雨均不灭）：
 
-- 实体灼烧：`clanginghowl:fire_stream` 伤害命中时通过 `MoreFire.ignite` 为目标附着 `rainbow:soul_flame`（青色火焰动画 + 持续伤害接管），入口 `LivingHurtEvent`；
-- 地面附着：喷火 raycast 放置的 `minecraft:fire` / `minecraft:soul_fire` 替换为 `rainbow:soul_flame` 方块（`NeighborNotifyEvent`，替换前校验 canSurvive，悬空位置保留原版火）。
+- 地面魂火：MoreFire 在喷火器 `onUseTick` 的放置调用点直接写入 `rainbow:soul_flame`（校验 canSurvive，失败回退原版火状态），不经过二次替换；
+- 实体魂火：MoreFire 包装喷火器 `onUseTick` / `use` 中的 `setSecondsOnFire` 调用，按实际使用的物品判定 `soul_burner` 后通过 `MoreFireRuntime.ignite` 附着 `rainbow:soul_flame`，保留原版燃烧时长、凝固汽油加成与火焰替换事件；
+- KubeJS 仅保留 `rainbow:soul_flame` 方块注册与 `morefire_compat.js` 火焰属性配置，不再监听 `LivingHurtEvent` / `NeighborNotifyEvent`。
 
-无附魔喷火器行为不变。方块注册在 startup，修改后需重启游戏生效。
+无附魔喷火器行为不变；未安装 ClangingHowl 或 `rainbow:soul_flame` 未注册时自动回退原版火焰。方块注册在 startup，修改后需重启游戏生效。
 
 ---
 

@@ -270,7 +270,7 @@
     }
 
     function prepareGhostKatana() {
-        return command('item replace entity @s weapon.mainhand with mysticartifacts:katana' +
+        return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword' +
             '{KatanaEnergy:10,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 250)
     }
 
@@ -533,7 +533,7 @@
         return clearWaveLane()
             .then(function () { return killPigs() })
             .then(function () { return clearWavesAsync() })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana 1', 150) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword 1', 150) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 150) })
             .then(function () { return spawnPig(TAG_PREFIX + 'p1', 0.5, 150, 4.5) })
             .then(function () { return spawnPig(TAG_PREFIX + 'p2', 0.5, 150, 7.5) })
@@ -995,7 +995,7 @@
         return clearWaveLane()
             .then(function () { return killPigs() })
             .then(function () { return clearWavesAsync() })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana 1', 150) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword 1', 150) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 200) })
             .then(function () { return spawnPig(TAG_PREFIX + 'dashpig', 0.5, 150, 2.5) })
             .then(function () {

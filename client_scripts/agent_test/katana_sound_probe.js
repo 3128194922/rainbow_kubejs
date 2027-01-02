@@ -148,7 +148,7 @@
             .then(function () {
                 return command('kill @e[type=mysticartifacts:katana_slash]', 100)
             }).then(function () {
-                return command('item replace entity @s weapon.mainhand with mysticartifacts:katana' +
+                return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword' +
                     '{KatanaEnergy:10,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 180)
             }).then(function () {
                 return page.chat().command('mag_probe fire').then(function () {

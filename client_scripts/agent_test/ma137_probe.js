@@ -562,7 +562,7 @@
                 check(Math.abs(info.clamp0 - 7.0) < 1.0E-6 && Math.abs(info.clamp5 - 5.0) < 1.0E-6,
                     'invalid/zero range must fall back to 7.0 and min stays 5.0: ' + info.clamp0 + '/' + info.clamp5)
             })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 220) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 220) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 220) })
             .then(function () { return summonDummy('pig', 'kat_near', 0.5, 150, 6.6) })
             .then(function () { return summonDummy('pig', 'kat_far', 0.5, 150, 9.6) })

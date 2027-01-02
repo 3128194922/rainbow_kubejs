@@ -295,7 +295,7 @@
     }
 
     function prepareGhostKatana() {
-        return command('item replace entity @s weapon.mainhand with mysticartifacts:katana' +
+        return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword' +
             '{KatanaEnergy:10,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 160)
     }
 

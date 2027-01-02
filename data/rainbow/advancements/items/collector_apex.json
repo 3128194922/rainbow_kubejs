@@ -70,13 +70,13 @@
         ]
       }
     },
-    "katana": {
+    "blood_demon_sword": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "mysticartifacts:katana"
+              "mysticartifacts:blood_demon_sword"
             ]
           }
         ]
@@ -149,7 +149,7 @@
       "fishing_journal"
     ],
     [
-      "katana"
+      "blood_demon_sword"
     ],
     [
       "incinerator"

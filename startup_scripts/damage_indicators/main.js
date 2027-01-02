@@ -437,7 +437,7 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', 
         // 武士刀格挡提示复用 ParticleJS 自定义管线文本粒子；切割贴图仍走原管线。
         if (entity.isUsingItem != null && entity.isUsingItem() && entity.getUseItem != null) {
             let useItem = entity.getUseItem();
-            if (useItem != null && String(useItem.id) === 'mysticartifacts:katana') {
+            if (useItem != null && String(useItem.id) === 'mysticartifacts:blood_demon_sword') {
                 global.sendParticleTextInFront(entity, '格挡！', 0xFFAA00);
                 return;
             }

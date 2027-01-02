@@ -317,9 +317,9 @@ test('item tree covers all five collection lines and OR rewards', () => {
   assert.deepEqual(
     mystic.requirements[0].map((key) => mystic.criteria[key].conditions.items[0].items[0]).sort(),
     [
+      'mysticartifacts:blood_demon_sword',
       'mysticartifacts:death_eye',
       'mysticartifacts:eldritch_pan',
-      'mysticartifacts:katana',
       'mysticartifacts:lightning_bottle',
     ],
   )

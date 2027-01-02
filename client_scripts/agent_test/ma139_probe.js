@@ -174,7 +174,7 @@
     }
 
     function equipKatana() {
-        return command('item replace entity @s weapon.mainhand with mysticartifacts:katana{KatanaEnergy:15,KatanaOpenUntil:999999999L} 1', 120)
+        return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword{KatanaEnergy:15,KatanaOpenUntil:999999999L} 1', 120)
             .then(function () {
                 return command('item replace entity @s weapon.offhand with minecraft:air 1', 60)
             })

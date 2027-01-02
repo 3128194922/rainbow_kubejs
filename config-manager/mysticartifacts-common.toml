@@ -1,0 +1,205 @@
+#Number of bullets in Airburst phase 1
+#Range: 1 ~ 255
+AirBurstNumber = 12
+#Random range for Airburst phase 1 bullets
+#Range: 1 ~ 255
+AirBurstNumberRandom = 8
+#Number of bullets in Airburst phase 2
+#Range: 1 ~ 255
+AirBurstNumber2 = 3
+#Random range for Airburst phase 2 bullets
+#Range: 1 ~ 255
+AirBurstNumber2Random = 3
+#Airburst proximity detonation radius (blocks)
+#Range: 0.0 ~ 1024.0
+AirBurstProximityRadius = 3.0
+#Slime Arrow bounces
+#Range: 1 ~ 255
+TNTArrowBounces = 3
+#Slime Arrow direct hit damage
+#Range: 0.0 ~ 255.0
+TNTArrowDamage = 1.0
+#Slime Arrow minimum velocity to bounce
+#Range: 0.0 ~ 255.0
+TNTArrowMinVelocity = 0.5
+#Slime Arrow glowing effect radius
+#Range: 0.0 ~ 255.0
+TNTArrowGlowRadius = 10.0
+#Ender Kunai max teleport distance (blocks)
+#Range: 0.0 ~ 100000.0
+EnderKunaiMaxDistance = 1000.0
+#Two Dragons Play Ball max bounces (target seeking count)
+#Range: 1 ~ 100
+TwoDragonsMaxBounces = 6
+#Two Dragons Play Ball rotation time (ticks)
+#Range: 0 ~ 10000
+TwoDragonsRotationTime = 800
+#Two Dragons Play Ball item cooldown (ticks)
+#Range: 0 ~ 10000
+TwoDragonsCooldown = 40
+#Katana perfect block window (ticks)
+#Range: 0 ~ 100
+KatanaPerfectBlockWindow = 20
+#Katana iaido dash damage multiplier (1.0 = one normal attack)
+#Range: 0.0 ~ 1000.0
+KatanaDashDamageMultiplier = 1.0
+#Blood Demon Sword max energy (shown on durability bar). Restoring health while held in the main hand adds equal energy; full energy is required for the sneak-use aggregation that enters phase 2.
+#Range: 1 ~ 1000
+KatanaMaxCharge = 10
+#Katana Ghost mode duration in ticks. Default 300 = 15s.
+#Range: 1 ~ 12000
+KatanaGhostDurationTicks = 300
+#Katana Ghost mode auto perfect-parry uses per activation. 0 disables auto parry.
+#Range: 0 ~ 100
+KatanaGhostAutoParryMax = 3
+#Katana imperfect parry damage reduction (0.0~1.0). Default 0.5 = take 50% damage while blocking outside the perfect window.
+#Range: 0.0 ~ 1.0
+KatanaImperfectParryReduction = 0.5
+#Poker Card retrieval distance
+#Range: 0.0 ~ 255.0
+PokerCardRetrievalDistance = 20.0
+#Poker Card left click cooldown (ticks)
+#Range: 0 ~ 1000
+PokerCardCooldown = 13
+#Death Scythe attack damage
+#Range: 0.0 ~ 1000.0
+DeathScytheAttackDamage = 8.0
+#Death Scythe energy duration (ticks)
+#Range: 1 ~ 6000
+DeathScytheEnergyTicks = 100
+#Death Scythe right-click cooldown (ticks)
+#Range: 1 ~ 600
+DeathScytheRightClickCooldown = 20
+#Death Scythe slash effect duration (ticks)
+#Range: 1 ~ 60
+DeathScytheSlashEffectTicks = 10
+#Flag Spear right-click throw cooldown (ticks)
+#Range: 0 ~ 1000
+FlagSpearThrowCooldown = 20
+#Flag Spear burst damage radius (blocks) while planted. Default 5.0, same as its melee AoE.
+#Range: 1.0 ~ 64.0
+FlagSpearBurstRange = 5.0
+#Ticks between two Flag Spear bursts while planted. Default 20 = 1s.
+#Range: 1 ~ 600
+FlagSpearBurstInterval = 20
+#Ticks a planted Flag Spear keeps bursting before dropping as an item. Default 200 = 10s.
+#Range: 20 ~ 12000
+FlagSpearGroundDuration = 200
+#Death Eye execution line render range
+#Range: 0.0 ~ 255.0
+DeathEyeRenderRange = 36.0
+#Demonic Gestation target detection range around the player (blocks)
+#Range: 1.0 ~ 64.0
+DemonicGestationAttackRange = 8.0
+#Demonic Gestation charge damage per hit
+#Range: 0.0 ~ 1000.0
+DemonicGestationDamage = 6.0
+#Demonic Gestation cooldown between charges (ticks)
+#Range: 1 ~ 600
+DemonicGestationAttackCooldown = 40
+#Demonic Gestation charge speed (blocks per tick)
+#Range: 0.5 ~ 8.0
+DemonicGestationChargeSpeed = 2.2
+#Demonic Gestation max straight-line charge distance (blocks)
+#Range: 2.0 ~ 128.0
+DemonicGestationChargeRange = 24.0
+#Artifact Spirit follow distance from player (blocks)
+#Range: 0.5 ~ 5.0
+SpiritFollowDistance = 2.0
+#Artifact Spirit attack detection range (blocks)
+#Range: 1.0 ~ 20.0
+SpiritAttackRange = 5.0
+#Artifact Spirit base damage
+#Range: 0.0 ~ 1000.0
+SpiritDamage = 8.0
+#Artifact Spirit attack cooldown (ticks)
+#Range: 10 ~ 200
+SpiritAttackCooldown = 40
+#Artifact Spirit movement speed when attacking
+#Range: 0.1 ~ 3.0
+SpiritMoveSpeed = 0.8
+#Survival Jade phantom decay amount per second. Default 2.0 = 2 phantom lost per second.
+#Range: 0.0 ~ 1000.0
+SurvivalJadeDecayPerSecond = 2.0
+#Survival Jade damage-to-heal conversion ratio (0.0~1.0). Default 0.25 = 25% of dealt damage heals phantom.
+#Range: 0.0 ~ 1.0
+SurvivalJadeConversionRatio = 0.25
+#Survival Jade phantom cap mode. CAP: phantom is capped at SurvivalJadeMaxPhantom (absorption-like independent temp HP, capped value independent of current health). AUTO: no cap, phantom stacks freely and the HUD wraps into extra rows of 10 hearts.
+#Allowed Values: CAP, AUTO
+SurvivalJadePhantomCapMode = "CAP"
+#Survival Jade max phantom value in CAP mode (2 per heart, default 20 = 10 hearts).
+#Range: 1 ~ 1000000
+SurvivalJadeMaxPhantom = 20
+#Ancestor's Letter: chance to enter Virtue (otherwise Torment) when a lethal hit is immunized. Default 0.5.
+#Range: 0.0 ~ 1.0
+AncestorsLetterVirtueChance = 0.5
+#Ancestor's Letter: damage taken reduction while in Virtue. Default 0.25 = -25%.
+#Range: 0.0 ~ 1.0
+AncestorsLetterVirtueDamageReduction = 0.25
+#Ancestor's Letter: chance to refuse death (full heal, back to Normal) when dying in Virtue. Default 0.75.
+#Range: 0.0 ~ 1.0
+AncestorsLetterVirtueRefuseChance = 0.75
+#Ancestor's Letter: Virtue duration in ticks. 24000 = one game day.
+#Range: 1 ~ 8760000
+AncestorsLetterVirtueDurationTicks = 24000
+#Ancestor's Letter: damage taken bonus while in Torment. Default 0.15 = +15%.
+#Range: 0.0 ~ 10.0
+AncestorsLetterTormentDamageBonus = 0.15
+#Ancestor's Letter: chance to die instantly (bypasses totem) when hurt in Torment. Default 0.25.
+#Range: 0.0 ~ 1.0
+AncestorsLetterTormentDeathChance = 0.25
+#Ancestor's Letter: HUD icon Y offset in pixels above the experience bar. Default 36 = two icon heights above XP bar.
+#Range: 0 ~ 500
+AncestorsLetterIconYOffset = 36
+#Sword Swarm Charm (King's Treasury) max stored swords
+#Range: 1 ~ 10000
+SwordSwarmMaxStored = 100
+#Sword Swarm Charm regen interval (ticks, 20 = 1s). Default 100 = 5s. Each interval restores swords equal to devoured sword count.
+#Range: 1 ~ 6000
+SwordSwarmRegenIntervalTicks = 100
+#Sculk Symbiote vibration listener radius in blocks.
+#Range: 1 ~ 64
+SculkSymbioteVibrationRadius = 16
+#Sculk Symbiote exposure added by each vibration from a living entity.
+#Range: 1 ~ 100
+SculkSymbioteExposurePerEvent = 10
+#Sculk Symbiote exposure required before sonic boom.
+#Range: 1 ~ 10000
+SculkSymbioteExposureMax = 100
+#Sculk Symbiote sonic boom cooldown per source in ticks.
+#Range: 0 ~ 12000
+SculkSymbioteSonicBoomCooldown = 40
+#Maximum vibration sources tracked by one Sculk Symbiote.
+#Range: 1 ~ 4096
+SculkSymbioteMaxTrackedSources = 128
+#Maximum vibration markers sent to one Sculk Symbiote wearer per tick.
+#Range: 1 ~ 256
+SculkSymbioteMaxMarkersPerTick = 32
+#Chance for a zombie/piglin-type mob to spawn holding the Amethyst Spear. 0 disables it.
+#Range: 0.0 ~ 1.0
+SpearMobSpawnChance = 0.05
+#Drop chance of a mob-spawned spear when that mob dies.
+#Range: 0.0 ~ 2.0
+SpearMobDropChance = 0.02
+#When a mob spawns with a spear, chance that it is the Griefer Spear instead of the normal spear. 0 = never, 1 = always.
+#Range: 0.0 ~ 1.0
+SpearMobGrieferChance = 0.25
+#Quantum Key expiration time (ticks)
+#Range: 0 ~ 100000
+QuantumKeyExpiration = 1200
+#Heavy Axe: horizontal launch speed away from the attacker. Default 1.2.
+#Range: 0.0 ~ 10.0
+HeavyAxeLaunchHorizontal = 1.2
+#Heavy Axe: vertical launch speed. Default 0.9.
+#Range: 0.0 ~ 10.0
+HeavyAxeLaunchVertical = 0.9
+#Heavy Axe: ticks after a hit during which the target's impact damage is armed. Default 100 = 5s.
+#Range: 1 ~ 1200
+HeavyAxeFallAmpDurationTicks = 100
+#Heavy Axe: impact damage multiplier applied to a launched target. Default 1.5.
+#Range: 1.0 ~ 100.0
+HeavyAxeFallDamageMultiplier = 1.5
+#Heavy Axe: fixed extra equivalent fall distance added to the struck target's next landing impact. Default 10.0 blocks.
+#Range: 0.0 ~ 1000.0
+HeavyAxeFallDistanceBonus = 10.0
+

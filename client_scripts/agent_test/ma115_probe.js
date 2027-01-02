@@ -198,7 +198,7 @@
     }
 
     function prepareGhostKatana() {
-        return command('item replace entity @s weapon.mainhand with mysticartifacts:katana' +
+        return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword' +
             '{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 220)
     }
 
@@ -519,7 +519,7 @@
             .then(function () { return resetCamera() })
             .then(function () { return command('effect clear @s', 120) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 220) })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana{KatanaEnergy:15,KatanaOpenUntil:0L} 1', 200) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword{KatanaEnergy:15,KatanaOpenUntil:0L} 1', 200) })
             .then(function () {
                 stage = 'katana-dash'
                 return command('mag_probe dash', 35).then(function () { return frozenShot('dash-first-person') })
@@ -547,7 +547,7 @@
         stage = 'katana-damage-setup'
         return resetCamera()
             .then(function () { return command('kill @e[tag=' + TAG_ALL + ']', 150) })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 200) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 200) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 250) })
             .then(function () { return clearWavesAsync() })
             // 多目标穿透
@@ -681,7 +681,7 @@
         stage = 'rapid-fire'
         return clearWavesAsync()
             .then(function () { return command('kill @e[tag=' + TAG_ALL + ']', 100) })
-            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:katana{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 200) })
+            .then(function () { return command('item replace entity @s weapon.mainhand with mysticartifacts:blood_demon_sword{KatanaEnergy:15,KatanaOpenUntil:999999999L,KatanaAutoParryLeft:3} 1', 200) })
             .then(function () { return command('tp @s 0.5 150 0.5 0 0', 250) })
             .then(function () {
                 vis = {}

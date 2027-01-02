@@ -1246,14 +1246,14 @@ function buildAdvancements() {
     itemAdvancement({
       id: 'items/spoils_mystic',
       parent: 'rainbow:items/root',
-      icon: 'mysticartifacts:katana',
+      icon: 'mysticartifacts:blood_demon_sword',
       title: '奇器玄兵',
-      description: '获得任意一件 MysticArtifacts 奇物：武士刀、直死之魔眼、雷电瓶或饕餮之锅。',
+      description: '获得任意一件 MysticArtifacts 奇物：血魔剑、直死之魔眼、雷电瓶或饕餮之锅。',
       frame: 'goal',
       reward: 140,
       criteria: [
         any(
-          obtain('katana', 'mysticartifacts:katana'),
+          obtain('blood_demon_sword', 'mysticartifacts:blood_demon_sword'),
           obtain('death_eye', 'mysticartifacts:death_eye'),
           obtain('lightning_bottle', 'mysticartifacts:lightning_bottle'),
           obtain('eldritch_pan', 'mysticartifacts:eldritch_pan'),
@@ -1336,7 +1336,7 @@ function buildAdvancements() {
           obtain('super_mechanism', 'rainbow:super_mechanism'),
           obtain('printer', 'create_enchantment_industry:printer'),
           obtain('fishing_journal', 'tide:fishing_journal'),
-          obtain('katana', 'mysticartifacts:katana'),
+          obtain('blood_demon_sword', 'mysticartifacts:blood_demon_sword'),
           obtain('incinerator', 'cataclysm:the_incinerator'),
           obtain('skrythe_fang', 'monsterexpansion:skrythe_fang'),
           obtain('magnalyth_sword', 'behemoths:magnalyth_sword'),

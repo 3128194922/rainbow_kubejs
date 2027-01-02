@@ -1165,20 +1165,17 @@ ItemEvents.tooltip((event) => {
             text.add(5, Text.aqua("冷却 2 秒"));
         }
     })
-    // 武士刀
-    event.addAdvanced('mysticartifacts:katana', (item, advanced, text) => {
+    // 血魔剑
+    event.addAdvanced('mysticartifacts:blood_demon_sword', (item, advanced, text) => {
         text.add(1, Text.gray("按[SHIFT]查看详细"));
         if (event.shift) {
             text.remove(1)
-            text.add(1, Text.gold("▸ 长按右键防御(消耗2血量)"));
-            text.add(2, Text.aqua("  开头0.5秒内为完美格挡窗口"));
-            text.add(3, Text.aqua("  完美格挡：弹反弹道并反弹近战伤害"));
-            text.add(4, Text.aqua("  普通格挡：抵消伤害"));
-            text.add(5, Text.aqua("  格挡时触发 ParticleJS 格挡粒子反馈"));
-            text.add(6, Text.gold("▸ 潜行右键居合斩"));
-            text.add(7, Text.aqua("  消耗6血量向前冲刺，斩击路径上所有敌人"));
-            text.add(8, Text.aqua("  冲刺伤害 = 攻击力×10，斩后10秒强化姿态"));
-            text.add(9, Text.aqua("  使用后短暂冷却"));
+            text.add(1, Text.gold("▸ 主手持有：恢复生命时等量恢复能量"));
+            text.add(2, Text.aqua("  能量上限 10 点（显示在耐久条上）"));
+            text.add(3, Text.gold("▸ 能量满后潜行+右键：聚合开启二阶段"));
+            text.add(4, Text.gold("▸ 长按右键格挡：完美窗口可弹反弹道与近战"));
+            text.add(5, Text.gold("▸ 二阶段：左键剑气 / 右键居合 / 受伤自动弹反"));
+            text.add(6, Text.aqua("  每次技能消耗 1 能量，能量耗尽或时间结束退出"));
         }
     })
     // 击杀牌叠

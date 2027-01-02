@@ -1,13 +1,13 @@
 {
   "display": {
     "icon": {
-      "item": "mysticartifacts:katana"
+      "item": "mysticartifacts:blood_demon_sword"
     },
     "title": {
       "text": "奇器玄兵"
     },
     "description": {
-      "text": "获得任意一件 MysticArtifacts 奇物：武士刀、直死之魔眼、雷电瓶或饕餮之锅。"
+      "text": "获得任意一件 MysticArtifacts 奇物：血魔剑、直死之魔眼、雷电瓶或饕餮之锅。"
     },
     "frame": "goal",
     "show_toast": true,
@@ -22,13 +22,13 @@
     "draw_direct_lines": false
   },
   "criteria": {
-    "katana": {
+    "blood_demon_sword": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "items": [
-              "mysticartifacts:katana"
+              "mysticartifacts:blood_demon_sword"
             ]
           }
         ]
@@ -77,7 +77,7 @@
   },
   "requirements": [
     [
-      "katana",
+      "blood_demon_sword",
       "death_eye",
       "lightning_bottle",
       "eldritch_pan"

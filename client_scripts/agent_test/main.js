@@ -195,6 +195,7 @@
             if (runId.indexOf('pwsp-fs-') === 0) return
             if (runId.indexOf('pw-ma-ghost-server-') === 0) return
             if (runId.indexOf('pwsp-copper-golem-') === 0) return
+            if (runId.indexOf('pwsp-netlava-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)
             } else {

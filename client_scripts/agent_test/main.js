@@ -201,6 +201,7 @@
             if (runId.indexOf('pwsp-copper-golem-') === 0) return
             if (runId.indexOf('pwsp-heavy-spin-') === 0) return
             if (runId.indexOf('pwsp-netlava-') === 0) return
+            if (runId.indexOf('pwsp-slime-') === 0) return
             if (runId.indexOf('pwsp-') === 0) {
                 enterSingleplayerWorld(String(PlaywrightTest.worldName())).catchError(fail)
             } else {
